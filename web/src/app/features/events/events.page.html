@@ -1,0 +1,85 @@
+<div class="dateline">
+  <span>{{ today }}, last 48 hours</span>
+  @if (followed()) {
+    <span data-testid="sources-status"
+      >{{ followed() }} sources followed, {{ answering() }} answering</span
+    >
+  }
+</div>
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="notice" data-testid="loading">Loading the news…</p>
+  }
+  @case ('error') {
+    <p class="notice error" data-testid="error">
+      The events could not be loaded. Is the API running?
+    </p>
+  }
+  @default {
+    @if (lead(); as event) {
+      <section class="lead" data-testid="lead">
+        <div>
+          <a [routerLink]="['/events', event.id]">
+            <h1 class="headline">{{ event.title }}</h1>
+          </a>
+          <p class="summary">
+            First published by {{ event.first_source }}, then covered by
+            {{ event.source_count - 1 }} more {{ event.source_count === 2 ? 'outlet' : 'outlets' }}.
+          </p>
+          <app-coverage-strip [covered]="event.source_count" [total]="followed()" size="large" />
+          <p class="strip-caption">
+            {{ event.source_count }} of {{ followed() }} followed sources. {{ missing(event) }} did
+            not cover it.
+          </p>
+        </div>
+        <dl class="figures">
+          <div>
+            <dt>sources</dt>
+            <dd>{{ event.source_count }}</dd>
+          </div>
+          <div>
+            <dt>
+              {{ event.countries.length === 1 ? 'country' : 'countries' }}:
+              {{ event.countries.join(', ') }}
+            </dt>
+            <dd>{{ event.countries.length }}</dd>
+          </div>
+          <div>
+            <dt>
+              {{ event.languages.length === 1 ? 'language' : 'languages' }}:
+              {{ languageList(event.languages) }}
+            </dt>
+            <dd>{{ event.languages.length }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <ol class="events">
+        @for (event of rest(); track event.id) {
+          <li>
+            <a [routerLink]="['/events', event.id]" class="row" data-testid="event-row">
+              <div>
+                <h2 class="headline">{{ event.title }}</h2>
+                <app-coverage-strip [covered]="event.source_count" [total]="followed()" />
+              </div>
+              <div class="meta">
+                <span
+                  ><strong>{{ event.source_count }}</strong>
+                  {{ event.source_count === 1 ? 'source' : 'sources' }} in
+                  {{ event.countries.join(', ') }}</span
+                >
+                <span>{{ languageList(event.languages) }}</span>
+                <span>First: {{ event.first_source }}</span>
+              </div>
+            </a>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="notice" data-testid="empty">
+        No events in the last 48 hours yet. The worker fetches feeds every 15 minutes.
+      </p>
+    }
+  }
+}

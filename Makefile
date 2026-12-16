@@ -4,11 +4,11 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test lint format psql sources models reset-db
+.PHONY: up down logs test test-back test-front build-front lint format psql sources models reset-db
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
-	@echo "API: http://127.0.0.1:8001/docs"
+	@echo "Front: http://localhost:4201   API: http://127.0.0.1:8001/docs"
 
 down:        ## Stop everything (data is kept)
 	$(COMPOSE) down
@@ -16,8 +16,16 @@ down:        ## Stop everything (data is kept)
 logs:        ## Follow the logs
 	$(COMPOSE) logs -f --tail=50
 
-test:        ## Run the backend tests (on a separate test database)
+test: test-back test-front
+
+test-back:   ## Backend tests (on a separate test database)
 	$(EXEC) api pytest -q
+
+test-front:  ## Angular tests (Vitest)
+	$(EXEC) web npx ng test --watch=false
+
+build-front: ## Production build of the front (checks budgets, 4 kB of style per component)
+	$(EXEC) web npx ng build
 
 lint:        ## Check style and docstrings
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."

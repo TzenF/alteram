@@ -58,7 +58,8 @@ async def fetch_feed(
             return FetchResult(not_modified=True, etag=etag, last_modified=last_modified)
         response.raise_for_status()
     except httpx.HTTPError as error:
-        return FetchResult(error=f"{type(error).__name__}: {error}"[:500])
+        first_line = str(error).splitlines()[0] if str(error) else ""
+        return FetchResult(error=f"{type(error).__name__}: {first_line}"[:500])
     articles = parse_feed(response.content)
     if not articles:
         return FetchResult(error="no usable entries")

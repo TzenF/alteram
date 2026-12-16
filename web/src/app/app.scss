@@ -1,0 +1,42 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.page {
+  @include m.page;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: t.$space-4;
+  border-bottom: t.$rule-thick solid t.$color-ink;
+  padding-bottom: t.$space-4;
+}
+
+.name {
+  font-family: t.$font-serif;
+  font-size: t.$masthead;
+  font-weight: t.$weight-bold;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+nav {
+  display: flex;
+  gap: t.$space-6;
+  font-size: t.$text-md;
+
+  a {
+    color: t.$color-muted;
+    padding: t.$space-2 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  a.active {
+    color: t.$color-ink;
+    font-weight: t.$weight-semibold;
+    border-bottom-color: t.$color-accent;
+  }
+}

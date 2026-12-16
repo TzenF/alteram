@@ -1,0 +1,93 @@
+import { EventDetail, EventSummary, SourceHealth } from './core/api/models';
+
+/** Builds an event summary for tests, with sensible defaults. */
+export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummary {
+  return {
+    id: 'e1',
+    title: 'Two peacekeepers killed in Syria',
+    started_at: '2026-12-16T10:00:00Z',
+    updated_at: '2026-12-16T14:00:00Z',
+    source_count: 3,
+    article_count: 4,
+    countries: ['FR', 'GB', 'US'],
+    languages: ['en', 'fr'],
+    first_source: 'Al Jazeera',
+    ...overrides,
+  };
+}
+
+/** Builds an event detail for tests: two sources covered it, two did not (one with a failing feed). */
+export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
+  return {
+    ...eventSummary({ source_count: 2 }),
+    sources: [
+      {
+        source_id: 's1',
+        name: 'Al Jazeera',
+        country: 'QA',
+        language: 'en',
+        media_type: 'broadcaster',
+        first_published_at: '2026-12-16T10:00:00Z',
+        delay_minutes: 0,
+        articles: [
+          {
+            id: 'a1',
+            title: 'Israeli fire hits UN post',
+            url: 'https://aj.test/a1',
+            published_at: '2026-12-16T10:00:00Z',
+          },
+        ],
+      },
+      {
+        source_id: 's2',
+        name: 'RFI',
+        country: 'FR',
+        language: 'fr',
+        media_type: 'public_broadcaster',
+        first_published_at: '2026-12-16T11:20:00Z',
+        delay_minutes: 80,
+        articles: [
+          {
+            id: 'a2',
+            title: 'Deux casques bleus tués',
+            url: 'https://rfi.test/a2',
+            published_at: '2026-12-16T11:20:00Z',
+          },
+        ],
+      },
+    ],
+    missing_sources: [
+      {
+        name: 'Le Monde',
+        country: 'FR',
+        language: 'fr',
+        media_type: 'newspaper',
+        feed_failing: false,
+      },
+      {
+        name: 'The Independent',
+        country: 'GB',
+        language: 'en',
+        media_type: 'newspaper',
+        feed_failing: true,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+/** Builds a source health row for tests. */
+export function sourceHealth(overrides: Partial<SourceHealth> = {}): SourceHealth {
+  return {
+    id: 's1',
+    name: 'BBC News',
+    country: 'GB',
+    language: 'en',
+    media_type: 'public_broadcaster',
+    active: true,
+    last_fetched_at: new Date().toISOString(),
+    last_error: null,
+    articles_24h: 27,
+    ...overrides,
+  };
+}

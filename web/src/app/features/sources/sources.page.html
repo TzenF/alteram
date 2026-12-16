@@ -1,0 +1,55 @@
+<header class="top">
+  <h1 class="headline">Sources</h1>
+  @if (sources().state === 'ready') {
+    <p class="summary" data-testid="summary">
+      {{ sorted().length }} sources followed.
+      @if (failing()) {
+        {{ failing() }} {{ failing() === 1 ? 'feed is' : 'feeds are' }} failing.
+      } @else {
+        Every feed answers.
+      }
+    </p>
+  }
+</header>
+
+@switch (sources().state) {
+  @case ('loading') {
+    <p class="notice" data-testid="loading">Loading the sources…</p>
+  }
+  @case ('error') {
+    <p class="notice error" data-testid="error">
+      The sources could not be loaded. Is the API running?
+    </p>
+  }
+  @default {
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col">Country</th>
+            <th scope="col">Language</th>
+            <th scope="col" class="number">Articles, 24 h</th>
+            <th scope="col">Last fetch</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (source of sorted(); track source.id) {
+            <tr data-testid="source-row" [class.inactive]="!source.active">
+              <th scope="row">
+                {{ source.name }}
+                @if (source.last_error) {
+                  <span class="error-text" data-testid="source-error">{{ source.last_error }}</span>
+                }
+              </th>
+              <td>{{ source.country }}</td>
+              <td>{{ languageName(source.language) }}</td>
+              <td class="number">{{ source.articles_24h }}</td>
+              <td>{{ lastFetch(source) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

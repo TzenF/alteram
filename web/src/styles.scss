@@ -1,0 +1,56 @@
+// Global styles: fonts, colour theme, base elements. Components never redefine these.
+@use 'styles/tokens' as t;
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter.woff2') format('woff2');
+}
+
+:root {
+  --color-paper: #f4f1ea;
+  --color-ink: #1a1a17;
+  --color-ink-soft: #3d3b35;
+  --color-muted: #5e5b53;
+  --color-rule: #cfc9bc;
+  --color-rule-strong: #b9b2a3;
+  --color-accent: #1f4e8c;
+  --color-absent: #b9b2a3;
+  --color-error: #a3321a;
+}
+
+html {
+  background: t.$color-paper;
+  color: t.$color-ink;
+  font-family: t.$font-sans;
+  font-size: 100%;
+  line-height: t.$leading-body;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color t.$duration-hover;
+}
+
+a:hover {
+  color: t.$color-accent;
+}
+
+:focus-visible {
+  outline: 2px solid t.$color-accent;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

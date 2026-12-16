@@ -1,0 +1,49 @@
+// Shared style patterns. A pattern used by two components becomes a mixin here (see docs/design.md).
+@use 'tokens' as t;
+
+/// Centred page column with side padding.
+@mixin page {
+  max-width: t.$page-max-width;
+  margin: 0 auto;
+  padding: t.$space-8 t.$space-6 t.$space-20;
+}
+
+/// Serif headline: the newspaper voice.
+@mixin headline($size: t.$headline-sm) {
+  font-family: t.$font-serif;
+  font-size: $size;
+  font-weight: t.$weight-semibold;
+  line-height: t.$leading-snug;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/// Small grey text for labels and metadata.
+@mixin meta {
+  font-size: t.$text-xs;
+  color: t.$color-muted;
+}
+
+/// A list row separated by a thin rule, without a frame.
+@mixin ruled-row {
+  border-bottom: t.$rule solid t.$color-rule;
+  padding: t.$space-7 0;
+}
+
+/// Underline a headline when its row is hovered or focused.
+@mixin hover-underline {
+  text-decoration: underline;
+  text-decoration-thickness: t.$rule;
+  text-underline-offset: t.$underline-offset;
+}
+
+/// Two columns (main, side) that stack below the medium breakpoint.
+@mixin main-side {
+  display: grid;
+  gap: t.$space-8;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

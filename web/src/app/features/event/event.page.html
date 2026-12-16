@@ -1,0 +1,83 @@
+<a routerLink="/" class="back">Back to events</a>
+
+@switch (event().state) {
+  @case ('loading') {
+    <p class="notice" data-testid="loading">Loading the event…</p>
+  }
+  @case ('error') {
+    <p class="notice error" data-testid="error">
+      This event could not be loaded. It may no longer exist.
+    </p>
+  }
+  @default {
+    @if (event(); as loaded) {
+      @if (loaded.state === 'ready') {
+        @let ev = loaded.value;
+        <header class="top">
+          <h1 class="headline" data-testid="title">{{ ev.title }}</h1>
+          <p class="summary">
+            {{ ev.source_count }} {{ ev.source_count === 1 ? 'source' : 'sources' }} in
+            {{ ev.countries.join(', ') }}, in {{ languageList(ev.languages) }}. First published by
+            {{ ev.first_source }}.
+          </p>
+          <app-coverage-strip [covered]="ev.source_count" [total]="followed()" size="large" />
+        </header>
+
+        <div class="columns">
+          <section aria-labelledby="covered-title">
+            <h2 id="covered-title" class="section-title">
+              Covered it <span class="count">{{ ev.sources.length }}</span>
+            </h2>
+            <ol class="sources">
+              @for (source of ev.sources; track source.source_id) {
+                <li class="source" data-testid="covered-source">
+                  <div class="source-head">
+                    <span class="name">{{ source.name }}</span>
+                    <span class="delay" [class.first]="source.delay_minutes <= 0">{{
+                      formatDelay(source.delay_minutes)
+                    }}</span>
+                  </div>
+                  <div class="where">{{ source.country }}, {{ languageName(source.language) }}</div>
+                  <ul class="articles">
+                    @for (article of source.articles; track article.id) {
+                      <li>
+                        <a
+                          [href]="openUrl(article.id)"
+                          target="_blank"
+                          rel="noopener"
+                          data-testid="article-link"
+                          >{{ article.title }}</a
+                        >
+                      </li>
+                    }
+                  </ul>
+                </li>
+              }
+            </ol>
+          </section>
+
+          <section aria-labelledby="missing-title">
+            <h2 id="missing-title" class="section-title">
+              No article in their feed <span class="count">{{ ev.missing_sources.length }}</span>
+            </h2>
+            <p class="caveat">
+              A feed often lists only front-page or section stories, so absence here does not prove
+              an outlet ignored it.
+            </p>
+            <ul class="missing">
+              @for (source of ev.missing_sources; track source.name) {
+                <li data-testid="missing-source">
+                  <span class="name">{{ source.name }}</span>
+                  <span class="where">{{ source.country }}</span>
+                  @if (source.feed_failing) {
+                    <span class="failing" data-testid="feed-failing">feed failing</span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        </div>
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 # Alteram development environment: `make up`. Everything runs in Docker; ports bind to 127.0.0.1 only.
-# Host ports differ from Mixin's (5432, 8000) so both projects can run at the same time.
+# Host ports differ from Mixin's (5432, 8000, 4200) so both projects can run at the same time.
 name: alteram
 
 services:
@@ -61,6 +61,19 @@ services:
     depends_on:
       db: { condition: service_healthy }
       ollama: { condition: service_healthy }
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./web:/app
+      - /app/node_modules   # keeps the dependencies installed in the image
+    ports:
+      # local only: the Angular proxy relays /api, so opening this port would open the API too
+      - "127.0.0.1:${WEB_PORT:-4201}:4200"
+    depends_on:
+      - api
 
   # Clustering spike (spikes/clustering): `docker compose --profile spike run --rm spike <command>`.
   spike:

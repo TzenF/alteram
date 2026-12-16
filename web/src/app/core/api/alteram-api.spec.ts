@@ -1,0 +1,35 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { AlteramApi } from './alteram-api';
+
+describe('AlteramApi', () => {
+  let api: AlteramApi;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    api = TestBed.inject(AlteramApi);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('asks for the events of the last 48 hours by default', () => {
+    api.events().subscribe();
+    http.expectOne('/api/events?hours=48').flush([]);
+  });
+
+  it('loads one event and the sources', () => {
+    api.event('e1').subscribe();
+    http.expectOne('/api/events/e1').flush({});
+    api.sources().subscribe();
+    http.expectOne('/api/sources').flush([]);
+  });
+
+  it('builds the link that logs a reading', () => {
+    expect(api.openArticleUrl('a1')).toBe('/api/articles/a1/open');
+  });
+});

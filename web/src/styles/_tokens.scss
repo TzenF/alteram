@@ -1,0 +1,70 @@
+// Design tokens: the only place where raw values live (see docs/design.md).
+
+// Colours are CSS variables (defined in styles.scss) so a theme can change without touching components.
+$color-paper: var(--color-paper);
+$color-ink: var(--color-ink);
+$color-ink-soft: var(--color-ink-soft);
+$color-muted: var(--color-muted);
+$color-rule: var(--color-rule);
+$color-rule-strong: var(--color-rule-strong);
+$color-accent: var(--color-accent);
+$color-absent: var(--color-absent);
+$color-error: var(--color-error);
+
+// Type
+$font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+$font-sans:
+  'Inter',
+  system-ui,
+  -apple-system,
+  sans-serif;
+
+$text-xs: 0.8125rem; // 13px: labels, meta
+$text-sm: 0.875rem; // 14px
+$text-md: 1rem; // 16px: body
+$text-lg: 1.0625rem; // 17px: lead paragraphs
+$headline-sm: 1.75rem; // 28px: event in a list
+$headline-md: 2.75rem; // 44px: big numbers
+$headline-lg: clamp(
+  2rem,
+  1.25rem + 3.5vw,
+  3rem
+); // 32px on a phone to 48px: lead event, page titles
+$masthead: 3.5rem; // 56px: the "Alteram" masthead
+
+$weight-regular: 400;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+
+$leading-tight: 1.1;
+$leading-snug: 1.25;
+$leading-body: 1.55;
+
+// Space (4 px scale)
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.25rem;
+$space-6: 1.5rem;
+$space-7: 1.75rem;
+$space-8: 2rem;
+$space-10: 2.5rem;
+$space-12: 3rem;
+$space-20: 5rem;
+
+// Lines and sizes
+$rule: 1px;
+$rule-thick: 3px;
+$underline-offset: 4px;
+$page-max-width: 70rem; // 1120px
+$text-max-width: 38.75rem; // 620px
+$dot-size: 0.625rem; // 10px: one source in a coverage strip
+$dot-size-lg: 0.875rem; // 14px
+$dot-gap: 3px;
+$dot-border: 1.5px;
+$control-height: 2.75rem; // 44px: touch target
+$breakpoint-md: 48rem; // 768px
+
+$duration-hover: 120ms;

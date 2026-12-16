@@ -1,0 +1,75 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { eventSummary, sourceHealth } from '../../testing';
+import { EventsPage } from './events.page';
+
+describe('EventsPage', () => {
+  let http: HttpTestingController;
+
+  function render() {
+    TestBed.configureTestingModule({
+      imports: [EventsPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(EventsPage);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  const page = (fixture: ReturnType<typeof render>) => fixture.nativeElement as HTMLElement;
+
+  it('sets the most covered event as the lead and lists the others', () => {
+    const fixture = render();
+    http
+      .expectOne('/api/events?hours=48')
+      .flush([
+        eventSummary({ id: 'e1', title: 'Syria', source_count: 3 }),
+        eventSummary({
+          id: 'e2',
+          title: 'PSG',
+          source_count: 1,
+          countries: ['FR'],
+          languages: ['fr'],
+        }),
+      ]);
+    http
+      .expectOne('/api/sources')
+      .flush([
+        sourceHealth({ id: 's1' }),
+        sourceHealth({ id: 's2', last_error: 'HTTPStatusError: 429' }),
+        sourceHealth({ id: 's3' }),
+        sourceHealth({ id: 's4', active: false }),
+      ]);
+    fixture.detectChanges();
+    expect(page(fixture).querySelector('[data-testid="lead"] h1')?.textContent).toContain('Syria');
+    expect(page(fixture).querySelectorAll('[data-testid="event-row"]').length).toBe(1);
+    expect(page(fixture).querySelector('[data-testid="sources-status"]')?.textContent).toContain(
+      '3 sources followed, 2 answering',
+    );
+    expect(page(fixture).querySelector('.strip-caption')?.textContent).toContain(
+      '0 did not cover it',
+    );
+  });
+
+  it('says so when there is no event yet', () => {
+    const fixture = render();
+    http.expectOne('/api/events?hours=48').flush([]);
+    http.expectOne('/api/sources').flush([]);
+    fixture.detectChanges();
+    expect(page(fixture).querySelector('[data-testid="empty"]')).toBeTruthy();
+  });
+
+  it('shows an error when the API does not answer', () => {
+    const fixture = render();
+    expect(page(fixture).querySelector('[data-testid="loading"]')).toBeTruthy();
+    http
+      .expectOne('/api/events?hours=48')
+      .flush('down', { status: 502, statusText: 'Bad Gateway' });
+    http.expectOne('/api/sources').flush([]);
+    fixture.detectChanges();
+    expect(page(fixture).querySelector('[data-testid="error"]')).toBeTruthy();
+  });
+});

@@ -1,8 +1,8 @@
 # Architecture and decisions
 
 > Read before touching the schema, the pipeline or the layers, and before proposing a technology.
-> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Steps 1–2 (ingestion, embeddings,
-> events, read API; no UI) are implemented. What the product must do: `specification.md`.
+> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Steps 1–3 (ingestion, embeddings,
+> events, read API, Angular front) are implemented. What the product must do: `specification.md`.
 
 ## V1 scope
 
@@ -27,7 +27,7 @@ propagation visualisation.
 | `db` | PostgreSQL + pgvector |
 | `api` | FastAPI: read events, record readings, manage sources |
 | `worker` | one loop, once a minute: fetch due feeds (every 15 min each) → embed pending articles → attach them to events |
-| `web` | Angular |
+| `web` | Angular 22 dev server; `/api` proxied to the API (`web/proxy.conf.mjs`) |
 | `ollama` | embeddings (and later summaries), **in Docker**, models in a Docker volume |
 
 **PostgreSQL is the work queue** (16/12/2026): "pending" means an article without an embedding, or without an
@@ -85,7 +85,10 @@ committed; the front built in demo mode reads it instead of calling the API. No 
 
 ## Development
 
-- Host ports differ from Mixin's so both can run: database `5433`, API `8001`, Ollama `11434`.
+- Host ports differ from Mixin's so both can run: front `4201`, database `5433`, API `8001`, Ollama `11434`.
+- Front: `web/src/app/core/api/alteram-api.ts` is the only HTTP client; `core/loaded.ts` turns a request into
+  loading / error / ready; one folder per page in `features/`, lazy-loaded in `app.routes.ts`; the coverage strip
+  is `shared/coverage-strip`. Test data builders: `src/app/testing.ts`.
 - **Tests run on a separate database** (`alteram_test`), created and migrated by `tests/conftest.py`, emptied
   before each test. The dev database is never touched by tests.
 - Migrations run only on an empty volume. A new migration is idempotent and applied by hand:

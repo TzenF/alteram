@@ -1,0 +1,70 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.top {
+  padding: t.$space-10 0 t.$space-6;
+}
+
+.headline {
+  @include m.headline(t.$headline-lg);
+  line-height: t.$leading-tight;
+}
+
+.summary {
+  font-size: t.$text-lg;
+  color: t.$color-ink-soft;
+  margin: t.$space-3 0 0;
+}
+
+.notice {
+  padding: t.$space-10 0;
+  color: t.$color-muted;
+
+  &.error {
+    color: t.$color-error;
+  }
+}
+
+.table-box {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: t.$text-sm;
+}
+
+th,
+td {
+  text-align: left;
+  padding: t.$space-3 t.$space-4 t.$space-3 0;
+  border-bottom: t.$rule solid t.$color-rule;
+  vertical-align: top;
+}
+
+thead th {
+  @include m.meta;
+  font-weight: t.$weight-medium;
+  border-bottom-color: t.$color-ink;
+}
+
+tbody th {
+  font-weight: t.$weight-semibold;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.error-text {
+  display: block;
+  font-weight: t.$weight-regular;
+  font-size: t.$text-xs;
+  color: t.$color-error;
+}
+
+.inactive {
+  color: t.$color-muted;
+}

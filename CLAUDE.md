@@ -24,6 +24,7 @@ in French.)
 | Before… | Read |
 |---|---|
 | proposing, planning or starting a feature; defining an indicator | `docs/specification.md` |
+| touching a page, a component or a style | `docs/design.md` |
 | touching the schema, the pipeline, the layers, or proposing a technology | `docs/architecture.md` |
 | talking about clustering results or embedding models | `spikes/README.md` |
 
@@ -39,8 +40,9 @@ in French.)
 ## Commands
 
 ```bash
-make up        # build and start everything; API http://127.0.0.1:8001/docs
-make test      # backend tests, on the separate alteram_test database
+make up        # build and start everything; front http://localhost:4201, API http://127.0.0.1:8001/docs
+make test      # back (pytest, separate alteram_test database) + front (Vitest); or test-back, test-front
+make build-front  # production build of the front (checks budgets: 4 kB of style per component)
 make lint      # ruff check + format check (docstrings included); make format fixes
 make sources   # load/update db/seeds/sources.csv
 make logs | make down | make psql
@@ -53,4 +55,8 @@ make logs | make down | make psql
 - **Python**: type hints everywhere, Pydantic models for API input/output. Dependencies
   `api → services → domain ← adapters`: the domain never imports an adapter.
 - **SQL only in `app/adapters/`**, named parameters (`%(x)s`).
+- **Angular**: standalone components, `signal` / `computed`, `inject()`, `@if` / `@for`, no `any`. HTTP only
+  through `core/api/alteram-api.ts`, always to `/api/…`. Tested elements carry a `data-testid`; every component
+  has its `.spec.ts`. Styles: no raw values, everything from `_tokens.scss` / `_mixins.scss` (`docs/design.md`).
+- Prettier only on the files you changed, never on the whole of `web/src`.
 - Everything runs in Docker; nothing is installed on the host. Published ports bind to `127.0.0.1` only.

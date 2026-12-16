@@ -1,0 +1,14 @@
+<div class="page">
+  <header class="masthead">
+    <a routerLink="/" class="name" data-testid="masthead">Alteram</a>
+    <nav aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Events</a
+      >
+      <a routerLink="/sources" routerLinkActive="active">Sources</a>
+    </nav>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+</div>

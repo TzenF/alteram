@@ -1,0 +1,28 @@
+@use 'tokens' as t;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$dot-gap;
+}
+
+.square {
+  width: t.$dot-size;
+  height: t.$dot-size;
+  box-sizing: border-box;
+  border: t.$dot-border solid t.$color-absent;
+
+  &.on {
+    background: t.$color-accent;
+    border-color: t.$color-accent;
+  }
+}
+
+:host(.large) {
+  gap: t.$space-1;
+
+  .square {
+    width: t.$dot-size-lg;
+    height: t.$dot-size-lg;
+  }
+}

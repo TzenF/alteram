@@ -1,0 +1,115 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.back {
+  display: inline-block;
+  margin-top: t.$space-6;
+  font-size: t.$text-sm;
+  color: t.$color-muted;
+}
+
+.notice {
+  padding: t.$space-10 0;
+  color: t.$color-muted;
+
+  &.error {
+    color: t.$color-error;
+  }
+}
+
+.top {
+  padding: t.$space-6 0 t.$space-10;
+  border-bottom: t.$rule solid t.$color-rule;
+}
+
+.headline {
+  @include m.headline(t.$headline-lg);
+  line-height: t.$leading-tight;
+  margin-bottom: t.$space-4;
+}
+
+.summary {
+  font-size: t.$text-lg;
+  color: t.$color-ink-soft;
+  max-width: t.$text-max-width;
+  margin: 0 0 t.$space-6;
+}
+
+.columns {
+  @include m.main-side;
+  padding-top: t.$space-8;
+}
+
+.section-title {
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  margin: 0 0 t.$space-4;
+}
+
+.count {
+  color: t.$color-muted;
+  font-weight: t.$weight-regular;
+}
+
+.sources,
+.missing,
+.articles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.source {
+  @include m.ruled-row;
+  padding: t.$space-4 0;
+}
+
+.source-head {
+  display: flex;
+  justify-content: space-between;
+  gap: t.$space-4;
+}
+
+.name {
+  font-weight: t.$weight-semibold;
+}
+
+.delay {
+  @include m.meta;
+  font-variant-numeric: tabular-nums;
+
+  &.first {
+    color: t.$color-accent;
+    font-weight: t.$weight-semibold;
+  }
+}
+
+.where {
+  @include m.meta;
+}
+
+.articles li {
+  font-family: t.$font-serif;
+  font-size: t.$text-lg;
+  line-height: t.$leading-snug;
+  margin-top: t.$space-2;
+}
+
+.caveat {
+  @include m.meta;
+  margin: 0 0 t.$space-4;
+}
+
+.missing li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: t.$space-2;
+  padding: t.$space-2 0;
+  border-bottom: t.$rule solid t.$color-rule;
+}
+
+.failing {
+  font-size: t.$text-xs;
+  color: t.$color-error;
+}
