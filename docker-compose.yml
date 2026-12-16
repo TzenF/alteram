@@ -1,0 +1,30 @@
+# Alteram development environment. Everything runs in Docker; ports bind to 127.0.0.1 only.
+name: alteram
+
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama-models:/root/.ollama   # models live in a Docker volume, not on the host
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Clustering spike (spikes/clustering): run with `docker compose run --rm spike <command>`.
+  spike:
+    profiles: ["spike"]
+    build: ./spikes/clustering
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - ./spikes/clustering:/spike
+    working_dir: /spike
+    depends_on:
+      ollama: { condition: service_healthy }
+
+volumes:
+  ollama-models:

@@ -1,0 +1,72 @@
+# Architecture and decisions
+
+> Read before touching the schema, the pipeline or the layers, and before proposing a technology.
+> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Nothing below is implemented yet.
+
+## V1 scope
+
+**In:**
+- A hand-picked list of 30–50 RSS/Atom feeds, French and English, each with metadata (country, language,
+  media type, optional leaning).
+- Polling every 15 minutes, politely (conditional GET with `ETag` / `Last-Modified`).
+- Deduplication: same canonical URL, and the same wire story republished by several outlets.
+- Grouping articles into **events** with multilingual embeddings.
+- One page: events with their sources, countries, first publisher and source count.
+- A log of what the author opens (`reading`), so the history exists before the bubble indicators do.
+
+**Later, one at a time:** GDELT, Bluesky (Jetstream), Hacker News, summaries, tone, bubble indicators,
+propagation visualisation.
+
+**Out:** user accounts (single user in V1), X/Twitter (paid API), Reddit (gated, unstable), full article text.
+
+## Components
+
+| Component | Role |
+|---|---|
+| `db` | PostgreSQL + pgvector |
+| `api` | FastAPI: read events, record readings, manage sources |
+| `worker` | job queue (Redis): fetch feed → store new articles → embed → attach to an event |
+| `web` | Angular |
+| `ollama` | embeddings (and later summaries), **in Docker**, models in a Docker volume |
+
+Each pipeline step is a separate, idempotent job: if Ollama is down, ingestion keeps going and embeddings catch up.
+Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
+with the second one (GDELT).
+
+## Data model (draft)
+
+- `source`: name, feed URL, country, language, media type, leaning (nullable), fetch state (last fetch, last
+  error, ETag, Last-Modified).
+- `article`: source, canonical URL (unique), title, short excerpt, `published_at`, `first_seen_at`, language,
+  `duplicate_of` (nullable).
+- `article_embedding`: article, **model name**, vector. Changing model means recomputing, never overwriting.
+- `event`: centroid vector, representative title, first/last seen. Counts are computed in SQL, not stored.
+- `reading`: article, opened at.
+
+## Known pitfalls
+
+- **RSS dates are unreliable** (missing, wrong time zone, update date instead of publication date): store both
+  `published_at` and `first_seen_at`; "who published first" must account for it.
+- **Embeddings must be multilingual**, or a French and an English article on the same story never meet.
+- **Wire copies** (AFP, Reuters, AP) inflate the source count unless detected as duplicates.
+- **Ingestion only runs while the host is awake**; a feed only keeps its latest items, so a long sleep can lose
+  articles from high-volume outlets. Accepted for V1.
+- **Ollama in Docker on macOS has no GPU access**: fine for embeddings at this volume; to be measured again before
+  adding summaries (options then: accept the latency, run Ollama on the host, or a paid API).
+
+## Demo (GitHub Pages)
+
+Like Mixin: a local command exports a JSON snapshot (titles, links, sources, indicators; no article text) that is
+committed; the front built in demo mode reads it instead of calling the API. No Ollama in GitHub Actions.
+
+## Technical choices
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Python / FastAPI | Known stack, best ecosystem for text processing | Go (kept for a later, real-time project) |
+| PostgreSQL + pgvector | Relational + vectors in one database | Separate vector database |
+| Ollama in Docker | Free, local, nothing installed on the host | Paid embedding API |
+| `bge-m3` embeddings, threshold 0.70, 72 h window | Best FR+EN grouping in the spike (16/12/2026) | `qwen3-embedding:0.6b` (3× faster, half the cross-language links) |
+| Angular | Known; one novelty per project | Svelte, React |
+
+To check before committing to it: the maintenance status of `arq` (used in Mixin) for the job queue.
