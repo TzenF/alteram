@@ -4,7 +4,7 @@ name: alteram
 
 services:
   db:
-    image: pgvector/pgvector:pg16
+    build: ./db   # official postgres:16 + pgvector (db/Dockerfile)
     environment:
       POSTGRES_USER: alteram
       POSTGRES_PASSWORD: alteram

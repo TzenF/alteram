@@ -24,7 +24,7 @@ propagation visualisation.
 
 | Component | Role |
 |---|---|
-| `db` | PostgreSQL + pgvector |
+| `db` | PostgreSQL 16 + pgvector: official `postgres:16` image plus the apt package (`db/Dockerfile`; the unofficial `pgvector/pgvector` image hit Docker Hub's rate limit in CI) |
 | `api` | FastAPI: read events, record readings, manage sources |
 | `worker` | one loop, once a minute: fetch due feeds (every 15 min each) → embed pending articles → attach them to events |
 | `web` | Angular 22 dev server; `/api` proxied to the API (`web/proxy.conf.mjs`) |
