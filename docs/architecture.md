@@ -1,7 +1,8 @@
 # Architecture and decisions
 
 > Read before touching the schema, the pipeline or the layers, and before proposing a technology.
-> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Step 1 (ingestion, embeddings, events; no UI) is implemented.
+> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Step 1 (ingestion, embeddings,
+> events; no UI) is implemented. What the product must do: `specification.md`.
 
 ## V1 scope
 
@@ -71,7 +72,6 @@ committed; the front built in demo mode reads it instead of calling the API. No 
 | Ollama in Docker | Free, local, nothing installed on the host | Paid embedding API |
 | `bge-m3` embeddings, threshold 0.70, 72 h window | Best FR+EN grouping in the spike (16/12/2026) | `qwen3-embedding:0.6b` (3× faster, half the cross-language links) |
 | Angular | Known; one novelty per project | Svelte, React |
-
 | PostgreSQL as the work queue, one worker | No extra service; grouping is sequential anyway | Redis + arq (arq is maintenance-only, checked 16/12/2026) |
 
 ## Development

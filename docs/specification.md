@@ -1,0 +1,291 @@
+# Alteram: specification
+
+> Status: **draft, 16/12/2026**, written after step 1 (ingestion pipeline) and before any interface. Unlike Mixin's,
+> this specification comes *before* most of the work: it is the reference for what V1 must do, and changes go
+> through it. Technical details live in `architecture.md`; spike results in `spikes/README.md`. Diagrams are Mermaid
+> (GitHub draws them).
+
+## 1. Goal
+
+Show, for each news story, **who covers it and who doesn't**, across countries, languages and outlets; and show
+the author **how she reads the news**, so that she goes beyond her usual sources and topics.
+
+The name comes from *audi alteram partem*, "hear the other side".
+
+**Success criteria**
+
+- the author opens Alteram to follow the news **at least four days a week for a month**, instead of her usual apps;
+- on a spot check of the 20 events with the most sources, **at least 18 group the right articles** (one story, no
+  intruders);
+- a new article appears in its event **less than 20 minutes** after its feed publishes it (host awake);
+- a portfolio visitor understands what Alteram does **in under a minute**, from the online demo alone.
+
+## 2. Users
+
+| Profile | Need | Access |
+|---|---|---|
+| Reader (the author, first user) | follow the news across many outlets, see blind spots, see her own bubble | full local version |
+| Portfolio visitor | understand the idea and browse real events | online demo, read-only snapshot, no account |
+
+Single user in V1: no accounts, no login.
+
+## 3. Use cases
+
+```mermaid
+flowchart LR
+    R([Reader])
+    V([Demo visitor])
+    W([Worker, automatic])
+
+    subgraph BOTH["Online demo and local version"]
+        direction TB
+        UC1("Browse today's events, ranked by coverage")
+        UC2("Open an event: who covered it, from where, who was first")
+        UC3("See who did NOT cover an event")
+    end
+
+    subgraph LOCAL["Local version only"]
+        direction TB
+        UC4("Open an article (the visit is logged)")
+        UC5("See my reading bubble")
+        UC6("Manage sources: add, tag, deactivate")
+        UC7("Check source health: errors, last fetch")
+    end
+
+    subgraph AUTO["Pipeline"]
+        direction TB
+        UC8("Fetch feeds every 15 min")
+        UC9("Embed and group articles into events")
+    end
+
+    R --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7
+    V --- UC1 & UC2 & UC3
+    W --- UC8 & UC9
+```
+
+## 4. Functional requirements
+
+Priority: **V1** = needed for the first usable version; **V2** = next; **Later** = one at a time, after V2.
+
+### Ingestion
+
+| Id | Requirement | Priority | Status |
+|---|---|---|---|
+| F1 | Follow a hand-picked list of RSS/Atom feeds, each tagged with country, language, media type, optional leaning | V1 | done |
+| F2 | Fetch each feed every 15 minutes with a conditional GET; record errors per source without stopping the others | V1 | done |
+| F3 | Store each article once (canonical URL), with title, short excerpt (≤ 300 characters), publication and first-seen dates | V1 | done |
+| F4 | Embed each article (multilingual model) and attach it to an event (threshold 0.70, 72 h window) | V1 | done |
+| F5 | Detect wire copies (same agency story republished) so they do not inflate source counts | V2 | open: not solved by embeddings (spike) |
+| F6 | Add GDELT, then Bluesky, then Hacker News as sources | Later | — |
+
+### Events
+
+| Id | Requirement | Priority |
+|---|---|---|
+| F7 | List recent events ranked by number of distinct sources, with title, time span and coverage indicators (§ 5) | V1 |
+| F8 | Event page: articles grouped by source, with country, language, publication time and link to the original | V1 |
+| F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
+| F10 | Event page: first publisher and each source's delay after it | V1 |
+| F11 | Filter events by country, language or media type of their sources | V2 |
+| F12 | Propagation view: timeline of an event across sources and countries | Later |
+| F13 | Event summary and tone, generated locally | Later |
+
+### Reader
+
+| Id | Requirement | Priority |
+|---|---|---|
+| F14 | Opening an article from Alteram logs a reading, then redirects to the original site | V1 |
+| F15 | Bubble page: reading indicators over 7 and 30 days (§ 5) | V2 |
+| F16 | "Big stories you missed": events with many sources and no reading | V2 |
+
+### Sources and demo
+
+| Id | Requirement | Priority |
+|---|---|---|
+| F17 | Source health page: last fetch, last error, articles in the last 24 h | V1 |
+| F18 | Add, edit and deactivate sources from the interface (today: CSV file + `make sources`) | V2 |
+| F19 | Online demo on GitHub Pages from a committed JSON snapshot | V1 |
+
+## 5. Indicators
+
+The heart of the project. Each indicator must be **defined precisely and change what the reader does**; no
+decorative numbers. "Sources" always means distinct sources, wire copies excluded once F5 exists.
+
+### Coverage of an event (V1)
+
+| Indicator | Definition | Why |
+|---|---|---|
+| Source count | distinct sources with at least one article in the event | how big the story is |
+| Countries / languages | distinct countries and languages of those sources | is it a national or a global story? |
+| Who doesn't | active sources with no article in the event, during its time span | the blind spots |
+| First publisher | source of the article with the earliest `article_time` | who broke it |
+| Delay per source | each source's first article time minus the event's first | who follows, who leads |
+
+**Limit of "who doesn't":** we only see what a feed contains. A feed of front-page stories ("une") or of one
+section (world news) does not list everything an outlet publishes, so absence from the feed is **not** proof of
+non-coverage. The interface must say so, and source tags should record what each feed covers.
+
+### Reading bubble (V2)
+
+| Indicator | Definition | Why |
+|---|---|---|
+| Reading diversity | normalised Shannon entropy of readings per source, 0 (one source) to 1 (all equal), over 7 and 30 days | one number for "am I in a bubble?" |
+| Share by country / language / media type | readings per category, compared with what was available | what you read vs what exists |
+| Top sources | the 5 most read sources and their share | where the bubble comes from |
+| Missed big stories | events with ≥ 5 sources and no reading | what the bubble hides |
+
+## 6. Non-functional requirements
+
+| Id | Requirement |
+|---|---|
+| N1 | Runs entirely in Docker on the author's Mac; nothing installed on the host |
+| N2 | Free: no paid API, no paid hosting; the demo is static (GitHub Pages) |
+| N3 | Polite to sources: conditional GET, one request per feed per 15 min, honest User-Agent |
+| N4 | Resilient: a failing source or a stopped Ollama never stops the rest; pending work catches up |
+| N5 | Light: in normal operation, the pipeline uses the CPU a few seconds per round (embedding ~50 articles per 15 min) |
+| N6 | Tested: every pipeline step and every indicator has tests, on a separate test database |
+| N7 | English everywhere: code, interface, docs, commits |
+| N8 | Event list readable on a phone as well as on a computer |
+
+## 7. Constraints
+
+- **Copyright:** never store or republish full article text; titles, links, short excerpts and derived data only.
+  The demo snapshot follows the same rule.
+- **Legitimate sources only:** RSS/Atom and open APIs; no scraping behind logins or anti-bot protections (Le Point
+  and Les Echos removed for this reason).
+- **Host awake:** ingestion only runs while the Mac is on; a feed only keeps its latest items, so a long sleep can
+  lose articles. Accepted for V1.
+- **Time:** one person, 15–20 h a week.
+
+## 8. Out of scope (rejected, with the reason)
+
+| Rejected | Reason |
+|---|---|
+| X / Twitter | paid API; the alternative is scraping |
+| Reddit | free access now gated and announced as closing |
+| Google News as a foundation | no official API, opaque links; acceptable only to discover outlets |
+| Full article text, paywalled content | copyright; excerpts are enough for grouping |
+| User accounts | single user; would cost as much as in Mixin for no V1 benefit |
+| Political leaning scores from third parties | Alteram's angle is the author's own source grid, not imported ratings |
+
+## 9. Positioning
+
+The closest existing product is **Ground News** (coverage by political side, "Blindspot" feed, paid features).
+Alteram differs on purpose:
+
+- **the reader's own bubble** is measured, not only the media's;
+- **international and multilingual** by design (countries and languages, later GDELT), not a US left/right axis;
+- **propagation over time** (who first, who follows);
+- **the author's own source list and tags**, instead of third-party bias ratings;
+- **open source and local**.
+
+## 10. Architecture
+
+```mermaid
+flowchart LR
+    FEEDS[("RSS / Atom feeds")]
+    subgraph DOCKER["Docker Compose (local)"]
+        W["worker<br/>fetch · embed · group"]
+        O["Ollama<br/>bge-m3"]
+        DB[("PostgreSQL + pgvector<br/>also the work queue")]
+        API["API<br/>FastAPI"]
+        WEB["web<br/>Angular"]
+    end
+    SNAP[["demo snapshot (JSON)"]]
+    PAGES["GitHub Pages demo"]
+
+    FEEDS -->|conditional GET| W
+    W -->|texts| O
+    O -->|vectors| W
+    W -->|articles, embeddings, events| DB
+    API --> DB
+    WEB -->|/api| API
+    DB -->|export command| SNAP --> PAGES
+```
+
+## 11. Database schema (main tables)
+
+```mermaid
+erDiagram
+    SOURCE ||--o{ ARTICLE : publishes
+    EVENT |o--o{ ARTICLE : groups
+    ARTICLE ||--o{ ARTICLE_EMBEDDING : "has, one per model"
+    ARTICLE ||--o{ READING : "is opened in"
+    ARTICLE |o--o{ ARTICLE : "duplicate of"
+
+    SOURCE {
+        uuid id
+        text name
+        text feed_url
+        char country
+        text language
+        text media_type
+        text leaning
+        bool active
+        timestamptz last_fetched_at
+        text last_error
+    }
+    ARTICLE {
+        uuid id
+        text url
+        text title
+        text excerpt
+        timestamptz published_at
+        timestamptz first_seen_at
+        text language
+    }
+    ARTICLE_EMBEDDING {
+        text model
+        vector embedding
+    }
+    EVENT {
+        uuid id
+        text model
+        vector centroid
+        timestamptz first_seen_at
+        timestamptz last_seen_at
+    }
+    READING {
+        uuid id
+        timestamptz opened_at
+    }
+```
+
+## 12. Life of an article
+
+```mermaid
+stateDiagram-v2
+    [*] --> Fetched: the feed lists it (new canonical URL)
+    Fetched --> Embedded: Ollama returns its vector
+    Fetched --> Fetched: Ollama down, retried next round
+    Embedded --> InEvent: similarity ≥ 0.70 with a recent event
+    Embedded --> NewEvent: no recent event close enough
+    NewEvent --> InEvent: it starts the event
+    InEvent --> Read: the reader opens it (logged)
+    InEvent --> [*]
+    Read --> [*]
+```
+
+## 13. Delivery
+
+| Step | Content | Status |
+|---|---|---|
+| 0 | Clustering spike: model and threshold chosen | done (16/12/2026) |
+| 1 | Ingestion pipeline: sources, fetch, embeddings, events, tests | done (16/12/2026) |
+| 2 | Read API: events, event detail, who doesn't, first publisher, readings, source health | next |
+| 3 | Angular front: event list, event page, source health | — |
+| 4 | Demo snapshot and GitHub Pages; README; CI | — |
+| 5 | V2: wire copies, filters, bubble page, missed big stories, source management | — |
+
+V1 is reached at the end of step 4.
+
+## 14. Open questions
+
+- **Event title:** the earliest article's title, or the title of the article closest to the centroid (more
+  representative), preferring the reader's language? To decide at step 2.
+- **Event or storyline:** the spike shows threads (a summit, a remark made there, the answers to it) that are
+  sometimes one event, sometimes three. Keep one level for V1; consider events inside storylines later.
+- **Source tags:** which grid for media type and leaning, and who fills it (the author, by hand)? Needed before
+  "who doesn't" and the bubble page can be trusted.
+- **What a feed covers:** record for each source whether its feed is front page, one section or everything, to
+  qualify "who doesn't".

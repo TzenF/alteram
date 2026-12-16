@@ -23,6 +23,7 @@ in French.)
 
 | Before… | Read |
 |---|---|
+| proposing, planning or starting a feature; defining an indicator | `docs/specification.md` |
 | touching the schema, the pipeline, the layers, or proposing a technology | `docs/architecture.md` |
 | talking about clustering results or embedding models | `spikes/README.md` |
 
