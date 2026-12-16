@@ -9,6 +9,15 @@
   src: url('./fonts/inter.woff2') format('woff2');
 }
 
+// Newsreader (OFL): variable weight and optical size, subset to Latin (French and English).
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./fonts/newsreader.woff2') format('woff2');
+}
+
 :root {
   --color-paper: #f4f1ea;
   --color-ink: #1a1a17;

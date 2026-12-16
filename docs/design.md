@@ -30,5 +30,6 @@ alarm (and a feed may simply not list it). Red-brown (`--color-error`) only for 
   own `prefers-reduced-motion` rule.
 - **4 kB of style per component at most** (build budget).
 - Fonts are self-hosted in `web/src/fonts/` (relative path: the demo lives in a sub-folder), OFL licences in
-  `web/public/fonts/`; no npm font package, no Google Fonts. Newsreader: to add (until then, Georgia fallback).
+  `web/public/fonts/`; no npm font package, no Google Fonts. Newsreader is the variable font from the Google Fonts
+  repository, converted to woff2 and subset to Latin (164 kB, 16/12/2026); Inter comes from Mixin.
 - Phone first: every page works at 375 px wide; touch targets ≥ 44 px.
