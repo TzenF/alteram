@@ -274,10 +274,11 @@ stateDiagram-v2
 | 1 | Ingestion pipeline: sources, fetch, embeddings, events, tests | done (16/12/2026) |
 | 2 | Read API: events, event detail, who doesn't, first publisher, readings, source health | done (16/12/2026) |
 | 3 | Angular front: event list, event page, source health | done (16/12/2026) |
-| 4 | Demo snapshot and GitHub Pages; README; CI | next |
+| 4 | README and CI | done (16/12/2026) |
+| 4b | Demo snapshot and GitHub Pages | postponed by the author (16/12/2026) |
 | 5 | V2: wire copies, filters, bubble page, missed big stories, source management | — |
 
-V1 is reached at the end of step 4.
+V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 
 ## 14. Open questions
 

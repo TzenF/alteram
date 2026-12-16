@@ -1,0 +1,48 @@
+# Continuous integration: the same containers and the same commands as in development (Makefile).
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push on the same branch cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXEC_FLAGS: -T # no terminal in CI
+    steps:
+      - uses: actions/checkout@v7
+
+      # No Ollama nor worker: tests use a fake embedder and never call the network.
+      - name: Start the database, the API and the front
+        run: docker compose up -d --build --wait db api web
+
+      - name: Lint (ruff)
+        run: make lint
+
+      - name: Backend tests
+        run: make test-back
+
+      - name: Front tests
+        run: make test-front
+
+      - name: Front production build (budgets)
+        run: make build-front
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v
