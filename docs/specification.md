@@ -82,7 +82,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 
 | Id | Requirement | Priority |
 |---|---|---|
-| F7 | List recent events ranked by number of distinct sources, with title, time span and coverage indicators (§ 5) | V1 |
+| F7 | List recent events ranked by number of distinct sources, with title (the most representative article, closest to the event's centroid), time span and coverage indicators (§ 5) | V1 |
 | F8 | Event page: articles grouped by source, with country, language, publication time and link to the original | V1 |
 | F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
 | F10 | Event page: first publisher and each source's delay after it | V1 |
@@ -272,8 +272,8 @@ stateDiagram-v2
 |---|---|---|
 | 0 | Clustering spike: model and threshold chosen | done (16/12/2026) |
 | 1 | Ingestion pipeline: sources, fetch, embeddings, events, tests | done (16/12/2026) |
-| 2 | Read API: events, event detail, who doesn't, first publisher, readings, source health | next |
-| 3 | Angular front: event list, event page, source health | — |
+| 2 | Read API: events, event detail, who doesn't, first publisher, readings, source health | done (16/12/2026) |
+| 3 | Angular front: event list, event page, source health | next |
 | 4 | Demo snapshot and GitHub Pages; README; CI | — |
 | 5 | V2: wire copies, filters, bubble page, missed big stories, source management | — |
 
@@ -281,8 +281,6 @@ V1 is reached at the end of step 4.
 
 ## 14. Open questions
 
-- **Event title:** the earliest article's title, or the title of the article closest to the centroid (more
-  representative), preferring the reader's language? To decide at step 2.
 - **Event or storyline:** the spike shows threads (a summit, a remark made there, the answers to it) that are
   sometimes one event, sometimes three. Keep one level for V1; consider events inside storylines later.
 - **Source tags:** which grid for media type and leaning, and who fills it (the author, by hand)? Needed before

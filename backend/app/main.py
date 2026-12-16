@@ -4,8 +4,12 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from app.adapters.db import connect
+from app.api import articles, events, sources
 
 app = FastAPI(title="Alteram")
+app.include_router(events.router)
+app.include_router(articles.router)
+app.include_router(sources.router)
 
 
 class Health(BaseModel):

@@ -1,8 +1,8 @@
 # Architecture and decisions
 
 > Read before touching the schema, the pipeline or the layers, and before proposing a technology.
-> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Step 1 (ingestion, embeddings,
-> events; no UI) is implemented. What the product must do: `specification.md`.
+> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Steps 1–2 (ingestion, embeddings,
+> events, read API; no UI) are implemented. What the product must do: `specification.md`.
 
 ## V1 scope
 
@@ -33,7 +33,16 @@ propagation visualisation.
 **PostgreSQL is the work queue** (16/12/2026): "pending" means an article without an embedding, or without an
 event. Each step is idempotent: if Ollama is down, ingestion keeps going and embeddings catch up. Grouping must run
 one article at a time in time order, so a single worker is the right model. The grouping rule lives only in the SQL
-function `attach_to_event` (centroid = `avg()` of member embeddings, pgvector).
+function `attach_to_event` (centroid = `avg()` of member embeddings, pgvector). Its 72 h window is checked **both
+ways** (migration 003): an old article fetched late must not join a newer event.
+
+Coverage indicators are computed **only in the SQL view `event_summary`** (migration 002): counts, countries,
+languages, time span, first publisher, and the title, which is the article **closest to the centroid** (the most
+representative one, 16/12/2026). The API reads it; it never recomputes them in Python.
+
+API (step 2): `GET /api/events` (recent, most covered first), `GET /api/events/{id}` (coverage by source with
+delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
+then redirects with 307: works with a plain link), `GET /api/sources` (fetch state, articles in 24 h).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 

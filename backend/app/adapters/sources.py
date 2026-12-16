@@ -71,3 +71,17 @@ def record_fetch(
         """,
         {"id": source_id, "etag": etag, "last_modified": last_modified, "error": error},
     )
+
+
+def source_health(conn: psycopg.Connection) -> list[dict]:
+    """Return every source with its fetch state and how many articles it brought in the last 24 hours."""
+    return conn.execute(
+        """
+        SELECT s.id, s.name, s.country::text AS country, s.language, s.media_type, s.active,
+               s.last_fetched_at, s.last_error,
+               (SELECT count(*) FROM article a
+                 WHERE a.source_id = s.id AND a.first_seen_at >= now() - interval '24 hours') AS articles_24h
+          FROM source s
+         ORDER BY s.name
+        """
+    ).fetchall()
