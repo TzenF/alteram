@@ -1,7 +1,26 @@
-# Alteram development environment. Everything runs in Docker; ports bind to 127.0.0.1 only.
+# Alteram development environment: `make up`. Everything runs in Docker; ports bind to 127.0.0.1 only.
+# Host ports differ from Mixin's (5432, 8000) so both projects can run at the same time.
 name: alteram
 
 services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: alteram
+      POSTGRES_PASSWORD: alteram
+      POSTGRES_DB: alteram
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Run ONLY on first start (empty volume). New migration: apply it by hand (see docs/architecture.md).
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"   # dev password: never exposed to the network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alteram -d alteram"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   ollama:
     image: ollama/ollama
     volumes:
@@ -14,7 +33,36 @@ services:
       timeout: 5s
       retries: 20
 
-  # Clustering spike (spikes/clustering): run with `docker compose run --rm spike <command>`.
+  api:
+    build: ./backend
+    environment: &backend-env
+      DATABASE_URL: postgresql://alteram:alteram@db:5432/alteram
+      # Tests create and use their own database, never the dev one.
+      TEST_DATABASE_URL: postgresql://alteram:alteram@db:5432/alteram_test
+      OLLAMA_URL: http://ollama:11434
+      EMBEDDING_MODEL: bge-m3
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+      - ./db:/db:ro
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8000"
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - ./backend/app:/app/app
+    # watchfiles restarts the worker when the code changes.
+    command: ["watchfiles", "--filter", "python", "python -m app.worker.main", "app"]
+    depends_on:
+      db: { condition: service_healthy }
+      ollama: { condition: service_healthy }
+
+  # Clustering spike (spikes/clustering): `docker compose --profile spike run --rm spike <command>`.
   spike:
     profiles: ["spike"]
     build: ./spikes/clustering
@@ -27,4 +75,5 @@ services:
       ollama: { condition: service_healthy }
 
 volumes:
+  db-data:
   ollama-models:

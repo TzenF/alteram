@@ -35,6 +35,17 @@ in French.)
 - Decision changed, new pitfall found: **propose** updating the relevant file in `docs/` in the same task. This
   file stays **under 100 lines**: details go in `docs/`.
 
+## Commands
+
+```bash
+make up        # build and start everything; API http://127.0.0.1:8001/docs
+make test      # backend tests, on the separate alteram_test database
+make lint      # ruff check + format check (docstrings included); make format fixes
+make sources   # load/update db/seeds/sources.csv
+make logs | make down | make psql
+```
+**`make reset-db` erases the dev database**: never without the author's agreement.
+
 ## Code conventions
 
 - **Docstrings**: every function, method and class has one, a single plain sentence saying *what it does*.

@@ -1,7 +1,7 @@
 # Architecture and decisions
 
 > Read before touching the schema, the pipeline or the layers, and before proposing a technology.
-> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Nothing below is implemented yet.
+> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Step 1 (ingestion, embeddings, events; no UI) is implemented.
 
 ## V1 scope
 
@@ -25,11 +25,14 @@ propagation visualisation.
 |---|---|
 | `db` | PostgreSQL + pgvector |
 | `api` | FastAPI: read events, record readings, manage sources |
-| `worker` | job queue (Redis): fetch feed → store new articles → embed → attach to an event |
+| `worker` | one loop, once a minute: fetch due feeds (every 15 min each) → embed pending articles → attach them to events |
 | `web` | Angular |
 | `ollama` | embeddings (and later summaries), **in Docker**, models in a Docker volume |
 
-Each pipeline step is a separate, idempotent job: if Ollama is down, ingestion keeps going and embeddings catch up.
+**PostgreSQL is the work queue** (16/12/2026): "pending" means an article without an embedding, or without an
+event. Each step is idempotent: if Ollama is down, ingestion keeps going and embeddings catch up. Grouping must run
+one article at a time in time order, so a single worker is the right model. The grouping rule lives only in the SQL
+function `attach_to_event` (centroid = `avg()` of member embeddings, pgvector).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 
@@ -69,4 +72,14 @@ committed; the front built in demo mode reads it instead of calling the API. No 
 | `bge-m3` embeddings, threshold 0.70, 72 h window | Best FR+EN grouping in the spike (16/12/2026) | `qwen3-embedding:0.6b` (3× faster, half the cross-language links) |
 | Angular | Known; one novelty per project | Svelte, React |
 
-To check before committing to it: the maintenance status of `arq` (used in Mixin) for the job queue.
+| PostgreSQL as the work queue, one worker | No extra service; grouping is sequential anyway | Redis + arq (arq is maintenance-only, checked 16/12/2026) |
+
+## Development
+
+- Host ports differ from Mixin's so both can run: database `5433`, API `8001`, Ollama `11434`.
+- **Tests run on a separate database** (`alteram_test`), created and migrated by `tests/conftest.py`, emptied
+  before each test. The dev database is never touched by tests.
+- Migrations run only on an empty volume. A new migration is idempotent and applied by hand:
+  `docker compose exec -T db psql -U alteram -d alteram -f /docker-entrypoint-initdb.d/00X_….sql`.
+- Sources live in `db/seeds/sources.csv` (`make sources` upserts them by name). Removed on 16/12/2026: Le Point
+  (403) and Les Echos (503), which refuse automated readers. The Independent answers 429 to bursts: to watch.
