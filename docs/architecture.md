@@ -85,9 +85,13 @@ with the second one (GDELT).
   Acceptable so far; spread the fetches if a site starts answering 429.
 - **The first fetch of a new feed brings its whole backlog** (183 feeds: about 4,000 articles, ~15 min of CPU
   for the embeddings). The worker embeds everything before the next fetch round.
-- **Event categories are recomputed on every read** (`event_categories` is a function, not a column). The bubble
-  page calls it for every event of the period: 1.2 s over 7 days with ~7,000 articles. If it gets slow, store
-  each event's categories when the worker attaches an article.
+- **Event categories are recomputed on every read** (`event_categories` is a function, not a column): 26 µs per
+  event. Measured 17/12/2026 with ~4,800 events: bubble 0.3 s over 7 or 30 days, event list 0.2 s (an earlier
+  1.2 s was taken during the first-fetch backlog). Only the 30-day bubble grows with the database. **Store each
+  event's categories once `/api/bubble?days=30` exceeds 1 s**, not before: they would then have to be refreshed on
+  every clustering round and every change of a feed's categories (interface and `make sources`).
+- **`expected_sources` costs ~1 ms per event** (4.8 s over all events): fine on the event list, which only computes
+  it for events of the last 48 hours with at least two outlets. Never call it over the whole table.
 - **Ollama in Docker on macOS has no GPU access**: fine for embeddings at this volume; to be measured again before
   adding summaries (options then: accept the latency, run Ollama on the host, or a paid API).
 
