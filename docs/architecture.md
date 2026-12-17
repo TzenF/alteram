@@ -10,7 +10,7 @@
 - A hand-picked list of 30–50 RSS/Atom feeds, French and English, each with metadata (country, language,
   media type, optional leaning).
 - Polling every 15 minutes, politely (conditional GET with `ETag` / `Last-Modified`).
-- Deduplication: same canonical URL, and the same wire story republished by several outlets.
+- Deduplication: same canonical URL (wire copies of one agency story are not merged: F5 dropped).
 - Grouping articles into **events** with multilingual embeddings.
 - One page: events with their sources, countries, first publisher and source count.
 - A log of what the author opens (`reading`), so the history exists before the bubble indicators do.
@@ -72,7 +72,8 @@ with the second one (GDELT).
 - **RSS dates are unreliable** (missing, wrong time zone, update date instead of publication date): store both
   `published_at` and `first_seen_at`; "who published first" must account for it.
 - **Embeddings must be multilingual**, or a French and an English article on the same story never meet.
-- **Wire copies** (AFP, Reuters, AP) inflate the source count unless detected as duplicates.
+- **Wire copies** (AFP, Reuters, AP) are counted as coverage: detecting them was measured and dropped (F5,
+  `spikes/README.md`). The `article.duplicate_of` column stays unused.
 - **Ingestion only runs while the host is awake**; a feed only keeps its latest items, so a long sleep can lose
   articles from high-volume outlets. Accepted for V1.
 - **Mixed feeds blur categories**: a France 24 "eco-tech" feed is economy *or* tech, never both. A plain union

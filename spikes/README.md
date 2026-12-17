@@ -34,6 +34,23 @@ Data and reports go to `spikes/clustering/data/` (git-ignored: they contain arti
 - **Wire-copy detection did not trigger** (0 pairs ≥ 0.95): title + excerpt are rewritten by each outlet. Detecting
   wire copies needs another signal (e.g. near-identical titles or excerpts, agency credits): not solved.
 
+## Wire copies, other signals (17/12/2026): dropped
+
+Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to decide F5.
+
+- **Agency named in title or excerpt**: 11 articles of 6,906. Feeds strip the credit.
+- **Near-identical titles** (difflib ratio ≥ 0.9, different outlets, same event): 23 pairs, many of them
+  independent articles with similar headlines (The Verge and Wired on the TikTok fine, with different amounts).
+- **Exactly identical titles**: 6 of the 555 events covered by at least two outlets. Likely wire copies, too rare
+  to change counts.
+- **Feed `author` field**: 198 entries (3.7 %) name an agency, from about 10 outlets. Ambiguous: Libération's
+  "Libération ., AFP ." often credits the photo; "20 Minutes avec AFP" is a rewrite, not a copy; "Mike
+  Bloomberg, opinion contributor" matches. Clean cases (an agency alone as author: The Guardian, NPR, SCMP) are
+  a handful.
+- **Decision**: no detection. The effect on counts would be tiny, false positives would remove real coverage, and
+  running an agency story is still an editorial choice to cover it. Revisit only with a source of full agency
+  credits (none free found).
+
 ### Not verified
 
 - Only the top 15 clusters per threshold were read: **missed merges (recall) were not checked**, nor singletons.
