@@ -104,7 +104,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | Id | Requirement | Priority |
 |---|---|---|
 | F17 | Source health page, one row per feed: outlet, categories, last fetch, last error, articles in the last 24 h | V1 |
-| F18 | Add, edit and deactivate sources from the interface (today: CSV file + `make sources`) | V2 |
+| F18 | Add a feed (checked first), deactivate it or change its categories from the Sources page; `make export-sources` writes the database back to the CSV | V2, done (17/12/2026) |
 | F19 | Online demo on GitHub Pages from a committed JSON snapshot | V1 |
 
 ## 5. Indicators
@@ -306,7 +306,8 @@ stateDiagram-v2
 | 4c | Outlets, feeds and categories: 98 outlets, 183 feeds, category filter | done (17/12/2026) |
 | 5 | V2: bubble page and missed big stories | done (17/12/2026) |
 | 6 | V2: filters by country / language / media type | done (17/12/2026) |
-| 7 | V2: wire copies, source management | — |
+| 7 | V2: source management | done (17/12/2026) |
+| 8 | V2: wire copies | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 

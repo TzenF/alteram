@@ -58,6 +58,7 @@ Requirements: Docker. Nothing else is installed on the host.
 make up        # build and start everything
 make models    # download the embedding model (bge-m3, about 1.2 GB) into a Docker volume, once
 make sources   # load outlets, feeds and categories from db/seeds/feeds.csv
+make export-sources  # write the feeds changed in the interface back to feeds.csv
 ```
 
 Then open http://localhost:4201. The worker fills the database within a few minutes; the API documentation is at

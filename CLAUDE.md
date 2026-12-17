@@ -45,6 +45,7 @@ make test      # back (pytest, separate alteram_test database) + front (Vitest);
 make build-front  # production build of the front (checks budgets: 4 kB of style per component)
 make lint      # ruff check + format check (docstrings included); make format fixes
 make sources   # load/update outlets, feeds and categories from db/seeds/feeds.csv
+make export-sources  # rewrite feeds.csv from the database, after changes made in the interface
 make logs | make down | make psql
 ```
 **`make reset-db` erases the dev database**: never without the author's agreement.

@@ -1,9 +1,10 @@
 """API input and output models."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, HttpUrl
 
 
 class EventSummary(BaseModel):
@@ -115,3 +116,40 @@ class Bubble(BaseModel):
     languages: list[ShareOut]
     media_types: list[ShareOut]
     missed: list[EventSummary]
+
+
+MediaType = Literal["newspaper", "magazine", "public_broadcaster", "broadcaster", "online"]
+
+
+class FeedCreate(BaseModel):
+    """A feed to add, to an existing outlet (by name) or a new one."""
+
+    outlet: str = Field(min_length=1, max_length=100)
+    url: HttpUrl
+    country: str = Field(pattern=r"^[A-Za-z]{2}$")
+    language: str = Field(pattern=r"^[a-z]{2}$")
+    media_type: MediaType
+    categories: list[str] = Field(min_length=1)
+
+
+class FeedUpdate(BaseModel):
+    """Changes to a feed; a field left out stays as it is."""
+
+    active: bool | None = None
+    language: str | None = Field(default=None, pattern=r"^[a-z]{2}$")
+    categories: list[str] | None = Field(default=None, min_length=1)
+
+
+class FeedCheckRequest(BaseModel):
+    """A feed address to try before adding it."""
+
+    url: HttpUrl
+
+
+class FeedCheck(BaseModel):
+    """What a feed returned when tried: its entries, or the error."""
+
+    ok: bool
+    entries: int
+    titles: list[str]
+    error: str | None

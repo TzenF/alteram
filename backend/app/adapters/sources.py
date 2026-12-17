@@ -43,23 +43,88 @@ def upsert_feeds(conn: psycopg.Connection, rows: list[dict[str, str]]) -> int:
                 """,
                 {**row, "source_id": source["id"]},
             ).fetchone()
-            categories = [c.strip() for c in row["categories"].split(";") if c.strip()]
-            cur.execute(
-                """
-                DELETE FROM feed_category WHERE feed_id = %(id)s::uuid AND NOT category = ANY(%(categories)s)
-                """,
-                {"id": feed["id"], "categories": categories},
-            )
-            for category in categories:
-                cur.execute(
-                    """
-                    INSERT INTO feed_category (feed_id, category) VALUES (%(id)s::uuid, %(category)s)
-                    ON CONFLICT DO NOTHING
-                    """,
-                    {"id": feed["id"], "category": category},
-                )
+            _set_categories(cur, feed["id"], [c.strip() for c in row["categories"].split(";") if c.strip()])
     conn.commit()
     return len(rows)
+
+
+def _set_categories(cur: psycopg.Cursor, feed_id: UUID, categories: list[str]) -> None:
+    """Make the feed's categories exactly the given ones (an unknown category raises a foreign key error)."""
+    cur.execute(
+        "DELETE FROM feed_category WHERE feed_id = %(id)s::uuid AND NOT category = ANY(%(categories)s)",
+        {"id": feed_id, "categories": categories},
+    )
+    for category in categories:
+        cur.execute(
+            """
+            INSERT INTO feed_category (feed_id, category) VALUES (%(id)s::uuid, %(category)s)
+            ON CONFLICT DO NOTHING
+            """,
+            {"id": feed_id, "category": category},
+        )
+
+
+def create_feed(conn: psycopg.Connection, row: dict) -> UUID:
+    """Add a feed to an outlet, creating the outlet if needed (an existing one keeps its details)."""
+    with conn.cursor() as cur:
+        source = cur.execute(
+            """
+            INSERT INTO source (name, country, language, media_type)
+            VALUES (%(outlet)s, %(country)s, %(language)s, %(media_type)s)
+            ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+            RETURNING id
+            """,
+            row,
+        ).fetchone()
+        feed = cur.execute(
+            """
+            INSERT INTO feed (source_id, url, language) VALUES (%(source)s::uuid, %(url)s, %(language)s)
+            RETURNING id
+            """,
+            {**row, "source": source["id"]},
+        ).fetchone()
+        _set_categories(cur, feed["id"], row["categories"])
+    conn.commit()
+    return feed["id"]
+
+
+def update_feed(
+    conn: psycopg.Connection,
+    feed_id: UUID,
+    *,
+    active: bool | None = None,
+    language: str | None = None,
+    categories: list[str] | None = None,
+) -> bool:
+    """Change a feed's active state, language or categories (None keeps a field); False if not found."""
+    with conn.cursor() as cur:
+        found = cur.execute(
+            """
+            UPDATE feed SET active = coalesce(%(active)s, active), language = coalesce(%(language)s, language)
+             WHERE id = %(id)s::uuid
+            RETURNING id
+            """,
+            {"id": feed_id, "active": active, "language": language},
+        ).fetchone()
+        if found and categories is not None:
+            _set_categories(cur, feed_id, categories)
+    conn.commit()
+    return found is not None
+
+
+def export_feeds(conn: psycopg.Connection) -> list[dict]:
+    """Return the active feeds of active outlets as rows of db/seeds/feeds.csv, by outlet then URL."""
+    return conn.execute(
+        """
+        SELECT s.name AS outlet, f.url AS feed_url, s.country::text AS country, f.language, s.media_type,
+               coalesce((SELECT string_agg(fc.category, ';' ORDER BY c.position)
+                           FROM feed_category fc JOIN category c ON c.slug = fc.category
+                          WHERE fc.feed_id = f.id), '') AS categories
+          FROM feed f JOIN source s ON s.id = f.source_id
+         WHERE s.active AND f.active
+         ORDER BY s.name, f.url
+        """
+    ).fetchall()
 
 
 def due_feeds(conn: psycopg.Connection, interval: timedelta) -> list[Feed]:

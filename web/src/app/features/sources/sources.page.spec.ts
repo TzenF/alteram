@@ -28,4 +28,44 @@ describe('SourcesPage', () => {
       '1 feed is failing',
     );
   });
+
+  it('deactivates a feed and edits its categories, then reloads the list', () => {
+    TestBed.configureTestingModule({
+      imports: [SourcesPage],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(SourcesPage);
+    fixture.detectChanges();
+    http.expectOne('/api/categories').flush(CATEGORIES);
+    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', categories: ['world'] })]);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    page.querySelector<HTMLButtonElement>('[data-testid="toggle-active"]')!.click();
+    const toggle = http.expectOne('/api/feeds/f1');
+    expect(toggle.request.body).toEqual({ active: false });
+    toggle.flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', active: false })]);
+    fixture.detectChanges();
+    expect(page.querySelector('[data-testid="toggle-active"]')?.textContent).toContain(
+      'Reactivate',
+    );
+
+    page.querySelector<HTMLButtonElement>('[data-testid="edit-categories"]')!.click();
+    fixture.detectChanges();
+    page.querySelectorAll<HTMLInputElement>('tbody [data-testid="category-checkbox"]')[1].click();
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('[data-testid="save-categories"]')!.click();
+    const edit = http.expectOne('/api/feeds/f1');
+    expect(edit.request.body).toEqual({ categories: ['world', 'tech'] });
+    edit.flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', categories: ['world', 'tech'] })]);
+    fixture.detectChanges();
+    expect(page.querySelector('[data-testid="source-categories"]')?.textContent?.trim()).toBe(
+      'World, Tech',
+    );
+  });
 });

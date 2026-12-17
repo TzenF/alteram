@@ -38,6 +38,28 @@ describe('AlteramApi', () => {
     http.expectOne('/api/sources').flush([]);
   });
 
+  it('checks, adds and changes feeds', () => {
+    api.checkFeed('https://x.test/rss').subscribe();
+    const check = http.expectOne('/api/feeds/check');
+    expect(check.request.method).toBe('POST');
+    expect(check.request.body).toEqual({ url: 'https://x.test/rss' });
+    check.flush({ ok: true, entries: 1, titles: ['a'], error: null });
+    api
+      .addFeed({
+        outlet: 'X',
+        url: 'https://x.test/rss',
+        country: 'FR',
+        language: 'fr',
+        media_type: 'online',
+        categories: ['tech'],
+      })
+      .subscribe();
+    expect(http.expectOne('/api/feeds').request.method).toBe('POST');
+    api.updateFeed('f1', { active: false }).subscribe();
+    const patch = http.expectOne('/api/feeds/f1');
+    expect([patch.request.method, patch.request.body]).toEqual(['PATCH', { active: false }]);
+  });
+
   it('loads the bubble for a period', () => {
     api.bubble(30).subscribe();
     http.expectOne('/api/bubble?days=30').flush({});

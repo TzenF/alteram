@@ -1,0 +1,14 @@
+<fieldset>
+  <legend>Categories</legend>
+  @for (category of categories.all(); track category.slug) {
+    <label>
+      <input
+        type="checkbox"
+        [checked]="picked().includes(category.slug)"
+        (change)="toggle(category.slug, $event)"
+        data-testid="category-checkbox"
+      />
+      {{ category.label }}
+    </label>
+  }
+</fieldset>

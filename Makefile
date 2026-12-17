@@ -4,7 +4,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint format psql sources models reset-db
+.PHONY: up down logs test test-back test-front build-front lint format psql sources export-sources models reset-db
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
@@ -38,6 +38,10 @@ psql:        ## Open a SQL shell on the dev database
 
 sources:     ## Load or update outlets, feeds and categories from db/seeds/feeds.csv
 	$(COMPOSE) exec -T api python -m app.commands.load_sources < db/seeds/feeds.csv
+
+export-sources: ## Rewrite db/seeds/feeds.csv from the database (after changes made in the interface)
+	$(COMPOSE) exec -T api python -m app.commands.export_feeds > db/seeds/feeds.csv.tmp
+	mv db/seeds/feeds.csv.tmp db/seeds/feeds.csv
 
 models:      ## Download the embedding model into the Ollama volume
 	$(EXEC) ollama ollama pull bge-m3

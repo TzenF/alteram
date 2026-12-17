@@ -32,6 +32,7 @@
             <th scope="col">Language</th>
             <th scope="col" class="number">Articles, 24 h</th>
             <th scope="col">Last fetch</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -44,15 +45,49 @@
                   <span class="error-text" data-testid="source-error">{{ source.last_error }}</span>
                 }
               </th>
-              <td data-testid="source-categories">{{ categoryLabels(source) }}</td>
+              <td data-testid="source-categories">
+                @if (editing() === source.id) {
+                  <app-category-picker [(picked)]="draft" />
+                  <span class="row-actions">
+                    <button
+                      type="button"
+                      [disabled]="!draft().length"
+                      (click)="saveCategories(source)"
+                      data-testid="save-categories"
+                    >
+                      Save
+                    </button>
+                    <button type="button" (click)="editing.set(null)">Cancel</button>
+                  </span>
+                } @else {
+                  {{ categoryLabels(source) }}
+                }
+              </td>
               <td>{{ source.country }}</td>
               <td>{{ languageName(source.language) }}</td>
               <td class="number">{{ source.articles_24h }}</td>
               <td>{{ lastFetch(source) }}</td>
+              <td class="row-actions">
+                @if (editing() !== source.id) {
+                  <button type="button" (click)="edit(source)" data-testid="edit-categories">
+                    Edit
+                  </button>
+                }
+                <button type="button" (click)="toggleActive(source)" data-testid="toggle-active">
+                  {{ source.active ? 'Deactivate' : 'Reactivate' }}
+                </button>
+                @if (failed() === source.id) {
+                  <span class="error-text" data-testid="save-error">Not saved</span>
+                }
+              </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   }
+}
+
+@if (sources().state === 'ready') {
+  <app-feed-form [feeds]="sorted()" (added)="reload()" />
 }

@@ -110,3 +110,38 @@ export interface Bubble {
   media_types: Share[];
   missed: EventSummary[];
 }
+
+/** The media types an outlet can have. */
+export const MEDIA_TYPES = [
+  'newspaper',
+  'magazine',
+  'public_broadcaster',
+  'broadcaster',
+  'online',
+] as const;
+export type MediaType = (typeof MEDIA_TYPES)[number];
+
+/** A feed to add, to an existing outlet (by name) or a new one (POST /api/feeds). */
+export interface FeedCreate {
+  outlet: string;
+  url: string;
+  country: string;
+  language: string;
+  media_type: MediaType;
+  categories: string[];
+}
+
+/** Changes to a feed; a field left out stays as it is (PATCH /api/feeds/{id}). */
+export interface FeedUpdate {
+  active?: boolean;
+  language?: string;
+  categories?: string[];
+}
+
+/** What a feed returned when tried (POST /api/feeds/check). */
+export interface FeedCheck {
+  ok: boolean;
+  entries: number;
+  titles: string[];
+  error: string | null;
+}

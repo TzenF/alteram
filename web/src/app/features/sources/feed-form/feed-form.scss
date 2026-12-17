@@ -1,0 +1,97 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-4;
+  padding: t.$space-6 0;
+  border-top: t.$rule-thick solid t.$color-ink;
+}
+
+.title {
+  @include m.headline;
+}
+
+.fields {
+  display: grid;
+  gap: t.$space-4;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wide,
+.check {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-1;
+
+  > span:first-child {
+    @include m.meta;
+  }
+}
+
+.with-button {
+  display: flex;
+  gap: t.$space-2;
+
+  input {
+    flex: 1;
+  }
+}
+
+input,
+select {
+  min-height: t.$control-height;
+  padding: 0 t.$space-2;
+  font: inherit;
+  font-size: t.$text-sm;
+  color: t.$color-ink;
+  background: t.$color-paper;
+  border: t.$rule solid t.$color-rule-strong;
+
+  &:disabled {
+    color: t.$color-muted;
+  }
+}
+
+button {
+  align-self: flex-start;
+  min-height: t.$control-height;
+  padding: 0 t.$space-5;
+  font: inherit;
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  color: t.$color-paper;
+  background: t.$color-ink;
+  border: t.$rule solid t.$color-ink;
+  cursor: pointer;
+
+  &.secondary {
+    color: t.$color-ink;
+    background: transparent;
+  }
+
+  &:disabled {
+    opacity: t.$opacity-disabled;
+    cursor: default;
+  }
+}
+
+.check,
+.hint {
+  margin: 0;
+  font-size: t.$text-sm;
+  color: t.$color-ink-soft;
+}
+
+.bad {
+  color: t.$color-error;
+}

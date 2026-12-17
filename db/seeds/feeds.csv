@@ -1,184 +1,184 @@
 outlet,feed_url,country,language,media_type,categories
-Le Monde,https://www.lemonde.fr/rss/une.xml,FR,fr,newspaper,general
-Le Figaro,https://www.lefigaro.fr/rss/figaro_actualites.xml,FR,fr,newspaper,general
-Libération,https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml,FR,fr,newspaper,general
-franceinfo,https://www.francetvinfo.fr/titres.rss,FR,fr,public_broadcaster,general
+01net,https://www.01net.com/feed/,FR,fr,online,tech
 20 Minutes,https://www.20minutes.fr/feeds/rss-une.xml,FR,fr,newspaper,general
-L'Humanité,https://www.humanite.fr/feed,FR,fr,newspaper,general
-Le Parisien,https://feeds.leparisien.fr/leparisien/rss,FR,fr,newspaper,general
-France 24 (FR),https://www.france24.com/fr/rss,FR,fr,public_broadcaster,general
-RFI,https://www.rfi.fr/fr/rss,FR,fr,public_broadcaster,world
-Mediapart,https://www.mediapart.fr/articles/feed,FR,fr,online,general
-Courrier international,https://www.courrierinternational.com/feed/all/rss.xml,FR,fr,magazine,world
-Valeurs actuelles,https://www.valeursactuelles.com/feed,FR,fr,magazine,general
-Ouest-France,https://www.ouest-france.fr/rss/une,FR,fr,newspaper,general
-BBC News,https://feeds.bbci.co.uk/news/world/rss.xml,GB,en,public_broadcaster,world
-The Guardian,https://www.theguardian.com/world/rss,GB,en,newspaper,world
-The Independent,https://www.independent.co.uk/news/world/rss,GB,en,newspaper,world
-Sky News,https://feeds.skynews.com/feeds/rss/world.xml,GB,en,broadcaster,world
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/World.xml,US,en,newspaper,world
-The Washington Post,https://feeds.washingtonpost.com/rss/world,US,en,newspaper,world
-NPR,https://feeds.npr.org/1001/rss.xml,US,en,public_broadcaster,general
-Fox News,https://moxie.foxnews.com/google-publisher/world.xml,US,en,broadcaster,world
-CBS News,https://www.cbsnews.com/latest/rss/world,US,en,broadcaster,world
-The Hill,https://thehill.com/feed/,US,en,online,politics
+404 Media,https://www.404media.co/rss/,US,en,online,tech
 Al Jazeera,https://www.aljazeera.com/xml/rss/all.xml,QA,en,broadcaster,world
-DW,https://rss.dw.com/rdf/rss-en-all,DE,en,public_broadcaster,general
-France 24 (EN),https://www.france24.com/en/rss,FR,en,public_broadcaster,general
-Politico Europe,https://www.politico.eu/feed/,BE,en,online,politics;world
-South China Morning Post,https://www.scmp.com/rss/91/feed,HK,en,newspaper,world
-The Times of India,https://timesofindia.indiatimes.com/rssfeeds/296589292.cms,IN,en,newspaper,world
-Le Monde,https://www.lemonde.fr/international/rss_full.xml,FR,fr,newspaper,world
-Le Monde,https://www.lemonde.fr/politique/rss_full.xml,FR,fr,newspaper,politics
-Le Monde,https://www.lemonde.fr/economie/rss_full.xml,FR,fr,newspaper,economy
-Le Monde,https://www.lemonde.fr/planete/rss_full.xml,FR,fr,newspaper,environment
-Le Monde,https://www.lemonde.fr/sciences/rss_full.xml,FR,fr,newspaper,science
-Le Monde,https://www.lemonde.fr/sante/rss_full.xml,FR,fr,newspaper,health
-Le Monde,https://www.lemonde.fr/societe/rss_full.xml,FR,fr,newspaper,society
-Le Monde,https://www.lemonde.fr/culture/rss_full.xml,FR,fr,newspaper,arts;music;film_tv;books
-Le Monde,https://www.lemonde.fr/cinema/rss_full.xml,FR,fr,newspaper,film_tv
-Le Monde,https://www.lemonde.fr/musiques/rss_full.xml,FR,fr,newspaper,music
-Le Monde,https://www.lemonde.fr/livres/rss_full.xml,FR,fr,newspaper,books
-Le Monde,https://www.lemonde.fr/sport/rss_full.xml,FR,fr,newspaper,sport
-Le Monde,https://www.lemonde.fr/pixels/rss_full.xml,FR,fr,newspaper,tech;video_games
-The Guardian,https://www.theguardian.com/politics/rss,GB,en,newspaper,politics
-The Guardian,https://www.theguardian.com/business/rss,GB,en,newspaper,economy
-The Guardian,https://www.theguardian.com/technology/rss,GB,en,newspaper,tech
-The Guardian,https://www.theguardian.com/science/rss,GB,en,newspaper,science
-The Guardian,https://www.theguardian.com/society/rss,GB,en,newspaper,society;health
-The Guardian,https://www.theguardian.com/environment/rss,GB,en,newspaper,environment
-The Guardian,https://www.theguardian.com/music/rss,GB,en,newspaper,music
-The Guardian,https://www.theguardian.com/film/rss,GB,en,newspaper,film_tv
-The Guardian,https://www.theguardian.com/tv-and-radio/rss,GB,en,newspaper,film_tv
-The Guardian,https://www.theguardian.com/books/rss,GB,en,newspaper,books
-The Guardian,https://www.theguardian.com/games/rss,GB,en,newspaper,video_games
-The Guardian,https://www.theguardian.com/artanddesign/rss,GB,en,newspaper,arts
-The Guardian,https://www.theguardian.com/sport/rss,GB,en,newspaper,sport
-The Guardian,https://www.theguardian.com/uk-news/rss,GB,en,newspaper,society
-The Guardian,https://www.theguardian.com/us-news/rss,GB,en,newspaper,politics;society
-BBC News,https://feeds.bbci.co.uk/news/politics/rss.xml,GB,en,public_broadcaster,politics
+AlloCiné,https://www.allocine.fr/rss/news.xml,FR,fr,online,film_tv
+Alternatives Économiques,https://www.alternatives-economiques.fr/rss.xml,FR,fr,magazine,economy;society
+Ars Technica,https://feeds.arstechnica.com/arstechnica/index,US,en,online,tech;science
+Artnet News,https://news.artnet.com/feed,US,en,online,arts
 BBC News,https://feeds.bbci.co.uk/news/business/rss.xml,GB,en,public_broadcaster,economy
-BBC News,https://feeds.bbci.co.uk/news/technology/rss.xml,GB,en,public_broadcaster,tech
-BBC News,https://feeds.bbci.co.uk/news/science_and_environment/rss.xml,GB,en,public_broadcaster,science;environment
+BBC News,https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml,GB,en,public_broadcaster,music;film_tv;books;arts
 BBC News,https://feeds.bbci.co.uk/news/health/rss.xml,GB,en,public_broadcaster,health
-BBC News,https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml,GB,en,public_broadcaster,arts;music;film_tv;books
+BBC News,https://feeds.bbci.co.uk/news/politics/rss.xml,GB,en,public_broadcaster,politics
+BBC News,https://feeds.bbci.co.uk/news/science_and_environment/rss.xml,GB,en,public_broadcaster,science;environment
+BBC News,https://feeds.bbci.co.uk/news/technology/rss.xml,GB,en,public_broadcaster,tech
+BBC News,https://feeds.bbci.co.uk/news/world/rss.xml,GB,en,public_broadcaster,world
 BBC News,https://feeds.bbci.co.uk/sport/rss.xml,GB,en,public_broadcaster,sport
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml,US,en,newspaper,politics
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Business.xml,US,en,newspaper,economy
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml,US,en,newspaper,tech
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Science.xml,US,en,newspaper,science
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Health.xml,US,en,newspaper,health
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml,US,en,newspaper,environment
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml,US,en,newspaper,arts
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Movies.xml,US,en,newspaper,film_tv
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Music.xml,US,en,newspaper,music
-The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Books/Review.xml,US,en,newspaper,books
+Billboard,https://www.billboard.com/feed/,US,en,magazine,music
+Bon Pote,https://bonpote.com/feed/,FR,fr,online,environment
+Canard PC,https://www.canardpc.com/feed/,FR,fr,magazine,tech;video_games
+Carbon Brief,https://www.carbonbrief.org/feed/,GB,en,online,environment
+CBS News,https://www.cbsnews.com/latest/rss/world,US,en,broadcaster,world
+Challenges,https://www.challenges.fr/rss.xml,FR,fr,magazine,economy
+Cineuropa,https://cineuropa.org/fr/rss/,BE,fr,online,film_tv
+CNBC,https://www.cnbc.com/id/100003114/device/rss/rss.html,US,en,broadcaster,economy
+CNRS Le journal,https://lejournal.cnrs.fr/rss,FR,fr,online,science
+Connaissance des Arts,https://www.connaissancedesarts.com/feed/,FR,fr,magazine,arts
+Courrier international,https://www.courrierinternational.com/feed/all/rss.xml,FR,fr,magazine,world
+Deadline,https://deadline.com/feed/,US,en,online,film_tv
+DW,https://rss.dw.com/rdf/rss-en-all,DE,en,public_broadcaster,general
+DW,https://rss.dw.com/rdf/rss-en-bus,DE,en,public_broadcaster,economy
+Écran Large,https://www.ecranlarge.com/rss,FR,fr,online,film_tv
+ESPN,https://www.espn.com/espn/rss/news,US,en,broadcaster,sport
+Eurogamer,https://www.eurogamer.net/feed,GB,en,online,video_games
+Financial Times,https://www.ft.com/rss/home,GB,en,newspaper,world;economy
+Fox News,https://moxie.foxnews.com/google-publisher/world.xml,US,en,broadcaster,world
+France 24 (EN),https://www.france24.com/en/rss,FR,en,public_broadcaster,general
+France 24 (FR),https://www.france24.com/fr/culture/rss,FR,fr,public_broadcaster,music;film_tv;books;arts
+France 24 (FR),https://www.france24.com/fr/eco-tech/rss,FR,fr,public_broadcaster,economy;tech
+France 24 (FR),https://www.france24.com/fr/rss,FR,fr,public_broadcaster,general
+franceinfo,https://www.francetvinfo.fr/culture.rss,FR,fr,public_broadcaster,music;film_tv;books;arts
+franceinfo,https://www.francetvinfo.fr/economie.rss,FR,fr,public_broadcaster,economy
+franceinfo,https://www.francetvinfo.fr/internet.rss,FR,fr,public_broadcaster,tech
 franceinfo,https://www.francetvinfo.fr/monde.rss,FR,fr,public_broadcaster,world
 franceinfo,https://www.francetvinfo.fr/politique.rss,FR,fr,public_broadcaster,politics
-franceinfo,https://www.francetvinfo.fr/economie.rss,FR,fr,public_broadcaster,economy
-franceinfo,https://www.francetvinfo.fr/sciences.rss,FR,fr,public_broadcaster,science
 franceinfo,https://www.francetvinfo.fr/sante.rss,FR,fr,public_broadcaster,health
-franceinfo,https://www.francetvinfo.fr/culture.rss,FR,fr,public_broadcaster,arts;music;film_tv;books
-franceinfo,https://www.francetvinfo.fr/sports.rss,FR,fr,public_broadcaster,sport
-franceinfo,https://www.francetvinfo.fr/internet.rss,FR,fr,public_broadcaster,tech
+franceinfo,https://www.francetvinfo.fr/sciences.rss,FR,fr,public_broadcaster,science
 franceinfo,https://www.francetvinfo.fr/societe.rss,FR,fr,public_broadcaster,society
-Le Figaro,https://www.lefigaro.fr/rss/figaro_international.xml,FR,fr,newspaper,world
-Le Figaro,https://www.lefigaro.fr/rss/figaro_politique.xml,FR,fr,newspaper,politics
-Le Figaro,https://www.lefigaro.fr/rss/figaro_economie.xml,FR,fr,newspaper,economy
-Le Figaro,https://www.lefigaro.fr/rss/figaro_sciences.xml,FR,fr,newspaper,science
-Le Figaro,https://www.lefigaro.fr/rss/figaro_sante.xml,FR,fr,newspaper,health
-Le Figaro,https://www.lefigaro.fr/rss/figaro_culture.xml,FR,fr,newspaper,arts;music;film_tv;books
-Le Figaro,https://www.lefigaro.fr/rss/figaro_sport.xml,FR,fr,newspaper,sport
+franceinfo,https://www.francetvinfo.fr/sports.rss,FR,fr,public_broadcaster,sport
+franceinfo,https://www.francetvinfo.fr/titres.rss,FR,fr,public_broadcaster,general
+Futura,https://www.futura-sciences.com/rss/actualites.xml,FR,fr,online,tech;science;environment
+Gamekult,https://www.gamekult.com/feed.xml,FR,fr,online,video_games
+Grist,https://grist.org/feed/,US,en,online,environment
+IndieWire,https://www.indiewire.com/feed/,US,en,online,film_tv
+Inside Climate News,https://insideclimatenews.org/feed/,US,en,online,environment
+jeuxvideo.com,https://www.jeuxvideo.com/rss/rss-news.xml,FR,fr,online,video_games
+Konbini,https://www.konbini.com/fr/feed/,FR,fr,online,music;film_tv
+Kotaku,https://kotaku.com/rss,US,en,online,video_games
+La Tribune,https://www.latribune.fr/feed.xml,FR,fr,newspaper,economy
+Le Figaro,https://www.lefigaro.fr/rss/figaro_actualites.xml,FR,fr,newspaper,general
 Le Figaro,https://www.lefigaro.fr/rss/figaro_cinema.xml,FR,fr,newspaper,film_tv
-Le Figaro,https://www.lefigaro.fr/rss/figaro_musique.xml,FR,fr,newspaper,music
+Le Figaro,https://www.lefigaro.fr/rss/figaro_culture.xml,FR,fr,newspaper,music;film_tv;books;arts
+Le Figaro,https://www.lefigaro.fr/rss/figaro_economie.xml,FR,fr,newspaper,economy
+Le Figaro,https://www.lefigaro.fr/rss/figaro_international.xml,FR,fr,newspaper,world
 Le Figaro,https://www.lefigaro.fr/rss/figaro_livres.xml,FR,fr,newspaper,books
+Le Figaro,https://www.lefigaro.fr/rss/figaro_musique.xml,FR,fr,newspaper,music
+Le Figaro,https://www.lefigaro.fr/rss/figaro_politique.xml,FR,fr,newspaper,politics
+Le Figaro,https://www.lefigaro.fr/rss/figaro_sante.xml,FR,fr,newspaper,health
+Le Figaro,https://www.lefigaro.fr/rss/figaro_sciences.xml,FR,fr,newspaper,science
 Le Figaro,https://www.lefigaro.fr/rss/figaro_secteur_high-tech.xml,FR,fr,newspaper,tech
-NPR,https://feeds.npr.org/1004/rss.xml,US,en,public_broadcaster,world
-NPR,https://feeds.npr.org/1014/rss.xml,US,en,public_broadcaster,politics
-NPR,https://feeds.npr.org/1006/rss.xml,US,en,public_broadcaster,economy
-NPR,https://feeds.npr.org/1019/rss.xml,US,en,public_broadcaster,tech
-NPR,https://feeds.npr.org/1007/rss.xml,US,en,public_broadcaster,science
-NPR,https://feeds.npr.org/1128/rss.xml,US,en,public_broadcaster,health
-NPR,https://feeds.npr.org/1008/rss.xml,US,en,public_broadcaster,arts
-NPR,https://feeds.npr.org/1039/rss.xml,US,en,public_broadcaster,music
-NPR,https://feeds.npr.org/1032/rss.xml,US,en,public_broadcaster,books
-NPR,https://feeds.npr.org/1045/rss.xml,US,en,public_broadcaster,film_tv
+Le Figaro,https://www.lefigaro.fr/rss/figaro_sport.xml,FR,fr,newspaper,sport
+Le Grand Continent,https://legrandcontinent.eu/fr/feed/,FR,fr,online,world;politics;ideas
+Le Journal des Arts,https://www.lejournaldesarts.fr/rss.xml,FR,fr,newspaper,arts
+Le Monde,https://www.lemonde.fr/cinema/rss_full.xml,FR,fr,newspaper,film_tv
+Le Monde,https://www.lemonde.fr/culture/rss_full.xml,FR,fr,newspaper,music;film_tv;books;arts
+Le Monde,https://www.lemonde.fr/economie/rss_full.xml,FR,fr,newspaper,economy
+Le Monde,https://www.lemonde.fr/international/rss_full.xml,FR,fr,newspaper,world
+Le Monde,https://www.lemonde.fr/livres/rss_full.xml,FR,fr,newspaper,books
+Le Monde,https://www.lemonde.fr/musiques/rss_full.xml,FR,fr,newspaper,music
+Le Monde,https://www.lemonde.fr/pixels/rss_full.xml,FR,fr,newspaper,tech;video_games
+Le Monde,https://www.lemonde.fr/planete/rss_full.xml,FR,fr,newspaper,environment
+Le Monde,https://www.lemonde.fr/politique/rss_full.xml,FR,fr,newspaper,politics
+Le Monde,https://www.lemonde.fr/rss/une.xml,FR,fr,newspaper,general
+Le Monde,https://www.lemonde.fr/sante/rss_full.xml,FR,fr,newspaper,health
+Le Monde,https://www.lemonde.fr/sciences/rss_full.xml,FR,fr,newspaper,science
+Le Monde,https://www.lemonde.fr/societe/rss_full.xml,FR,fr,newspaper,society
+Le Monde,https://www.lemonde.fr/sport/rss_full.xml,FR,fr,newspaper,sport
+Le Parisien,https://feeds.leparisien.fr/leparisien/rss,FR,fr,newspaper,general
+L'Équipe,https://dwh.lequipe.fr/api/edito/rss?path=/,FR,fr,newspaper,sport
+L'Humanité,https://www.humanite.fr/feed,FR,fr,newspaper,general
+Libération,https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml,FR,fr,newspaper,general
+Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/culture/?outputType=xml,FR,fr,newspaper,music;film_tv;books;arts
+Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/economie/?outputType=xml,FR,fr,newspaper,economy
+Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/environnement/?outputType=xml,FR,fr,newspaper,environment
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/international/?outputType=xml,FR,fr,newspaper,world
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/politique/?outputType=xml,FR,fr,newspaper,politics
-Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/economie/?outputType=xml,FR,fr,newspaper,economy
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/sciences/?outputType=xml,FR,fr,newspaper,science
-Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/environnement/?outputType=xml,FR,fr,newspaper,environment
-Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/culture/?outputType=xml,FR,fr,newspaper,arts;music;film_tv;books
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/sports/?outputType=xml,FR,fr,newspaper,sport
-DW,https://rss.dw.com/rdf/rss-en-bus,DE,en,public_broadcaster,economy
-France 24 (FR),https://www.france24.com/fr/culture/rss,FR,fr,public_broadcaster,arts;music;film_tv;books
-France 24 (FR),https://www.france24.com/fr/eco-tech/rss,FR,fr,public_broadcaster,economy;tech
-Numerama,https://www.numerama.com/feed/,FR,fr,online,tech;science
-Next,https://next.ink/feed/,FR,fr,online,tech
-01net,https://www.01net.com/feed/,FR,fr,online,tech
-Siècle Digital,https://siecledigital.fr/feed/,FR,fr,online,tech;economy
-Ars Technica,https://feeds.arstechnica.com/arstechnica/index,US,en,online,tech;science
-The Verge,https://www.theverge.com/rss/index.xml,US,en,online,tech;video_games;film_tv
-TechCrunch,https://techcrunch.com/feed/,US,en,online,tech;economy
-Wired,https://www.wired.com/feed/rss,US,en,magazine,tech;science
-MIT Technology Review,https://www.technologyreview.com/feed/,US,en,magazine,tech;science
-404 Media,https://www.404media.co/rss/,US,en,online,tech
-The Register,https://www.theregister.com/headlines.atom,GB,en,online,tech
-Pitchfork,https://pitchfork.com/feed/feed-news/rss,US,en,online,music
-NME,https://www.nme.com/feed,GB,en,magazine,music;film_tv
-Rolling Stone,https://www.rollingstone.com/feed/,US,en,magazine,music;film_tv
-Billboard,https://www.billboard.com/feed/,US,en,magazine,music
-Stereogum,https://www.stereogum.com/feed/,US,en,online,music
-Konbini,https://www.konbini.com/fr/feed/,FR,fr,online,music;film_tv
-Variety,https://variety.com/feed/,US,en,magazine,film_tv;music
-The Hollywood Reporter,https://www.hollywoodreporter.com/feed/,US,en,magazine,film_tv
-Deadline,https://deadline.com/feed/,US,en,online,film_tv
-IndieWire,https://www.indiewire.com/feed/,US,en,online,film_tv
-AlloCiné,https://www.allocine.fr/rss/news.xml,FR,fr,online,film_tv
-Écran Large,https://www.ecranlarge.com/rss,FR,fr,online,film_tv
-Télérama,https://www.telerama.fr/rss/une.xml,FR,fr,magazine,film_tv;music;books;arts
-Cineuropa,https://cineuropa.org/fr/rss/,BE,fr,online,film_tv
 Literary Hub,https://lithub.com/feed/,US,en,online,books
-Publishers Weekly,https://www.publishersweekly.com/pw/feeds/recent/index.xml,US,en,magazine,books
 Livres Hebdo,https://www.livreshebdo.fr/rss.xml,FR,fr,magazine,books
-Polygon,https://www.polygon.com/rss/index.xml,US,en,online,video_games;film_tv
-Kotaku,https://kotaku.com/rss,US,en,online,video_games
-Eurogamer,https://www.eurogamer.net/feed,GB,en,online,video_games
-Rock Paper Shotgun,https://www.rockpapershotgun.com/feed,GB,en,online,video_games
-jeuxvideo.com,https://www.jeuxvideo.com/rss/rss-news.xml,FR,fr,online,video_games
-Gamekult,https://www.gamekult.com/feed.xml,FR,fr,online,video_games
-Canard PC,https://www.canardpc.com/feed/,FR,fr,magazine,video_games;tech
+Mediapart,https://www.mediapart.fr/articles/feed,FR,fr,online,general
+MIT Technology Review,https://www.technologyreview.com/feed/,US,en,magazine,tech;science
 New Scientist,https://www.newscientist.com/feed/home/,GB,en,magazine,science;health;environment
-Science News,https://www.sciencenews.org/feed,US,en,magazine,science
-Quanta Magazine,https://www.quantamagazine.org/feed/,US,en,magazine,science
-Space.com,https://www.space.com/feeds/all,US,en,online,science
-Futura,https://www.futura-sciences.com/rss/actualites.xml,FR,fr,online,science;tech;environment
-Sciences et Avenir,https://www.sciencesetavenir.fr/rss.xml,FR,fr,magazine,science;health
-CNRS Le journal,https://lejournal.cnrs.fr/rss,FR,fr,online,science
-STAT,https://www.statnews.com/feed/,US,en,online,health
-Carbon Brief,https://www.carbonbrief.org/feed/,GB,en,online,environment
-Inside Climate News,https://insideclimatenews.org/feed/,US,en,online,environment
-Grist,https://grist.org/feed/,US,en,online,environment
-Reporterre,https://reporterre.net/spip.php?page=backend,FR,fr,online,environment;society
-Vert,https://vert.eco/feed,FR,fr,online,environment
-Bon Pote,https://bonpote.com/feed/,FR,fr,online,environment
-Financial Times,https://www.ft.com/rss/home,GB,en,newspaper,economy;world
-CNBC,https://www.cnbc.com/id/100003114/device/rss/rss.html,US,en,broadcaster,economy
-La Tribune,https://www.latribune.fr/feed.xml,FR,fr,newspaper,economy
-Challenges,https://www.challenges.fr/rss.xml,FR,fr,magazine,economy
-Alternatives Économiques,https://www.alternatives-economiques.fr/rss.xml,FR,fr,magazine,economy;society
-L'Équipe,https://dwh.lequipe.fr/api/edito/rss?path=/,FR,fr,newspaper,sport
-ESPN,https://www.espn.com/espn/rss/news,US,en,broadcaster,sport
-Sky Sports,https://www.skysports.com/rss/12040,GB,en,broadcaster,sport
+Next,https://next.ink/feed/,FR,fr,online,tech
+NME,https://www.nme.com/feed,GB,en,magazine,music;film_tv
+NPR,https://feeds.npr.org/1001/rss.xml,US,en,public_broadcaster,general
+NPR,https://feeds.npr.org/1004/rss.xml,US,en,public_broadcaster,world
+NPR,https://feeds.npr.org/1006/rss.xml,US,en,public_broadcaster,economy
+NPR,https://feeds.npr.org/1007/rss.xml,US,en,public_broadcaster,science
+NPR,https://feeds.npr.org/1008/rss.xml,US,en,public_broadcaster,arts
+NPR,https://feeds.npr.org/1014/rss.xml,US,en,public_broadcaster,politics
+NPR,https://feeds.npr.org/1019/rss.xml,US,en,public_broadcaster,tech
+NPR,https://feeds.npr.org/1032/rss.xml,US,en,public_broadcaster,books
+NPR,https://feeds.npr.org/1039/rss.xml,US,en,public_broadcaster,music
+NPR,https://feeds.npr.org/1045/rss.xml,US,en,public_broadcaster,film_tv
+NPR,https://feeds.npr.org/1128/rss.xml,US,en,public_broadcaster,health
+Numerama,https://www.numerama.com/feed/,FR,fr,online,tech;science
+Ouest-France,https://www.ouest-france.fr/rss/une,FR,fr,newspaper,general
+Pitchfork,https://pitchfork.com/feed/feed-news/rss,US,en,online,music
 Politico,https://rss.politico.com/politics-news.xml,US,en,online,politics
+Politico Europe,https://www.politico.eu/feed/,BE,en,online,world;politics
+Polygon,https://www.polygon.com/rss/index.xml,US,en,online,film_tv;video_games
+Publishers Weekly,https://www.publishersweekly.com/pw/feeds/recent/index.xml,US,en,magazine,books
+Quanta Magazine,https://www.quantamagazine.org/feed/,US,en,magazine,science
+Reporterre,https://reporterre.net/spip.php?page=backend,FR,fr,online,society;environment
+RFI,https://www.rfi.fr/fr/rss,FR,fr,public_broadcaster,world
+Rock Paper Shotgun,https://www.rockpapershotgun.com/feed,GB,en,online,video_games
+Rolling Stone,https://www.rollingstone.com/feed/,US,en,magazine,music;film_tv
+Science News,https://www.sciencenews.org/feed,US,en,magazine,science
+Sciences et Avenir,https://www.sciencesetavenir.fr/rss.xml,FR,fr,magazine,science;health
+Siècle Digital,https://siecledigital.fr/feed/,FR,fr,online,economy;tech
+Sky News,https://feeds.skynews.com/feeds/rss/world.xml,GB,en,broadcaster,world
+Sky Sports,https://www.skysports.com/rss/12040,GB,en,broadcaster,sport
+Slate (FR),https://www.slate.fr/rss.xml,FR,fr,online,society;ideas
+South China Morning Post,https://www.scmp.com/rss/91/feed,HK,en,newspaper,world
+Space.com,https://www.space.com/feeds/all,US,en,online,science
+STAT,https://www.statnews.com/feed/,US,en,online,health
+Stereogum,https://www.stereogum.com/feed/,US,en,online,music
+TechCrunch,https://techcrunch.com/feed/,US,en,online,economy;tech
+Télérama,https://www.telerama.fr/rss/une.xml,FR,fr,magazine,music;film_tv;books;arts
 The Art Newspaper,https://www.theartnewspaper.com/rss.xml,GB,en,newspaper,arts
-Artnet News,https://news.artnet.com/feed,US,en,online,arts
-Connaissance des Arts,https://www.connaissancedesarts.com/feed/,FR,fr,magazine,arts
-Le Journal des Arts,https://www.lejournaldesarts.fr/rss.xml,FR,fr,newspaper,arts
-The Conversation (FR),https://theconversation.com/fr/articles.atom,FR,fr,online,ideas;science;society
-The Conversation,https://theconversation.com/global/articles.atom,AU,en,online,ideas;science;society
-The Atlantic,https://www.theatlantic.com/feed/all/,US,en,magazine,ideas;politics;society
-Vox,https://www.vox.com/rss/index.xml,US,en,online,ideas;politics;society
-Le Grand Continent,https://legrandcontinent.eu/fr/feed/,FR,fr,online,ideas;world;politics
-Slate (FR),https://www.slate.fr/rss.xml,FR,fr,online,ideas;society
-Usbek & Rica,https://usbeketrica.com/fr/rss,FR,fr,magazine,ideas;tech;society
+The Atlantic,https://www.theatlantic.com/feed/all/,US,en,magazine,politics;society;ideas
+The Conversation,https://theconversation.com/global/articles.atom,AU,en,online,society;science;ideas
+The Conversation (FR),https://theconversation.com/fr/articles.atom,FR,fr,online,society;science;ideas
+The Guardian,https://www.theguardian.com/artanddesign/rss,GB,en,newspaper,arts
+The Guardian,https://www.theguardian.com/books/rss,GB,en,newspaper,books
+The Guardian,https://www.theguardian.com/business/rss,GB,en,newspaper,economy
+The Guardian,https://www.theguardian.com/environment/rss,GB,en,newspaper,environment
+The Guardian,https://www.theguardian.com/film/rss,GB,en,newspaper,film_tv
+The Guardian,https://www.theguardian.com/games/rss,GB,en,newspaper,video_games
+The Guardian,https://www.theguardian.com/music/rss,GB,en,newspaper,music
+The Guardian,https://www.theguardian.com/politics/rss,GB,en,newspaper,politics
+The Guardian,https://www.theguardian.com/science/rss,GB,en,newspaper,science
+The Guardian,https://www.theguardian.com/society/rss,GB,en,newspaper,society;health
+The Guardian,https://www.theguardian.com/sport/rss,GB,en,newspaper,sport
+The Guardian,https://www.theguardian.com/technology/rss,GB,en,newspaper,tech
+The Guardian,https://www.theguardian.com/tv-and-radio/rss,GB,en,newspaper,film_tv
+The Guardian,https://www.theguardian.com/uk-news/rss,GB,en,newspaper,society
+The Guardian,https://www.theguardian.com/us-news/rss,GB,en,newspaper,politics;society
+The Guardian,https://www.theguardian.com/world/rss,GB,en,newspaper,world
+The Hill,https://thehill.com/feed/,US,en,online,politics
+The Hollywood Reporter,https://www.hollywoodreporter.com/feed/,US,en,magazine,film_tv
+The Independent,https://www.independent.co.uk/news/world/rss,GB,en,newspaper,world
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml,US,en,newspaper,arts
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Books/Review.xml,US,en,newspaper,books
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Business.xml,US,en,newspaper,economy
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml,US,en,newspaper,environment
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Health.xml,US,en,newspaper,health
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Movies.xml,US,en,newspaper,film_tv
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Music.xml,US,en,newspaper,music
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml,US,en,newspaper,politics
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Science.xml,US,en,newspaper,science
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml,US,en,newspaper,tech
+The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/World.xml,US,en,newspaper,world
+The Register,https://www.theregister.com/headlines.atom,GB,en,online,tech
+The Times of India,https://timesofindia.indiatimes.com/rssfeeds/296589292.cms,IN,en,newspaper,world
+The Verge,https://www.theverge.com/rss/index.xml,US,en,online,tech;film_tv;video_games
+The Washington Post,https://feeds.washingtonpost.com/rss/world,US,en,newspaper,world
+Usbek & Rica,https://usbeketrica.com/fr/rss,FR,fr,magazine,society;tech;ideas
+Valeurs actuelles,https://www.valeursactuelles.com/feed,FR,fr,magazine,general
+Variety,https://variety.com/feed/,US,en,magazine,music;film_tv
+Vert,https://vert.eco/feed,FR,fr,online,environment
+Vox,https://www.vox.com/rss/index.xml,US,en,online,politics;society;ideas
+Wired,https://www.wired.com/feed/rss,US,en,magazine,tech;science

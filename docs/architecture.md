@@ -48,7 +48,8 @@ Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event
 API (step 2): `GET /api/events` (recent, most covered first; filters `category`, `country`, `language`, `media_type`), `GET /api/events/{id}` (coverage by source with
 delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
-categories, fetch state, articles in 24 h), `GET /api/categories`,
+categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
+feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),
 `GET /api/bubble?days=` (V2: reading diversity, shares against what was available, missed big stories). Bubble
 counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
@@ -117,7 +118,9 @@ committed; the front built in demo mode reads it instead of calling the API. No 
   `docker compose exec -T db psql -U alteram -d alteram -f /docker-entrypoint-initdb.d/00X_….sql`.
 - Outlets and feeds live in `db/seeds/feeds.csv`, one row per feed (`outlet,feed_url,country,language,
   media_type,categories`, categories separated by `;`). `make sources` upserts outlets by name and feeds by URL and
-  replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it by
-  hand. Removed: Le Point (403) and Les Echos (503), which refuse automated readers; checked and left out on
+  replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it on
+  the Sources page. **After a change made on the Sources page, run `make export-sources` before `make sources`**:
+  otherwise the older CSV puts the previous categories back (a feed deactivated in the interface stays inactive:
+  `make sources` does not touch `active`). Removed: Le Point (403) and Les Echos (503), which refuse automated readers; checked and left out on
   17/12/2026: dead feeds (Inrocks, Première, ActuaLitté, Public Sénat, heise, Korii, RMC Sport, NYT Sports) and
   deal-heavy ones (Les Numériques, Frandroid, Engadget, Journal du Geek). The Independent answers 429 to bursts.

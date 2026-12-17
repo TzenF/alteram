@@ -76,3 +76,34 @@ tbody th {
 .inactive {
   color: t.$color-muted;
 }
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$space-2;
+  margin-top: t.$space-2;
+
+  button {
+    padding: 0;
+    font: inherit;
+    font-size: t.$text-xs;
+    color: t.$color-accent;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: t.$underline-offset;
+    cursor: pointer;
+
+    &:disabled {
+      color: t.$color-muted;
+    }
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: t.$rule;
+  height: t.$rule;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
