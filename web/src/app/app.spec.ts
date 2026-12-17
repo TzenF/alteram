@@ -10,6 +10,6 @@ describe('App', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('[data-testid="masthead"]')?.textContent).toContain('Alteram');
     const links = Array.from(page.querySelectorAll('nav a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Events', 'Sources']);
+    expect(links).toEqual(['Events', 'My bubble', 'Sources']);
   });
 });

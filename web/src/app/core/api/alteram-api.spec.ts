@@ -36,6 +36,11 @@ describe('AlteramApi', () => {
     http.expectOne('/api/sources').flush([]);
   });
 
+  it('loads the bubble for a period', () => {
+    api.bubble(30).subscribe();
+    http.expectOne('/api/bubble?days=30').flush({});
+  });
+
   it('builds the link that logs a reading', () => {
     expect(api.openArticleUrl('a1')).toBe('/api/articles/a1/open');
   });

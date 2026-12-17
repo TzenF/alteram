@@ -38,3 +38,16 @@ export function timeAgo(iso: string, now: Date = new Date()): string {
   }
   return `${Math.round(hours / 24)} days ago`;
 }
+
+/** Formats a share between 0 and 1 as a whole percentage: "19 %", or "< 1 %" for a small non-zero share. */
+export function percent(share: number): string {
+  if (share > 0 && share < 0.005) {
+    return '< 1 %';
+  }
+  return `${Math.round(share * 100)} %`;
+}
+
+/** Turns a media type code into words: "public_broadcaster" becomes "public broadcaster". */
+export function mediaTypeName(code: string): string {
+  return code.replaceAll('_', ' ');
+}

@@ -96,8 +96,8 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | Id | Requirement | Priority |
 |---|---|---|
 | F14 | Opening an article from Alteram logs a reading, then redirects to the original site | V1 |
-| F15 | Bubble page: reading indicators over 7 and 30 days (§ 5) | V2 |
-| F16 | "Big stories you missed": events with many sources and no reading | V2 |
+| F15 | Bubble page: reading indicators over 7 and 30 days (§ 5) | V2, done (17/12/2026) |
+| F16 | "Big stories you missed": events with many sources and no reading | V2, done (17/12/2026) |
 
 ### Sources and demo
 
@@ -142,10 +142,12 @@ non-coverage. The interface must say so, and source tags should record what each
 
 | Indicator | Definition | Why |
 |---|---|---|
-| Reading diversity | normalised Shannon entropy of readings per source, 0 (one source) to 1 (all equal), over 7 and 30 days | one number for "am I in a bubble?" |
-| Share by country / language / media type | readings per category, compared with what was available | what you read vs what exists |
-| Top sources | the 5 most read sources and their share | where the bubble comes from |
-| Missed big stories | events with ≥ 5 sources and no reading | what the bubble hides |
+| Reading diversity | Shannon entropy of readings per outlet divided by ln(number of followed outlets): 0 when one outlet is read, 1 when every followed outlet is read equally; shown out of 100, over 7 or 30 days | one number for "am I in a bubble?"; dividing by the outlets *read* would give 1 to someone reading two outlets equally |
+| Share by category / country / language / media type | share of readings against share of the articles of active outlets first seen in the period; a reading or an article takes its event's categories, split equally ("No category" if none) | what you read vs what exists |
+| Top outlets | the 5 most read outlets and their share | where the bubble comes from |
+| Missed big stories | events active in the period with ≥ 5 outlets and no reading of any of their articles, 10 at most | what the bubble hides |
+
+Under 20 readings in the period, the page says its figures do not mean much yet.
 
 ## 6. Non-functional requirements
 
@@ -302,7 +304,8 @@ stateDiagram-v2
 | 4 | README and CI | done (16/12/2026) |
 | 4b | Demo snapshot and GitHub Pages | postponed by the author (16/12/2026) |
 | 4c | Outlets, feeds and categories: 98 outlets, 183 feeds, category filter | done (17/12/2026) |
-| 5 | V2: wire copies, filters, bubble page, missed big stories, source management | — |
+| 5 | V2: bubble page and missed big stories | done (17/12/2026) |
+| 6 | V2: wire copies, filters by country / language / media type, source management | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 

@@ -65,3 +65,19 @@ def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
         """,
         {"id": event_id},
     ).fetchall()
+
+
+def missed_events(conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int) -> list[dict]:
+    """Return recent events with at least `min_sources` outlets of which the reader opened no article."""
+    return conn.execute(
+        f"""
+        SELECT {_SUMMARY_COLUMNS}
+          FROM event_overview e
+         WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= %(min_sources)s
+           AND NOT EXISTS (SELECT 1 FROM reading r JOIN article a ON a.id = r.article_id
+                            WHERE a.event_id = e.id)
+         ORDER BY e.source_count DESC, e.updated_at DESC, e.id
+         LIMIT %(limit)s
+        """,
+        {"since": since, "min_sources": min_sources, "limit": limit},
+    ).fetchall()

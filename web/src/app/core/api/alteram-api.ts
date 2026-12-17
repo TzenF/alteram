@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Category, EventDetail, EventSummary, FeedHealth } from './models';
+import { Bubble, Category, EventDetail, EventSummary, FeedHealth } from './models';
 
 /** Client for the Alteram API: the only place where the front calls HTTP. */
 @Injectable({ providedIn: 'root' })
@@ -30,6 +30,11 @@ export class AlteramApi {
   /** Lists every feed with its outlet, categories and fetch state. */
   sources(): Observable<FeedHealth[]> {
     return this.http.get<FeedHealth[]>('/api/sources');
+  }
+
+  /** Loads the reader's bubble over the last `days`. */
+  bubble(days: number): Observable<Bubble> {
+    return this.http.get<Bubble>('/api/bubble', { params: { days } });
   }
 
   /** Returns the link that logs a reading, then opens the original article. */

@@ -1,4 +1,4 @@
-import { formatDelay, languageList, languageName, timeAgo } from './format';
+import { formatDelay, languageList, languageName, mediaTypeName, percent, timeAgo } from './format';
 
 describe('format', () => {
   it('names known languages and keeps unknown codes readable', () => {
@@ -11,6 +11,13 @@ describe('format', () => {
     expect(formatDelay(0)).toBe('first');
     expect(formatDelay(45)).toBe('+45 min');
     expect(formatDelay(125)).toBe('+2 h 05');
+  });
+
+  it('formats shares and media types', () => {
+    expect(percent(0.191)).toBe('19 %');
+    expect(percent(0.001)).toBe('< 1 %');
+    expect(percent(0)).toBe('0 %');
+    expect(mediaTypeName('public_broadcaster')).toBe('public broadcaster');
   });
 
   it('formats how long ago a date was', () => {

@@ -71,3 +71,34 @@ export interface FeedHealth {
   last_error: string | null;
   articles_24h: number;
 }
+
+/** One value of a dimension (a category, a country…): its share of readings and of available articles. */
+export interface Share {
+  key: string;
+  read_share: number;
+  available_share: number;
+  readings: number;
+}
+
+/** How often one outlet was read. */
+export interface OutletReading {
+  name: string;
+  readings: number;
+  share: number;
+}
+
+/** The reader's bubble over a period (GET /api/bubble). */
+export interface Bubble {
+  days: number;
+  reading_count: number;
+  outlets_read: number;
+  outlets_followed: number;
+  /** Entropy of readings per outlet over ln(followed outlets): 0 = one outlet, 1 = all read equally. */
+  diversity: number | null;
+  top_outlets: OutletReading[];
+  categories: Share[];
+  countries: Share[];
+  languages: Share[];
+  media_types: Share[];
+  missed: EventSummary[];
+}

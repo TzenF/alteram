@@ -1,4 +1,4 @@
-import { Category, EventDetail, EventSummary, FeedHealth } from './core/api/models';
+import { Bubble, Category, EventDetail, EventSummary, FeedHealth } from './core/api/models';
 
 /** Builds an event summary for tests, with sensible defaults. */
 export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummary {
@@ -100,6 +100,35 @@ export function feedHealth(overrides: Partial<FeedHealth> = {}): FeedHealth {
     last_fetched_at: new Date().toISOString(),
     last_error: null,
     articles_24h: 27,
+    ...overrides,
+  };
+}
+
+/** Builds a bubble for tests: four readings from three outlets, mostly world news, one missed story. */
+export function bubble(overrides: Partial<Bubble> = {}): Bubble {
+  return {
+    days: 7,
+    reading_count: 4,
+    outlets_read: 3,
+    outlets_followed: 98,
+    diversity: 0.2268,
+    top_outlets: [
+      { name: 'RFI', readings: 2, share: 0.5 },
+      { name: 'Libération', readings: 1, share: 0.25 },
+    ],
+    categories: [
+      { key: 'world', read_share: 0.75, available_share: 0.19, readings: 3 },
+      { key: 'none', read_share: 0, available_share: 0.09, readings: 0 },
+      { key: 'tech', read_share: 0.25, available_share: 0.07, readings: 1 },
+    ],
+    countries: [{ key: 'FR', read_share: 0.75, available_share: 0.4, readings: 3 }],
+    languages: [{ key: 'fr', read_share: 0.75, available_share: 0.4, readings: 3 }],
+    media_types: [
+      { key: 'public_broadcaster', read_share: 0.5, available_share: 0.3, readings: 2 },
+    ],
+    missed: [
+      eventSummary({ id: 'e9', title: 'TikTok fined', source_count: 18, expected_count: 31 }),
+    ],
     ...overrides,
   };
 }

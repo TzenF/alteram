@@ -48,7 +48,9 @@ Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event
 API (step 2): `GET /api/events` (recent, most covered first, `?category=` to filter), `GET /api/events/{id}` (coverage by source with
 delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
-categories, fetch state, articles in 24 h), `GET /api/categories`.
+categories, fetch state, articles in 24 h), `GET /api/categories`,
+`GET /api/bubble?days=` (V2: reading diversity, shares against what was available, missed big stories). Bubble
+counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 
@@ -79,6 +81,9 @@ with the second one (GDELT).
   Acceptable so far; spread the fetches if a site starts answering 429.
 - **The first fetch of a new feed brings its whole backlog** (183 feeds: about 4,000 articles, ~15 min of CPU
   for the embeddings). The worker embeds everything before the next fetch round.
+- **Event categories are recomputed on every read** (`event_categories` is a function, not a column). The bubble
+  page calls it for every event of the period: 1.2 s over 7 days with ~7,000 articles. If it gets slow, store
+  each event's categories when the worker attaches an article.
 - **Ollama in Docker on macOS has no GPU access**: fine for embeddings at this volume; to be measured again before
   adding summaries (options then: accept the latency, run Ollama on the host, or a paid API).
 

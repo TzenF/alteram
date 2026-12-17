@@ -1,0 +1,54 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, t.$label-width) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: t.$space-4;
+  padding: t.$space-2 0;
+  border-bottom: t.$rule solid t.$color-rule;
+}
+
+.name {
+  font-size: t.$text-sm;
+  overflow-wrap: anywhere;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: t.$dot-gap;
+}
+
+.bar {
+  display: block;
+  height: t.$dot-size;
+  min-width: t.$rule;
+}
+
+.read {
+  background: t.$color-accent;
+}
+
+.available {
+  border: t.$dot-border solid t.$color-absent;
+}
+
+.figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+  font-size: t.$text-sm;
+}
+
+.available-share {
+  @include m.meta;
+}

@@ -1,0 +1,15 @@
+<ul>
+  @for (share of shares(); track share.key) {
+    <li data-testid="share-row">
+      <span class="name">{{ label()(share.key) }}</span>
+      <span class="bars" aria-hidden="true">
+        <span class="bar read" [style.width.%]="width(share.read_share)"></span>
+        <span class="bar available" [style.width.%]="width(share.available_share)"></span>
+      </span>
+      <span class="figures">
+        <strong data-testid="read-share">{{ percent(share.read_share) }}</strong>
+        <span class="available-share">{{ percent(share.available_share) }}</span>
+      </span>
+    </li>
+  }
+</ul>

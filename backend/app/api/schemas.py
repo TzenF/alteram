@@ -82,3 +82,36 @@ class FeedHealth(BaseModel):
     last_fetched_at: datetime | None
     last_error: str | None
     articles_24h: int
+
+
+class ShareOut(BaseModel):
+    """One value of a dimension: its share of readings and of available articles."""
+
+    key: str
+    read_share: float
+    available_share: float
+    readings: float
+
+
+class OutletReadingOut(BaseModel):
+    """How often one outlet was read."""
+
+    name: str
+    readings: int
+    share: float
+
+
+class Bubble(BaseModel):
+    """The reader's bubble over a period: diversity, reading compared with what existed, missed stories."""
+
+    days: int
+    reading_count: int
+    outlets_read: int
+    outlets_followed: int
+    diversity: float | None
+    top_outlets: list[OutletReadingOut]
+    categories: list[ShareOut]
+    countries: list[ShareOut]
+    languages: list[ShareOut]
+    media_types: list[ShareOut]
+    missed: list[EventSummary]
