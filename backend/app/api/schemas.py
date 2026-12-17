@@ -18,6 +18,8 @@ class EventSummary(BaseModel):
     countries: list[str]
     languages: list[str]
     first_source: str
+    categories: list[str]
+    expected_count: int
 
 
 class ArticleOut(BaseModel):
@@ -59,11 +61,20 @@ class EventDetail(EventSummary):
     missing_sources: list[MissingSource]
 
 
-class SourceHealth(BaseModel):
-    """A source's fetch state."""
+class Category(BaseModel):
+    """A news category, such as tech or music."""
+
+    slug: str
+    label: str
+
+
+class FeedHealth(BaseModel):
+    """A feed's outlet, categories and fetch state."""
 
     id: UUID
     name: str
+    url: str
+    categories: list[str]
     country: str
     language: str
     media_type: str

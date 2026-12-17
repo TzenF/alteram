@@ -10,11 +10,15 @@ It is a personal project: I built it to read the news beyond my usual sources, a
 
 ## What it does today
 
-- Follows 29 RSS feeds (French and English outlets from 8 countries), fetched every 15 minutes, politely.
+- Follows 98 outlets through 183 RSS feeds (front pages and sections, French and English, 9 countries), fetched
+  every 15 minutes, politely.
+- Sorts feeds into 16 categories, from world news and politics to tech, science, music, film & TV, books, video
+  games and sport, so the list can be read by topic.
 - Embeds every article with a local multilingual model and groups articles about the same story into one event,
   even across languages (a French and an English article on the same strike end up together).
 - Shows the events of the last 48 hours, most covered first, each with a **coverage strip**: one square per
-  followed source, filled if it covered the story.
+  outlet that follows this kind of story, filled if it covered it. A music magazine is not expected to cover a
+  summit.
 - Event page: the outlets that covered it, in order, with their delay after the first one, and the followed
   outlets with no article in their feed.
 - Source page: which feeds answer, which fail, and how much each one brings in.
@@ -53,7 +57,7 @@ Requirements: Docker. Nothing else is installed on the host.
 ```bash
 make up        # build and start everything
 make models    # download the embedding model (bge-m3, about 1.2 GB) into a Docker volume, once
-make sources   # load the feeds from db/seeds/sources.csv
+make sources   # load outlets, feeds and categories from db/seeds/feeds.csv
 ```
 
 Then open http://localhost:4201. The worker fills the database within a few minutes; the API documentation is at

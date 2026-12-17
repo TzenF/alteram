@@ -22,9 +22,10 @@ def list_events(
     hours: Annotated[int, Query(ge=1, le=24 * 30)] = 48,
     min_sources: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    category: str | None = None,
 ) -> list[EventSummary]:
-    """List the events active in the last `hours`, most covered first."""
-    rows = event_repo.recent_events(conn, timedelta(hours=hours), min_sources, limit)
+    """List the events active in the last `hours` (in one category, if given), most covered first."""
+    rows = event_repo.recent_events(conn, timedelta(hours=hours), min_sources, limit, category)
     return [EventSummary(**row) for row in rows]
 
 

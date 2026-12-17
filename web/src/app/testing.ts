@@ -1,4 +1,4 @@
-import { EventDetail, EventSummary, SourceHealth } from './core/api/models';
+import { Category, EventDetail, EventSummary, FeedHealth } from './core/api/models';
 
 /** Builds an event summary for tests, with sensible defaults. */
 export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummary {
@@ -12,6 +12,8 @@ export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummar
     countries: ['FR', 'GB', 'US'],
     languages: ['en', 'fr'],
     first_source: 'Al Jazeera',
+    categories: ['world'],
+    expected_count: 5,
     ...overrides,
   };
 }
@@ -76,11 +78,21 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
   };
 }
 
-/** Builds a source health row for tests. */
-export function sourceHealth(overrides: Partial<SourceHealth> = {}): SourceHealth {
+/** The categories as the API lists them, shortened for tests. */
+export const CATEGORIES: Category[] = [
+  { slug: 'world', label: 'World' },
+  { slug: 'tech', label: 'Tech' },
+  { slug: 'music', label: 'Music' },
+  { slug: 'general', label: 'Front pages' },
+];
+
+/** Builds a feed health row for tests. */
+export function feedHealth(overrides: Partial<FeedHealth> = {}): FeedHealth {
   return {
-    id: 's1',
+    id: 'f1',
     name: 'BBC News',
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+    categories: ['world'],
     country: 'GB',
     language: 'en',
     media_type: 'public_broadcaster',

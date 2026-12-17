@@ -1,28 +1,43 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AlteramApi } from '../../core/api/alteram-api';
-import { EventSummary, SourceHealth } from '../../core/api/models';
+import { startWith, switchMap } from 'rxjs';
+import { EventSummary, FeedHealth } from '../../core/api/models';
+import { Categories } from '../../core/categories';
 import { languageList } from '../../core/format';
 import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
+import { CategoryNav } from '../../shared/category-nav/category-nav';
 import { CoverageStrip } from '../../shared/coverage-strip/coverage-strip';
 
-/** Front page: the events of the last 48 hours, the most covered first. */
+/** Front page: the events of the last 48 hours, the most covered first, optionally in one category. */
 @Component({
   selector: 'app-events-page',
-  imports: [RouterLink, CoverageStrip],
+  imports: [RouterLink, CoverageStrip, CategoryNav],
   templateUrl: './events.page.html',
   styleUrl: './events.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventsPage {
   private readonly api = inject(AlteramApi);
+  private readonly categories = inject(Categories);
 
-  private readonly events = toSignal(loaded(this.api.events()), {
-    initialValue: LOADING as Loaded<EventSummary[]>,
-  });
-  private readonly sources = toSignal(loaded(this.api.sources()), {
-    initialValue: LOADING as Loaded<SourceHealth[]>,
+  /** The selected category, from the `category` query parameter. */
+  readonly category = input<string | null>(null);
+
+  /** The events, reloaded whenever the category changes. */
+  private readonly events = toSignal(
+    toObservable(this.category).pipe(
+      switchMap((category) =>
+        loaded(this.api.events(category ?? null)).pipe(
+          startWith(LOADING as Loaded<EventSummary[]>),
+        ),
+      ),
+    ),
+    { initialValue: LOADING as Loaded<EventSummary[]> },
+  );
+  private readonly feeds = toSignal(loaded(this.api.sources()), {
+    initialValue: LOADING as Loaded<FeedHealth[]>,
   });
 
   /** Loading, error or ready, for the whole page. */
@@ -37,15 +52,24 @@ export class EventsPage {
   /** The other events. */
   protected readonly rest = computed(() => this.list().slice(1));
 
-  /** How many active sources are followed: the length of every coverage strip. */
-  protected readonly followed = computed(
-    () => valueOr(this.sources(), []).filter((s) => s.active).length,
+  private readonly activeFeeds = computed(() => valueOr(this.feeds(), []).filter((f) => f.active));
+
+  /** How many outlets are followed. */
+  protected readonly outlets = computed(() => new Set(this.activeFeeds().map((f) => f.name)).size);
+
+  /** How many feeds are followed. */
+  protected readonly feedCount = computed(() => this.activeFeeds().length);
+
+  /** How many feeds failed at their last fetch. */
+  protected readonly failing = computed(
+    () => this.activeFeeds().filter((f) => f.last_error).length,
   );
 
-  /** How many active sources answered at their last fetch. */
-  protected readonly answering = computed(
-    () => valueOr(this.sources(), []).filter((s) => s.active && !s.last_error).length,
-  );
+  /** The selected category's label, for the empty notice. */
+  protected readonly categoryLabel = computed(() => {
+    const category = this.category();
+    return category ? this.categories.label(category) : null;
+  });
 
   /** Today's date, as a newspaper would print it. */
   protected readonly today = new Date().toLocaleDateString('en-GB', {
@@ -57,8 +81,8 @@ export class EventsPage {
 
   protected readonly languageList = languageList;
 
-  /** Returns the number of followed sources that did not cover an event. */
+  /** Returns how many outlets expected to cover an event did not. */
   protected missing(event: EventSummary): number {
-    return Math.max(this.followed() - event.source_count, 0);
+    return Math.max(event.expected_count - event.source_count, 0);
   }
 }

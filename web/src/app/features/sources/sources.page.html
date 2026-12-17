@@ -2,7 +2,7 @@
   <h1 class="headline">Sources</h1>
   @if (sources().state === 'ready') {
     <p class="summary" data-testid="summary">
-      {{ sorted().length }} sources followed.
+      {{ sorted().length }} feeds from {{ outlets() }} outlets.
       @if (failing()) {
         {{ failing() }} {{ failing() === 1 ? 'feed is' : 'feeds are' }} failing.
       } @else {
@@ -27,6 +27,7 @@
         <thead>
           <tr>
             <th scope="col">Source</th>
+            <th scope="col">Categories</th>
             <th scope="col">Country</th>
             <th scope="col">Language</th>
             <th scope="col" class="number">Articles, 24 h</th>
@@ -38,10 +39,12 @@
             <tr data-testid="source-row" [class.inactive]="!source.active">
               <th scope="row">
                 {{ source.name }}
+                <span class="feed-url">{{ feedPath(source) }}</span>
                 @if (source.last_error) {
                   <span class="error-text" data-testid="source-error">{{ source.last_error }}</span>
                 }
               </th>
+              <td data-testid="source-categories">{{ categoryLabels(source) }}</td>
               <td>{{ source.country }}</td>
               <td>{{ languageName(source.language) }}</td>
               <td class="number">{{ source.articles_24h }}</td>

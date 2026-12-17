@@ -1,11 +1,13 @@
 <div class="dateline">
   <span>{{ today }}, last 48 hours</span>
-  @if (followed()) {
+  @if (feedCount()) {
     <span data-testid="sources-status"
-      >{{ followed() }} sources followed, {{ answering() }} answering</span
+      >{{ outlets() }} outlets, {{ feedCount() }} feeds, {{ failing() }} failing</span
     >
   }
 </div>
+
+<app-category-nav [selected]="category()" />
 
 @switch (state()) {
   @case ('loading') {
@@ -27,10 +29,14 @@
             First published by {{ event.first_source }}, then covered by
             {{ event.source_count - 1 }} more {{ event.source_count === 2 ? 'outlet' : 'outlets' }}.
           </p>
-          <app-coverage-strip [covered]="event.source_count" [total]="followed()" size="large" />
+          <app-coverage-strip
+            [covered]="event.source_count"
+            [total]="event.expected_count"
+            size="large"
+          />
           <p class="strip-caption">
-            {{ event.source_count }} of {{ followed() }} followed sources. {{ missing(event) }} did
-            not cover it.
+            {{ event.source_count }} of {{ event.expected_count }} outlets following this kind of
+            story. {{ missing(event) }} did not cover it.
           </p>
         </div>
         <dl class="figures">
@@ -61,7 +67,7 @@
             <a [routerLink]="['/events', event.id]" class="row" data-testid="event-row">
               <div>
                 <h2 class="headline">{{ event.title }}</h2>
-                <app-coverage-strip [covered]="event.source_count" [total]="followed()" />
+                <app-coverage-strip [covered]="event.source_count" [total]="event.expected_count" />
               </div>
               <div class="meta">
                 <span
@@ -78,7 +84,11 @@
       </ol>
     } @else {
       <p class="notice" data-testid="empty">
-        No events in the last 48 hours yet. The worker fetches feeds every 15 minutes.
+        @if (categoryLabel(); as label) {
+          No {{ label }} events in the last 48 hours.
+        } @else {
+          No events in the last 48 hours yet. The worker fetches feeds every 15 minutes.
+        }
       </p>
     }
   }

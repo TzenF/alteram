@@ -1,16 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EventDetail, EventSummary, SourceHealth } from './models';
+import { Category, EventDetail, EventSummary, FeedHealth } from './models';
 
 /** Client for the Alteram API: the only place where the front calls HTTP. */
 @Injectable({ providedIn: 'root' })
 export class AlteramApi {
   private readonly http = inject(HttpClient);
 
-  /** Lists the events active in the last `hours`, most covered first. */
-  events(hours = 48): Observable<EventSummary[]> {
-    return this.http.get<EventSummary[]>('/api/events', { params: { hours } });
+  /** Lists the events active in the last `hours` (in one category, if given), most covered first. */
+  events(category: string | null = null, hours = 48): Observable<EventSummary[]> {
+    const params: Record<string, string | number> = { hours };
+    if (category) {
+      params['category'] = category;
+    }
+    return this.http.get<EventSummary[]>('/api/events', { params });
+  }
+
+  /** Lists the categories in display order. */
+  categories(): Observable<Category[]> {
+    return this.http.get<Category[]>('/api/categories');
   }
 
   /** Loads one event with its coverage by source and the sources that did not cover it. */
@@ -18,9 +27,9 @@ export class AlteramApi {
     return this.http.get<EventDetail>(`/api/events/${encodeURIComponent(id)}`);
   }
 
-  /** Lists every source with its fetch state. */
-  sources(): Observable<SourceHealth[]> {
-    return this.http.get<SourceHealth[]>('/api/sources');
+  /** Lists every feed with its outlet, categories and fetch state. */
+  sources(): Observable<FeedHealth[]> {
+    return this.http.get<FeedHealth[]>('/api/sources');
   }
 
   /** Returns the link that logs a reading, then opens the original article. */

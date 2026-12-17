@@ -5,32 +5,45 @@ from uuid import UUID
 
 import psycopg
 
+from app.adapters.sources import Feed
 from app.domain.article import ParsedArticle
 
 
-def insert_articles(
-    conn: psycopg.Connection, source_id: UUID, language: str, articles: list[ParsedArticle]
-) -> int:
-    """Insert the articles not seen before (by canonical URL); return how many are new."""
+def insert_articles(conn: psycopg.Connection, feed: Feed, articles: list[ParsedArticle]) -> int:
+    """Insert the articles not seen before (by URL), note which feed listed them; return how many are new."""
     added = 0
     with conn.cursor() as cur:
         for article in articles:
-            cur.execute(
+            row = cur.execute(
                 """
-                INSERT INTO article (source_id, url, title, excerpt, published_at, language)
-                VALUES (%(source_id)s::uuid, %(url)s, %(title)s, %(excerpt)s, %(published_at)s, %(language)s)
-                ON CONFLICT (url) DO NOTHING
+                WITH new AS (
+                    INSERT INTO article (source_id, url, title, excerpt, published_at, language)
+                    VALUES (%(source_id)s::uuid, %(url)s, %(title)s, %(excerpt)s, %(published_at)s,
+                            %(language)s)
+                    ON CONFLICT (url) DO NOTHING
+                    RETURNING id
+                )
+                SELECT id, true AS is_new FROM new
+                UNION ALL
+                SELECT id, false FROM article WHERE url = %(url)s AND NOT EXISTS (SELECT 1 FROM new)
                 """,
                 {
-                    "source_id": source_id,
+                    "source_id": feed.source_id,
                     "url": article.url,
                     "title": article.title,
                     "excerpt": article.excerpt,
                     "published_at": article.published_at,
-                    "language": language,
+                    "language": feed.language,
                 },
+            ).fetchone()
+            cur.execute(
+                """
+                INSERT INTO article_feed (article_id, feed_id) VALUES (%(article)s::uuid, %(feed)s::uuid)
+                ON CONFLICT DO NOTHING
+                """,
+                {"article": row["id"], "feed": feed.id},
             )
-            added += cur.rowcount
+            added += row["is_new"]
     return added
 
 

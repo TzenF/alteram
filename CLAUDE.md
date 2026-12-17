@@ -44,7 +44,7 @@ make up        # build and start everything; front http://localhost:4201, API ht
 make test      # back (pytest, separate alteram_test database) + front (Vitest); or test-back, test-front
 make build-front  # production build of the front (checks budgets: 4 kB of style per component)
 make lint      # ruff check + format check (docstrings included); make format fixes
-make sources   # load/update db/seeds/sources.csv
+make sources   # load/update outlets, feeds and categories from db/seeds/feeds.csv
 make logs | make down | make psql
 ```
 **`make reset-db` erases the dev database**: never without the author's agreement.

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { eventDetail } from '../../testing';
+import { CATEGORIES, eventDetail } from '../../testing';
 import { EventPage } from './event.page';
 
 describe('EventPage', () => {
@@ -17,6 +17,7 @@ describe('EventPage', () => {
     const fixture = TestBed.createComponent(EventPage);
     fixture.componentRef.setInput('id', id);
     fixture.detectChanges();
+    http.expectOne('/api/categories').flush(CATEGORIES);
     return fixture;
   }
 
@@ -49,6 +50,17 @@ describe('EventPage', () => {
     expect(page.querySelector('app-coverage-strip')?.getAttribute('aria-label')).toBe(
       '2 of 4 followed sources covered it',
     );
+  });
+
+  it("shows the event's categories as links to their lists", () => {
+    const fixture = render();
+    http.expectOne('/api/events/e1').flush(eventDetail({ categories: ['tech', 'music'] }));
+    fixture.detectChanges();
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="event-category"]'),
+    );
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Tech', 'Music']);
+    expect(links[0].getAttribute('href')).toBe('/?category=tech');
   });
 
   it('shows an error for an unknown event', () => {

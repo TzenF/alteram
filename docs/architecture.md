@@ -40,16 +40,24 @@ Coverage indicators are computed **only in the SQL view `event_summary`** (migra
 languages, time span, first publisher, and the title, which is the article **closest to the centroid** (the most
 representative one, 16/12/2026). The API reads it; it never recomputes them in Python.
 
-API (step 2): `GET /api/events` (recent, most covered first), `GET /api/events/{id}` (coverage by source with
+Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event_summary` an event's
+`categories` (SQL function `event_categories`, a weighted vote of the feeds that listed it) and its
+`expected_count` (SQL function `expected_sources`, **the only place where the "who doesn't" rule is written**).
+`event_summary` is left as it is so that migration 002 can still be re-applied (a view cannot lose columns).
+
+API (step 2): `GET /api/events` (recent, most covered first, `?category=` to filter), `GET /api/events/{id}` (coverage by source with
 delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
-then redirects with 307: works with a plain link), `GET /api/sources` (fetch state, articles in 24 h).
+then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
+categories, fetch state, articles in 24 h), `GET /api/categories`.
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 
 ## Data model (draft)
 
-- `source`: name, feed URL, country, language, media type, leaning (nullable), fetch state (last fetch, last
-  error, ETag, Last-Modified).
+- `source`: an **outlet** (Le Monde): name, country, main language, media type, leaning (nullable), active.
+- `feed`: an outlet's feed (front page or a section): URL, language, active, fetch state (last fetch, last error,
+  ETag, Last-Modified). `feed_category` links it to one or more `category` (16, seeded by migration 004).
+- `article_feed`: which feeds listed an article (front page and a section can list the same one).
 - `article`: source, canonical URL (unique), title, short excerpt, `published_at`, `first_seen_at`, language,
   `duplicate_of` (nullable).
 - `article_embedding`: article, **model name**, vector. Changing model means recomputing, never overwriting.
@@ -64,6 +72,13 @@ with the second one (GDELT).
 - **Wire copies** (AFP, Reuters, AP) inflate the source count unless detected as duplicates.
 - **Ingestion only runs while the host is awake**; a feed only keeps its latest items, so a long sleep can lose
   articles from high-volume outlets. Accepted for V1.
+- **Mixed feeds blur categories**: a France 24 "eco-tech" feed is economy *or* tech, never both. A plain union
+  of feed categories tagged an ECB appointment as tech; hence the weighted vote (17/12/2026). Front-page feeds do
+  not vote, so a story seen mostly on front pages is categorised by few feeds.
+- **Many feeds per outlet** (Le Monde: 14) means as many requests per round to one site, each a conditional GET.
+  Acceptable so far; spread the fetches if a site starts answering 429.
+- **The first fetch of a new feed brings its whole backlog** (183 feeds: about 4,000 articles, ~15 min of CPU
+  for the embeddings). The worker embeds everything before the next fetch round.
 - **Ollama in Docker on macOS has no GPU access**: fine for embeddings at this volume; to be measured again before
   adding summaries (options then: accept the latency, run Ollama on the host, or a paid API).
 
@@ -93,5 +108,9 @@ committed; the front built in demo mode reads it instead of calling the API. No 
   before each test. The dev database is never touched by tests.
 - Migrations run only on an empty volume. A new migration is idempotent and applied by hand:
   `docker compose exec -T db psql -U alteram -d alteram -f /docker-entrypoint-initdb.d/00X_….sql`.
-- Sources live in `db/seeds/sources.csv` (`make sources` upserts them by name). Removed on 16/12/2026: Le Point
-  (403) and Les Echos (503), which refuse automated readers. The Independent answers 429 to bursts: to watch.
+- Outlets and feeds live in `db/seeds/feeds.csv`, one row per feed (`outlet,feed_url,country,language,
+  media_type,categories`, categories separated by `;`). `make sources` upserts outlets by name and feeds by URL and
+  replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it by
+  hand. Removed: Le Point (403) and Les Echos (503), which refuse automated readers; checked and left out on
+  17/12/2026: dead feeds (Inrocks, Première, ActuaLitté, Public Sénat, heise, Korii, RMC Sport, NYT Sports) and
+  deal-heavy ones (Les Numériques, Frandroid, Engadget, Journal du Geek). The Independent answers 429 to bursts.

@@ -1,0 +1,25 @@
+<nav aria-label="Categories">
+  <ul>
+    <li>
+      <a
+        routerLink="/"
+        [class.active]="!selected()"
+        [attr.aria-current]="!selected() ? 'page' : null"
+        data-testid="category-link"
+        >All</a
+      >
+    </li>
+    @for (category of categories.topics(); track category.slug) {
+      <li>
+        <a
+          routerLink="/"
+          [queryParams]="{ category: category.slug }"
+          [class.active]="selected() === category.slug"
+          [attr.aria-current]="selected() === category.slug ? 'page' : null"
+          data-testid="category-link"
+          >{{ category.label }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>

@@ -6,28 +6,32 @@ from uuid import UUID
 import psycopg
 
 _SUMMARY_COLUMNS = """
-    id, title, started_at, updated_at, source_count, article_count, countries, languages, first_source
+    id, title, started_at, updated_at, source_count, article_count, countries, languages, first_source,
+    categories, expected_count
 """
 
 
-def recent_events(conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int) -> list[dict]:
-    """Return events active within `since`, with at least `min_sources` sources, most covered first."""
+def recent_events(
+    conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int, category: str | None = None
+) -> list[dict]:
+    """Return recent events with at least `min_sources` sources, in a category if given, by coverage."""
     return conn.execute(
         f"""
         SELECT {_SUMMARY_COLUMNS}
-          FROM event_summary
+          FROM event_overview
          WHERE last_seen_at >= now() - %(since)s AND source_count >= %(min_sources)s
+           AND (%(category)s::text IS NULL OR %(category)s = ANY(categories))
          ORDER BY source_count DESC, article_count DESC, updated_at DESC, id
          LIMIT %(limit)s
         """,
-        {"since": since, "min_sources": min_sources, "limit": limit},
+        {"since": since, "min_sources": min_sources, "limit": limit, "category": category},
     ).fetchall()
 
 
 def event_summary(conn: psycopg.Connection, event_id: UUID) -> dict | None:
     """Return one event's summary, or None if it does not exist."""
     return conn.execute(
-        f"SELECT {_SUMMARY_COLUMNS} FROM event_summary WHERE id = %(id)s::uuid",
+        f"SELECT {_SUMMARY_COLUMNS} FROM event_overview WHERE id = %(id)s::uuid",
         {"id": event_id},
     ).fetchone()
 
@@ -48,14 +52,15 @@ def event_articles(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
 
 
 def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
-    """Return the active sources with no article in the event, flagging those whose feed is failing."""
+    """Return the outlets expected to cover the event that did not, flagging those with a failing feed."""
     return conn.execute(
         """
         SELECT s.name, s.country::text AS country, s.language, s.media_type,
-               s.last_error IS NOT NULL AS feed_failing
-          FROM source s
-         WHERE s.active
-           AND NOT EXISTS (SELECT 1 FROM article a WHERE a.event_id = %(id)s::uuid AND a.source_id = s.id)
+               EXISTS (SELECT 1 FROM feed f
+                        WHERE f.source_id = s.id AND f.active AND f.last_error IS NOT NULL) AS feed_failing
+          FROM expected_sources(%(id)s::uuid) x
+          JOIN source s ON s.id = x.source_id
+         WHERE NOT EXISTS (SELECT 1 FROM article a WHERE a.event_id = %(id)s::uuid AND a.source_id = s.id)
          ORDER BY s.country, s.name
         """,
         {"id": event_id},

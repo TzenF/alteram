@@ -71,12 +71,13 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 
 | Id | Requirement | Priority | Status |
 |---|---|---|---|
-| F1 | Follow a hand-picked list of RSS/Atom feeds, each tagged with country, language, media type, optional leaning | V1 | done |
+| F1 | Follow a hand-picked list of outlets (country, media type, optional leaning), each with one or more RSS/Atom feeds (front page or sections); each feed has a language and one or more categories (§ 5) | V1 | done (categories: 17/12/2026) |
 | F2 | Fetch each feed every 15 minutes with a conditional GET; record errors per source without stopping the others | V1 | done |
 | F3 | Store each article once (canonical URL), with title, short excerpt (≤ 300 characters), publication and first-seen dates | V1 | done |
 | F4 | Embed each article (multilingual model) and attach it to an event (threshold 0.70, 72 h window) | V1 | done |
 | F5 | Detect wire copies (same agency story republished) so they do not inflate source counts | V2 | open: not solved by embeddings (spike) |
 | F6 | Add GDELT, then Bluesky, then Hacker News as sources | Later | — |
+| F20 | Give each event categories from the feeds that listed it (weighted vote, § 5), and filter the event list by category | V1 | done (17/12/2026) |
 
 ### Events
 
@@ -86,7 +87,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F8 | Event page: articles grouped by source, with country, language, publication time and link to the original | V1 |
 | F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
 | F10 | Event page: first publisher and each source's delay after it | V1 |
-| F11 | Filter events by country, language or media type of their sources | V2 |
+| F11 | Filter events by country, language or media type of their sources (by category: F20) | V2 |
 | F12 | Propagation view: timeline of an event across sources and countries | Later |
 | F13 | Event summary and tone, generated locally | Later |
 
@@ -102,14 +103,26 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 
 | Id | Requirement | Priority |
 |---|---|---|
-| F17 | Source health page: last fetch, last error, articles in the last 24 h | V1 |
+| F17 | Source health page, one row per feed: outlet, categories, last fetch, last error, articles in the last 24 h | V1 |
 | F18 | Add, edit and deactivate sources from the interface (today: CSV file + `make sources`) | V2 |
 | F19 | Online demo on GitHub Pages from a committed JSON snapshot | V1 |
 
 ## 5. Indicators
 
 The heart of the project. Each indicator must be **defined precisely and change what the reader does**; no
-decorative numbers. "Sources" always means distinct sources, wire copies excluded once F5 exists.
+decorative numbers. "Sources" always means distinct **outlets** (two feeds of Le Monde count once), wire copies
+excluded once F5 exists.
+
+### Categories (V1, since 17/12/2026)
+
+Sixteen categories: world, politics, economy, society, tech, science, health, environment, music, film & TV,
+books, video games, arts, sport, ideas, and "general" for front-page feeds. Each feed has one or more (a culture
+section is arts, music, film & TV and books).
+
+| Indicator | Definition | Why |
+|---|---|---|
+| Event categories | weighted vote of the feeds that listed its articles: each feed has one vote, split between its categories ("general" does not vote); a category is kept if it gets at least half the votes of the strongest | what kind of story it is; one mixed feed ("eco-tech") does not make an economy story tech |
+| Expected outlets | outlets that covered the event, plus active outlets with an active feed in one of its categories; for an event without category, outlets with a front-page feed | the length of the coverage strip |
 
 ### Coverage of an event (V1)
 
@@ -117,7 +130,7 @@ decorative numbers. "Sources" always means distinct sources, wire copies exclude
 |---|---|---|
 | Source count | distinct sources with at least one article in the event | how big the story is |
 | Countries / languages | distinct countries and languages of those sources | is it a national or a global story? |
-| Who doesn't | active sources with no article in the event, during its time span | the blind spots |
+| Who doesn't | expected outlets (see Categories) with no article in the event | the blind spots, without blaming a music magazine for skipping a summit |
 | First publisher | source of the article with the earliest `article_time` | who broke it |
 | Delay per source | each source's first article time minus the event's first | who follows, who leads |
 
@@ -207,6 +220,9 @@ flowchart LR
 
 ```mermaid
 erDiagram
+    SOURCE ||--o{ FEED : has
+    FEED }o--o{ CATEGORY : "is in"
+    FEED }o--o{ ARTICLE : lists
     SOURCE ||--o{ ARTICLE : publishes
     EVENT |o--o{ ARTICLE : groups
     ARTICLE ||--o{ ARTICLE_EMBEDDING : "has, one per model"
@@ -216,14 +232,23 @@ erDiagram
     SOURCE {
         uuid id
         text name
-        text feed_url
         char country
         text language
         text media_type
         text leaning
         bool active
+    }
+    FEED {
+        uuid id
+        text url
+        text language
+        bool active
         timestamptz last_fetched_at
         text last_error
+    }
+    CATEGORY {
+        text slug
+        text label
     }
     ARTICLE {
         uuid id
@@ -276,6 +301,7 @@ stateDiagram-v2
 | 3 | Angular front: event list, event page, source health | done (16/12/2026) |
 | 4 | README and CI | done (16/12/2026) |
 | 4b | Demo snapshot and GitHub Pages | postponed by the author (16/12/2026) |
+| 4c | Outlets, feeds and categories: 98 outlets, 183 feeds, category filter | done (17/12/2026) |
 | 5 | V2: wire copies, filters, bubble page, missed big stories, source management | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
@@ -286,5 +312,6 @@ V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
   sometimes one event, sometimes three. Keep one level for V1; consider events inside storylines later.
 - **Source tags:** which grid for media type and leaning, and who fills it (the author, by hand)? Needed before
   "who doesn't" and the bubble page can be trusted.
-- **What a feed covers:** record for each source whether its feed is front page, one section or everything, to
-  qualify "who doesn't".
+- **What a feed covers:** answered by categories (17/12/2026). Still open: front-page feeds do not vote, so a
+  story seen mostly on front pages gets its categories from few feeds; and the categories of a mixed feed are
+  hand-picked. Classifying events by their embedding (against single-category feeds) would remove both limits.

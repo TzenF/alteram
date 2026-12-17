@@ -29,23 +29,22 @@ class FetchSummary:
     new_articles: int = 0
 
 
-async def fetch_due_sources(conn: psycopg.Connection, client: httpx.AsyncClient) -> FetchSummary:
-    """Fetch every due source concurrently, store new articles and each source's fetch state."""
-    due = source_repo.due_sources(conn, settings.fetch_interval)
-    results = await asyncio.gather(*(fetch_feed(client, s.feed_url, s.etag, s.last_modified) for s in due))
+async def fetch_due_feeds(conn: psycopg.Connection, client: httpx.AsyncClient) -> FetchSummary:
+    """Fetch every due feed concurrently, store new articles and each feed's fetch state."""
+    due = source_repo.due_feeds(conn, settings.fetch_interval)
+    results = await asyncio.gather(*(fetch_feed(client, f.url, f.etag, f.last_modified) for f in due))
     summary = FetchSummary()
-    for source, result in zip(due, results, strict=True):
+    for feed, result in zip(due, results, strict=True):
         if result.error:
             summary.failed += 1
-            log.warning("fetch failed for %s: %s", source.name, result.error)
+            log.warning("fetch failed for %s (%s): %s", feed.name, feed.url, result.error)
         elif result.not_modified:
             summary.not_modified += 1
         else:
             summary.fetched += 1
-            new = article_repo.insert_articles(conn, source.id, source.language, result.articles)
-            summary.new_articles += new
+            summary.new_articles += article_repo.insert_articles(conn, feed, result.articles)
         source_repo.record_fetch(
-            conn, source.id, etag=result.etag, last_modified=result.last_modified, error=result.error
+            conn, feed.id, etag=result.etag, last_modified=result.last_modified, error=result.error
         )
         conn.commit()
     return summary

@@ -74,7 +74,7 @@ def test_event_detail_shows_coverage_order_and_delays(client, world):
 
 
 def test_event_detail_lists_who_did_not_cover_it(client, world):
-    world.execute("UPDATE source SET last_error = 'HTTPStatusError: 503' WHERE name = 'nyt'")
+    world.execute("UPDATE feed SET last_error = 'HTTPStatusError: 503' WHERE url LIKE '%nyt%'")
     world.commit()
     missing = client.get(f"/api/events/{event_id(client, 'PSG')}").json()["missing_sources"]
     assert {m["name"]: m["feed_failing"] for m in missing} == {"rfi": False, "nyt": True}
@@ -105,7 +105,7 @@ def test_opening_an_unknown_article_is_404_and_logs_nothing(client, world):
 
 
 def test_sources_show_fetch_state_and_recent_articles(client, world):
-    world.execute("UPDATE source SET last_error = 'no usable entries' WHERE name = 'nyt'")
+    world.execute("UPDATE feed SET last_error = 'no usable entries' WHERE url LIKE '%nyt%'")
     world.commit()
     sources = {s["name"]: s for s in client.get("/api/sources").json()}
     assert sources["bbc"]["articles_24h"] == 3

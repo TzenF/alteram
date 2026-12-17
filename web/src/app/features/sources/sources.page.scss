@@ -58,6 +58,14 @@ tbody th {
   font-variant-numeric: tabular-nums;
 }
 
+.feed-url {
+  display: block;
+  font-weight: t.$weight-regular;
+  font-size: t.$text-xs;
+  color: t.$color-muted;
+  overflow-wrap: anywhere;
+}
+
 .error-text {
   display: block;
   font-weight: t.$weight-regular;

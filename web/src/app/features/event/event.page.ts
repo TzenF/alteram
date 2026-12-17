@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { startWith, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
 import { EventDetail } from '../../core/api/models';
+import { Categories } from '../../core/categories';
 import { formatDelay, languageList, languageName } from '../../core/format';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
 import { CoverageStrip } from '../../shared/coverage-strip/coverage-strip';
@@ -18,6 +19,7 @@ import { CoverageStrip } from '../../shared/coverage-strip/coverage-strip';
 })
 export class EventPage {
   private readonly api = inject(AlteramApi);
+  protected readonly categories = inject(Categories);
 
   /** The event id, from the route. */
   readonly id = input.required<string>();
@@ -30,7 +32,7 @@ export class EventPage {
     { initialValue: LOADING as Loaded<EventDetail> },
   );
 
-  /** How many sources are followed in total: those that covered it plus those that did not. */
+  /** How many outlets were expected to cover it: those that did plus those that did not. */
   protected readonly followed = computed(() => {
     const event = this.event();
     return event.state === 'ready'

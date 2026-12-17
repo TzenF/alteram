@@ -8,7 +8,7 @@ import httpx
 from app.adapters import ollama
 from app.adapters.db import connect
 from app.config import settings
-from app.services.pipeline import cluster_pending, embed_pending, fetch_due_sources
+from app.services.pipeline import cluster_pending, embed_pending, fetch_due_feeds
 
 log = logging.getLogger("worker")
 PAUSE_SECONDS = 60
@@ -17,7 +17,7 @@ PAUSE_SECONDS = 60
 async def run_once(client: httpx.AsyncClient) -> None:
     """Run one round: fetch due feeds, then embed and group whatever is pending."""
     with connect() as conn:
-        summary = await fetch_due_sources(conn, client)
+        summary = await fetch_due_feeds(conn, client)
         if summary.fetched or summary.not_modified or summary.failed:
             log.info("fetch: %s", summary)
         try:

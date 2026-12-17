@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { sourceHealth } from '../../testing';
+import { CATEGORIES, feedHealth } from '../../testing';
 import { SourcesPage } from './sources.page';
 
 describe('SourcesPage', () => {
@@ -16,8 +16,8 @@ describe('SourcesPage', () => {
     http
       .expectOne('/api/sources')
       .flush([
-        sourceHealth({ id: 's1', name: 'BBC News' }),
-        sourceHealth({ id: 's2', name: 'The Independent', last_error: 'HTTPStatusError: 429' }),
+        feedHealth({ id: 's1', name: 'BBC News' }),
+        feedHealth({ id: 's2', name: 'The Independent', last_error: 'HTTPStatusError: 429' }),
       ]);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;

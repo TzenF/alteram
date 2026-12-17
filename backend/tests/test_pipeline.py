@@ -6,7 +6,7 @@ import psycopg
 import pytest
 
 from app.adapters import articles as article_repo
-from app.services.pipeline import cluster_pending, embed_pending, fetch_due_sources
+from app.services.pipeline import cluster_pending, embed_pending, fetch_due_feeds
 from tests.factories import add_article, add_source, fake_embed
 
 
@@ -31,7 +31,7 @@ def run_fetch(conn: psycopg.Connection, handler) -> object:
 
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            return await fetch_due_sources(conn, client)
+            return await fetch_due_feeds(conn, client)
 
     return asyncio.run(run())
 
@@ -41,7 +41,7 @@ def test_fetch_stores_new_articles_once(conn):
     first = run_fetch(conn, lambda request: httpx.Response(200, content=rss("Syria one", "PSG two")))
     assert (first.fetched, first.new_articles) == (1, 2)
 
-    conn.execute("UPDATE source SET last_fetched_at = NULL")
+    conn.execute("UPDATE feed SET last_fetched_at = NULL")
     second = run_fetch(conn, lambda request: httpx.Response(200, content=rss("Syria one", "PSG two")))
     assert second.new_articles == 0
     assert conn.execute("SELECT count(*) AS n FROM article").fetchone()["n"] == 2
@@ -56,9 +56,9 @@ def test_fetch_skips_sources_fetched_recently(conn):
 
 def test_failed_fetch_records_error_and_keeps_validators(conn):
     add_source(conn, "alpha")
-    conn.execute("UPDATE source SET etag = '\"v1\"'")
+    conn.execute("UPDATE feed SET etag = '\"v1\"'")
     summary = run_fetch(conn, lambda request: httpx.Response(503))
-    row = conn.execute("SELECT etag, last_error, last_fetched_at FROM source").fetchone()
+    row = conn.execute("SELECT etag, last_error, last_fetched_at FROM feed").fetchone()
     assert summary.failed == 1
     assert row["etag"] == '"v1"' and "503" in row["last_error"] and row["last_fetched_at"]
 

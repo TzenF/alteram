@@ -36,8 +36,8 @@ format:      ## Format the backend code
 psql:        ## Open a SQL shell on the dev database
 	$(EXEC) db psql -U alteram -d alteram
 
-sources:     ## Load or update the sources from db/seeds/sources.csv
-	$(COMPOSE) exec -T api python -m app.commands.load_sources < db/seeds/sources.csv
+sources:     ## Load or update outlets, feeds and categories from db/seeds/feeds.csv
+	$(COMPOSE) exec -T api python -m app.commands.load_sources < db/seeds/feeds.csv
 
 models:      ## Download the embedding model into the Ollama volume
 	$(EXEC) ollama ollama pull bge-m3

@@ -9,6 +9,10 @@ export interface EventSummary {
   countries: string[];
   languages: string[];
   first_source: string;
+  /** Categories of the feeds that listed its articles (front pages left out). */
+  categories: string[];
+  /** Outlets expected to cover it: those that did, plus those following its categories. */
+  expected_count: number;
 }
 
 /** An article inside an event. */
@@ -31,7 +35,7 @@ export interface SourceCoverage {
   articles: Article[];
 }
 
-/** A followed source with no article in the event. */
+/** An outlet expected to cover the event, with no article in its feeds. */
 export interface MissingSource {
   name: string;
   country: string;
@@ -46,10 +50,19 @@ export interface EventDetail extends EventSummary {
   missing_sources: MissingSource[];
 }
 
-/** A source's fetch state (GET /api/sources). */
-export interface SourceHealth {
+/** A news category, such as tech or music (GET /api/categories). */
+export interface Category {
+  slug: string;
+  label: string;
+}
+
+/** A feed with its outlet, categories and fetch state (GET /api/sources). */
+export interface FeedHealth {
   id: string;
+  /** The outlet's name. */
   name: string;
+  url: string;
+  categories: string[];
   country: string;
   language: string;
   media_type: string;

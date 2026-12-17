@@ -14,6 +14,20 @@
       @if (loaded.state === 'ready') {
         @let ev = loaded.value;
         <header class="top">
+          @if (ev.categories.length) {
+            <ul class="kicker" aria-label="Categories">
+              @for (slug of ev.categories; track slug) {
+                <li>
+                  <a
+                    routerLink="/"
+                    [queryParams]="{ category: slug }"
+                    data-testid="event-category"
+                    >{{ categories.label(slug) }}</a
+                  >
+                </li>
+              }
+            </ul>
+          }
           <h1 class="headline" data-testid="title">{{ ev.title }}</h1>
           <p class="summary">
             {{ ev.source_count }} {{ ev.source_count === 1 ? 'source' : 'sources' }} in
@@ -61,8 +75,9 @@
               No article in their feed <span class="count">{{ ev.missing_sources.length }}</span>
             </h2>
             <p class="caveat">
-              A feed often lists only front-page or section stories, so absence here does not prove
-              an outlet ignored it.
+              Outlets with a feed in this story's categories (or a front page, for stories without
+              one). A feed lists only part of what an outlet publishes, so absence here is a hint,
+              not proof.
             </p>
             <ul class="missing">
               @for (source of ev.missing_sources; track source.name) {

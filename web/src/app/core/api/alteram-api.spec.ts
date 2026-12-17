@@ -22,6 +22,13 @@ describe('AlteramApi', () => {
     http.expectOne('/api/events?hours=48').flush([]);
   });
 
+  it('asks for one category only when one is given', () => {
+    api.events('tech').subscribe();
+    http.expectOne('/api/events?hours=48&category=tech').flush([]);
+    api.categories().subscribe();
+    http.expectOne('/api/categories').flush([]);
+  });
+
   it('loads one event and the sources', () => {
     api.event('e1').subscribe();
     http.expectOne('/api/events/e1').flush({});

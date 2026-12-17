@@ -41,6 +41,9 @@ $leading-tight: 1.1;
 $leading-snug: 1.25;
 $leading-body: 1.55;
 
+$tracking-tight: -0.02em; // masthead
+$tracking-caps: 0.06em; // small capitals: category kickers
+
 // Space (4 px scale)
 $space-1: 0.25rem;
 $space-2: 0.5rem;
@@ -57,6 +60,7 @@ $space-20: 5rem;
 // Lines and sizes
 $rule: 1px;
 $rule-thick: 3px;
+$rule-active: 2px; // underline of the active tab
 $underline-offset: 4px;
 $page-max-width: 70rem; // 1120px
 $text-max-width: 38.75rem; // 620px
