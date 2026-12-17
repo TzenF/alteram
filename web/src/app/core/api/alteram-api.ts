@@ -1,18 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Bubble, Category, EventDetail, EventSummary, FeedHealth } from './models';
+import { Bubble, Category, EventDetail, EventFilters, EventSummary, FeedHealth } from './models';
 
 /** Client for the Alteram API: the only place where the front calls HTTP. */
 @Injectable({ providedIn: 'root' })
 export class AlteramApi {
   private readonly http = inject(HttpClient);
 
-  /** Lists the events active in the last `hours` (in one category, if given), most covered first. */
-  events(category: string | null = null, hours = 48): Observable<EventSummary[]> {
+  /** Lists the events active in the last `hours` that match the filters, most covered first. */
+  events(filters: EventFilters = {}, hours = 48): Observable<EventSummary[]> {
     const params: Record<string, string | number> = { hours };
-    if (category) {
-      params['category'] = category;
+    for (const [name, value] of Object.entries(filters)) {
+      if (value) {
+        params[name] = value;
+      }
     }
     return this.http.get<EventSummary[]>('/api/events', { params });
   }

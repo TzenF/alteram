@@ -111,3 +111,14 @@ def test_sources_show_fetch_state_and_recent_articles(client, world):
     assert sources["bbc"]["articles_24h"] == 3
     assert sources["nyt"]["last_error"] == "no usable entries"
     assert sources["rfi"]["last_error"] is None
+
+
+def test_events_can_be_filtered_by_the_country_language_or_media_type_of_an_outlet(client, world):
+    def titles(**params):
+        return sorted(e["title"][:5] for e in client.get("/api/events", params=params).json())
+
+    assert titles(country="US") == ["Syria"]
+    assert titles(country="fr") == sorted(t for t in titles() if t != "PSG w")
+    assert titles(language="fr", country="GB") == []
+    assert titles(media_type="newspaper") == titles()
+    assert titles(media_type="online") == []

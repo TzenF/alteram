@@ -1,5 +1,6 @@
 """Event repository: reading events, their articles and the sources that did not cover them."""
 
+from dataclasses import asdict, dataclass
 from datetime import timedelta
 from uuid import UUID
 
@@ -11,20 +12,39 @@ _SUMMARY_COLUMNS = """
 """
 
 
+@dataclass(frozen=True)
+class EventFilter:
+    """Filters on the event list: a category, and the country, language or media type of an outlet."""
+
+    category: str | None = None
+    country: str | None = None
+    language: str | None = None
+    media_type: str | None = None
+
+
 def recent_events(
-    conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int, category: str | None = None
+    conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int, where: EventFilter | None = None
 ) -> list[dict]:
-    """Return recent events with at least `min_sources` sources, in a category if given, by coverage."""
+    """Return recent events with at least `min_sources` sources, matching the filter, by coverage."""
+    # Country, language and media type keep an event if one of its articles matches them all (the language is
+    # the article's, the country and the media type its outlet's).
+    where = where or EventFilter()
     return conn.execute(
         f"""
         SELECT {_SUMMARY_COLUMNS}
-          FROM event_overview
-         WHERE last_seen_at >= now() - %(since)s AND source_count >= %(min_sources)s
-           AND (%(category)s::text IS NULL OR %(category)s = ANY(categories))
-         ORDER BY source_count DESC, article_count DESC, updated_at DESC, id
+          FROM event_overview e
+         WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= %(min_sources)s
+           AND (%(category)s::text IS NULL OR %(category)s = ANY(e.categories))
+           AND (%(country)s::text IS NULL AND %(language)s::text IS NULL AND %(media_type)s::text IS NULL
+                OR EXISTS (SELECT 1 FROM article a JOIN source s ON s.id = a.source_id
+                            WHERE a.event_id = e.id
+                              AND (%(country)s::text IS NULL OR s.country = %(country)s)
+                              AND (%(language)s::text IS NULL OR a.language = %(language)s)
+                              AND (%(media_type)s::text IS NULL OR s.media_type = %(media_type)s)))
+         ORDER BY e.source_count DESC, e.article_count DESC, e.updated_at DESC, e.id
          LIMIT %(limit)s
         """,
-        {"since": since, "min_sources": min_sources, "limit": limit, "category": category},
+        {"since": since, "min_sources": min_sources, "limit": limit, **asdict(where)},
     ).fetchall()
 
 

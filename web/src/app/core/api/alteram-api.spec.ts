@@ -23,8 +23,10 @@ describe('AlteramApi', () => {
   });
 
   it('asks for one category only when one is given', () => {
-    api.events('tech').subscribe();
+    api.events({ category: 'tech', country: null }).subscribe();
     http.expectOne('/api/events?hours=48&category=tech').flush([]);
+    api.events({ country: 'FR', language: 'fr', media_type: 'newspaper' }).subscribe();
+    http.expectOne('/api/events?hours=48&country=FR&language=fr&media_type=newspaper').flush([]);
     api.categories().subscribe();
     http.expectOne('/api/categories').flush([]);
   });

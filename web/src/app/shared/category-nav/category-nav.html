@@ -3,6 +3,8 @@
     <li>
       <a
         routerLink="/"
+        [queryParams]="{ category: null }"
+        queryParamsHandling="merge"
         [class.active]="!selected()"
         [attr.aria-current]="!selected() ? 'page' : null"
         data-testid="category-link"
@@ -14,6 +16,7 @@
         <a
           routerLink="/"
           [queryParams]="{ category: category.slug }"
+          queryParamsHandling="merge"
           [class.active]="selected() === category.slug"
           [attr.aria-current]="selected() === category.slug ? 'page' : null"
           data-testid="category-link"

@@ -45,7 +45,7 @@ Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event
 `expected_count` (SQL function `expected_sources`, **the only place where the "who doesn't" rule is written**).
 `event_summary` is left as it is so that migration 002 can still be re-applied (a view cannot lose columns).
 
-API (step 2): `GET /api/events` (recent, most covered first, `?category=` to filter), `GET /api/events/{id}` (coverage by source with
+API (step 2): `GET /api/events` (recent, most covered first; filters `category`, `country`, `language`, `media_type`), `GET /api/events/{id}` (coverage by source with
 delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`,
@@ -77,6 +77,8 @@ with the second one (GDELT).
 - **Mixed feeds blur categories**: a France 24 "eco-tech" feed is economy *or* tech, never both. A plain union
   of feed categories tagged an ECB appointment as tech; hence the weighted vote (17/12/2026). Front-page feeds do
   not vote, so a story seen mostly on front pages is categorised by few feeds.
+- **183 feeds fetched at once**: a few feeds sometimes fail with an empty `ConnectError` that does not recur on
+  the next round (17/12/2026). If it becomes frequent, cap the concurrent fetches.
 - **Many feeds per outlet** (Le Monde: 14) means as many requests per round to one site, each a conditional GET.
   Acceptable so far; spread the fetches if a site starts answering 429.
 - **The first fetch of a new feed brings its whole backlog** (183 feeds: about 4,000 articles, ~15 min of CPU

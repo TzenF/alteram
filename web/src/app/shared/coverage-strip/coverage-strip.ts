@@ -21,7 +21,6 @@ export class CoverageStrip {
 
   /** The strip in words, for screen readers. */
   protected readonly label = computed(
-    () =>
-      `${this.covered()} of ${Math.max(this.total(), this.covered())} followed sources covered it`,
+    () => `${this.covered()} of ${Math.max(this.total(), this.covered())} outlets covered it`,
   );
 }

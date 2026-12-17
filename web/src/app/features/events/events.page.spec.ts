@@ -67,6 +67,27 @@ describe('EventsPage', () => {
     );
   });
 
+  it('sends the outlet filters with the category, and says when nothing matches', () => {
+    TestBed.configureTestingModule({
+      imports: [EventsPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(EventsPage);
+    fixture.componentRef.setInput('category', 'tech');
+    fixture.componentRef.setInput('country', 'FR');
+    fixture.componentRef.setInput('media_type', 'newspaper');
+    fixture.detectChanges();
+    http.expectOne('/api/categories').flush(CATEGORIES);
+    http.expectOne('/api/events?hours=48&category=tech&country=FR&media_type=newspaper').flush([]);
+    http.expectOne('/api/sources').flush([feedHealth()]);
+    fixture.detectChanges();
+    expect(page(fixture).querySelector('[data-testid="empty"]')?.textContent).toContain(
+      'match these filters',
+    );
+    expect(page(fixture).querySelector('[data-testid="clear-filters"]')).toBeTruthy();
+  });
+
   it('says so when there is no event yet', () => {
     const fixture = render();
     http.expectOne('/api/events?hours=48').flush([]);

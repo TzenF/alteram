@@ -23,9 +23,13 @@ def list_events(
     min_sources: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     category: str | None = None,
+    country: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
+    language: str | None = None,
+    media_type: str | None = None,
 ) -> list[EventSummary]:
-    """List the events active in the last `hours` (in one category, if given), most covered first."""
-    rows = event_repo.recent_events(conn, timedelta(hours=hours), min_sources, limit, category)
+    """List the events active in the last `hours`, most covered first, optionally filtered."""
+    where = event_repo.EventFilter(category, country.upper() if country else None, language, media_type)
+    rows = event_repo.recent_events(conn, timedelta(hours=hours), min_sources, limit, where)
     return [EventSummary(**row) for row in rows]
 
 

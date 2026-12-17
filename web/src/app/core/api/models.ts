@@ -15,6 +15,14 @@ export interface EventSummary {
   expected_count: number;
 }
 
+/** Filters on the event list; each one left out (or null) means "any". */
+export interface EventFilters {
+  category?: string | null;
+  country?: string | null;
+  language?: string | null;
+  media_type?: string | null;
+}
+
 /** An article inside an event. */
 export interface Article {
   id: string;

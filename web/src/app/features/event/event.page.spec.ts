@@ -48,7 +48,7 @@ describe('EventPage', () => {
     expect(page.querySelectorAll('[data-testid="missing-source"]').length).toBe(2);
     expect(page.querySelectorAll('[data-testid="feed-failing"]').length).toBe(1);
     expect(page.querySelector('app-coverage-strip')?.getAttribute('aria-label')).toBe(
-      '2 of 4 followed sources covered it',
+      '2 of 4 outlets covered it',
     );
   });
 

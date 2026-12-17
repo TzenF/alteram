@@ -15,7 +15,7 @@ describe('CoverageStrip', () => {
     const squares = strip.querySelectorAll('[data-testid="coverage-square"]');
     expect(squares.length).toBe(5);
     expect(strip.querySelectorAll('.on').length).toBe(3);
-    expect(strip.getAttribute('aria-label')).toBe('3 of 5 followed sources covered it');
+    expect(strip.getAttribute('aria-label')).toBe('3 of 5 outlets covered it');
   });
 
   it('never draws fewer squares than covering sources', () => {

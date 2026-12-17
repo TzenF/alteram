@@ -8,6 +8,12 @@
 </div>
 
 <app-category-nav [selected]="category()" />
+<app-event-filters
+  [feeds]="feedList()"
+  [country]="country()"
+  [language]="language()"
+  [mediaType]="media_type()"
+/>
 
 @switch (state()) {
   @case ('loading') {
@@ -84,7 +90,9 @@
       </ol>
     } @else {
       <p class="notice" data-testid="empty">
-        @if (categoryLabel(); as label) {
+        @if (outletFiltered()) {
+          No events in the last 48 hours match these filters.
+        } @else if (categoryLabel(); as label) {
           No {{ label }} events in the last 48 hours.
         } @else {
           No events in the last 48 hours yet. The worker fetches feeds every 15 minutes.

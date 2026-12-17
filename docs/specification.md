@@ -87,7 +87,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F8 | Event page: articles grouped by source, with country, language, publication time and link to the original | V1 |
 | F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
 | F10 | Event page: first publisher and each source's delay after it | V1 |
-| F11 | Filter events by country, language or media type of their sources (by category: F20) | V2 |
+| F11 | Filter events by country, language or media type: an event stays if one of its articles matches them all (language of the article, country and media type of its outlet); counts stay global; combinable with categories (F20) | V2, done (17/12/2026) |
 | F12 | Propagation view: timeline of an event across sources and countries | Later |
 | F13 | Event summary and tone, generated locally | Later |
 
@@ -305,7 +305,8 @@ stateDiagram-v2
 | 4b | Demo snapshot and GitHub Pages | postponed by the author (16/12/2026) |
 | 4c | Outlets, feeds and categories: 98 outlets, 183 feeds, category filter | done (17/12/2026) |
 | 5 | V2: bubble page and missed big stories | done (17/12/2026) |
-| 6 | V2: wire copies, filters by country / language / media type, source management | — |
+| 6 | V2: filters by country / language / media type | done (17/12/2026) |
+| 7 | V2: wire copies, source management | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 

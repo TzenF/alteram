@@ -1,0 +1,44 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: t.$space-3 t.$space-6;
+  padding: t.$space-3 0;
+  border-bottom: t.$rule solid t.$color-rule;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-1;
+
+  span {
+    @include m.meta;
+  }
+}
+
+select {
+  min-height: t.$control-height;
+  padding: 0 t.$space-2;
+  font: inherit;
+  font-size: t.$text-sm;
+  color: t.$color-ink;
+  background: t.$color-paper;
+  border: t.$rule solid t.$color-rule-strong;
+}
+
+.clear {
+  min-height: t.$control-height;
+  padding: 0;
+  font: inherit;
+  font-size: t.$text-sm;
+  color: t.$color-accent;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: t.$underline-offset;
+  cursor: pointer;
+}
