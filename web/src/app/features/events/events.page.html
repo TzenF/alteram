@@ -1,19 +1,12 @@
-<div class="dateline">
-  <span>{{ today }}, last 48 hours</span>
-  @if (feedCount()) {
-    <span data-testid="sources-status"
-      >{{ outlets() }} outlets, {{ feedCount() }} feeds, {{ failing() }} failing</span
-    >
-  }
+<div class="filters">
+  <app-category-nav [selected]="category()" />
+  <app-event-filters
+    [feeds]="feedList()"
+    [country]="country()"
+    [language]="language()"
+    [mediaType]="media_type()"
+  />
 </div>
-
-<app-category-nav [selected]="category()" />
-<app-event-filters
-  [feeds]="feedList()"
-  [country]="country()"
-  [language]="language()"
-  [mediaType]="media_type()"
-/>
 
 @switch (state()) {
   @case ('loading') {
@@ -26,68 +19,59 @@
   }
   @default {
     @if (lead(); as event) {
-      <section class="lead" data-testid="lead">
-        <div>
-          <a [routerLink]="['/events', event.id]">
-            <h1 class="headline">{{ event.title }}</h1>
-          </a>
-          <p class="summary">
-            First published by {{ event.first_source }}, then covered by
-            {{ event.source_count - 1 }} more {{ event.source_count === 2 ? 'outlet' : 'outlets' }}.
-          </p>
-          <app-coverage-strip
-            [covered]="event.source_count"
-            [total]="event.expected_count"
-            size="large"
-          />
-          <p class="strip-caption">
-            {{ event.source_count }} of {{ event.expected_count }} outlets following this kind of
-            story. {{ missing(event) }} did not cover it.
-          </p>
-        </div>
-        <dl class="figures">
-          <div>
-            <dt>sources</dt>
-            <dd>{{ event.source_count }}</dd>
+      @if (leadCoverage(); as cover) {
+        <a
+          class="lead"
+          [routerLink]="['/events', event.id]"
+          [class.low]="cover.low"
+          [class.thin]="cover.share > 0.72"
+          [style.--covered]="cover.share"
+          [attr.data-category]="event.main_category ?? 'none'"
+          data-testid="lead"
+        >
+          <div class="covered">
+            <h1 class="headline" [class.long]="event.title.length > 80">
+              {{ event.title | headline }}
+            </h1>
+            <p class="summary">
+              {{ event.source_count }} of your {{ cover.expected }} outlets ran it, in
+              {{ event.countries.length }}
+              {{ event.countries.length === 1 ? 'country' : 'countries' }}.
+              {{ event.first_source }} was first.
+            </p>
           </div>
-          <div>
-            <dt>
-              {{ event.countries.length === 1 ? 'country' : 'countries' }}:
-              {{ event.countries.join(', ') }}
-            </dt>
-            <dd>{{ event.countries.length }}</dd>
-          </div>
-          <div>
-            <dt>
-              {{ event.languages.length === 1 ? 'language' : 'languages' }}:
-              {{ languageList(event.languages) }}
-            </dt>
-            <dd>{{ event.languages.length }}</dd>
-          </div>
-        </dl>
+          @if (cover.missing) {
+            <div class="missing" data-testid="lead-missing">
+              <h2 class="missing-title">{{ cover.missing }} had nothing in their feed</h2>
+              <ul>
+                @for (outlet of named(); track outlet.name) {
+                  <li>{{ outlet.name }}{{ outlet.feed_failing ? ' (feed failing)' : '' }}</li>
+                }
+                @if (unnamed()) {
+                  <li>and {{ unnamed() }} more</li>
+                }
+              </ul>
+            </div>
+          }
+        </a>
+      }
+
+      <section class="tiles" aria-label="Most covered">
+        @for (event of tiles(); track event.id) {
+          <app-coverage-tile [event]="event" />
+        }
       </section>
 
-      <ol class="events">
-        @for (event of rest(); track event.id) {
-          <li>
-            <a [routerLink]="['/events', event.id]" class="row" data-testid="event-row">
-              <div>
-                <h2 class="headline">{{ event.title }}</h2>
-                <app-coverage-strip [covered]="event.source_count" [total]="event.expected_count" />
-              </div>
-              <div class="meta">
-                <span
-                  ><strong>{{ event.source_count }}</strong>
-                  {{ event.source_count === 1 ? 'source' : 'sources' }} in
-                  {{ event.countries.join(', ') }}</span
-                >
-                <span>{{ languageList(event.languages) }}</span>
-                <span>First: {{ event.first_source }}</span>
-              </div>
-            </a>
-          </li>
-        }
-      </ol>
+      @if (rest().length) {
+        <section class="rest">
+          <h2 class="section-title">Also covered in the last 48 hours</h2>
+          <ol>
+            @for (event of rest(); track event.id) {
+              <li><app-coverage-story [event]="event" /></li>
+            }
+          </ol>
+        </section>
+      }
     } @else {
       <p class="notice" data-testid="empty">
         @if (outletFiltered()) {

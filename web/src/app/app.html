@@ -1,15 +1,17 @@
-<div class="page">
-  <header class="masthead">
-    <a routerLink="/" class="name" data-testid="masthead">Alteram</a>
-    <nav aria-label="Main">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="eventsActive"
-        >Events</a
-      >
-      <a routerLink="/bubble" routerLinkActive="active">My bubble</a>
-      <a routerLink="/sources" routerLinkActive="active">Sources</a>
-    </nav>
-  </header>
-  <main>
-    <router-outlet />
-  </main>
-</div>
+<header class="masthead">
+  <a routerLink="/" class="name" data-testid="masthead">Alteram</a>
+  <nav aria-label="Main">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="eventsActive"
+      >Events</a
+    >
+    <a routerLink="/bubble" routerLinkActive="active" ariaCurrentWhenActive="page">My bubble</a>
+    <a routerLink="/sources" routerLinkActive="active" ariaCurrentWhenActive="page">Sources</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

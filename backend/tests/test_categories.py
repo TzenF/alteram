@@ -45,6 +45,7 @@ def event(client: TestClient, word: str, **params) -> dict:
 def test_a_front_page_story_expects_the_front_page_outlets_only(client, outlets):
     syria = event(client, "Syri")
     assert syria["categories"] == []
+    assert syria["main_category"] is None
     assert syria["expected_count"] == 2
     detail = client.get(f"/api/events/{syria['id']}").json()
     assert detail["missing_sources"] == []
@@ -107,3 +108,25 @@ def test_one_mixed_feed_does_not_tag_a_story_with_its_minor_category(conn):
     embed_pending(conn, fake_embed)
     cluster_pending(conn)
     assert conn.execute("SELECT categories FROM event_overview").fetchone()["categories"] == ["economy"]
+
+
+def main_category(conn: psycopg.Connection, *feeds: str) -> str:
+    """Return the main category of one story listed by outlets with these categories, one feed each."""
+    for number, categories in enumerate(feeds):
+        add_source(conn, f"outlet{number}", categories=categories)
+        add_article(conn, f"outlet{number}", f"PSG story {number}", hours_ago=number + 1)
+    embed_pending(conn, fake_embed)
+    cluster_pending(conn)
+    return conn.execute("SELECT event_main_category(id) AS main FROM event").fetchone()["main"]
+
+
+def test_the_main_category_is_the_one_with_the_most_votes(conn):
+    assert main_category(conn, "sport", "economy", "economy") == "economy"
+
+
+def test_world_is_the_main_category_only_when_no_other_topic_is_strong(conn):
+    assert main_category(conn, "world", "world", "economy") == "economy"
+
+
+def test_world_stays_the_main_category_when_other_topics_are_weak(conn):
+    assert main_category(conn, "world", "world", "world", "economy") == "world"

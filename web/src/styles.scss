@@ -1,33 +1,57 @@
 // Global styles: fonts, colour theme, base elements. Components never redefine these.
 @use 'styles/tokens' as t;
 
+// Schibsted Grotesk (OFL): variable weight, subset to Latin (French and English).
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 900;
   font-display: swap;
-  src: url('./fonts/inter.woff2') format('woff2');
-}
-
-// Newsreader (OFL): variable weight and optical size, subset to Latin (French and English).
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('./fonts/newsreader.woff2') format('woff2');
+  src: url('./fonts/schibsted-grotesk.woff2') format('woff2');
 }
 
 :root {
-  --color-paper: #f4f1ea;
-  --color-ink: #1a1a17;
-  --color-ink-soft: #3d3b35;
-  --color-muted: #5e5b53;
-  --color-rule: #cfc9bc;
-  --color-rule-strong: #b9b2a3;
-  --color-accent: #1f4e8c;
-  --color-absent: #b9b2a3;
+  --color-paper: #ffffff;
+  --color-ink: #14171f;
+  --color-ink-soft: #3c4250;
+  --color-muted: #4a5060;
+  --color-pale: #ecedef;
+  --color-rule: #d9dbe0;
+  --color-rule-strong: #9aa0ae;
+  --color-accent: #14171f;
+  --color-absent: #9aa0ae;
   --color-error: #a3321a;
+}
+
+// One solid colour per category. Any element with data-category gets that colour (what is covered) and a pale
+// tint of it (what is missing).
+$categories: (
+  'world': #3a4f8f,
+  'politics': #6a3e73,
+  'economy': #7e6018,
+  'society': #8c5a3c,
+  'tech': #a04e24,
+  'science': #2d6b62,
+  'health': #3b7a4e,
+  'environment': #5a6b22,
+  'music': #8a3f7a,
+  'film_tv': #a33a5b,
+  'books': #9a5b13,
+  'video_games': #5d5a99,
+  'arts': #4f5a6e,
+  'sport': #1e6683,
+  'ideas': #6b4e3d,
+);
+
+[data-category] {
+  --category: #6f695f;
+  --category-tint: color-mix(in srgb, var(--category) 16%, var(--color-paper));
+}
+
+@each $slug, $color in $categories {
+  [data-category='#{$slug}'] {
+    --category: #{$color};
+  }
 }
 
 html {
@@ -46,11 +70,11 @@ body {
 a {
   color: inherit;
   text-decoration: none;
-  transition: color t.$duration-hover;
 }
 
-a:hover {
-  color: t.$color-accent;
+a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: t.$underline-offset;
 }
 
 :focus-visible {

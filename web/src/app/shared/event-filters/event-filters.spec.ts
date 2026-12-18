@@ -27,9 +27,13 @@ describe('EventFilters', () => {
 
   it('offers the values of the active feeds, once each, with readable labels', () => {
     const el = render();
-    expect(options(el, 'filter-country')).toEqual(['Any', 'FR', 'GB']);
-    expect(options(el, 'filter-language')).toEqual(['Any', 'English', 'French']);
-    expect(options(el, 'filter-media-type')).toEqual(['Any', 'newspaper', 'public broadcaster']);
+    expect(options(el, 'filter-country')).toEqual(['Country', 'FR', 'GB']);
+    expect(options(el, 'filter-language')).toEqual(['Language', 'English', 'French']);
+    expect(options(el, 'filter-media-type')).toEqual([
+      'Media type',
+      'newspaper',
+      'public broadcaster',
+    ]);
     expect(el.querySelector('[data-testid="clear-filters"]')).toBeNull();
   });
 

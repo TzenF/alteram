@@ -1,6 +1,10 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
+:host {
+  @include m.page;
+}
+
 .back {
   display: inline-block;
   margin-top: t.$space-6;
@@ -106,7 +110,6 @@
 }
 
 .articles li {
-  font-family: t.$font-serif;
   font-size: t.$text-lg;
   line-height: t.$leading-snug;
   margin-top: t.$space-2;

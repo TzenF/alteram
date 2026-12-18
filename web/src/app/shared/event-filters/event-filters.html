@@ -1,41 +1,32 @@
 <form class="filters" aria-label="Filter by outlet" (submit)="$event.preventDefault()">
-  <label>
-    <span aria-hidden="true">Country</span>
-    <select aria-label="Country" (change)="pick('country', $event)" data-testid="filter-country">
-      <option value="" [selected]="!country()">Any</option>
-      @for (option of countries(); track option.value) {
-        <option [value]="option.value" [selected]="option.value === country()">
-          {{ option.label }}
-        </option>
-      }
-    </select>
-  </label>
-  <label>
-    <span aria-hidden="true">Language</span>
-    <select aria-label="Language" (change)="pick('language', $event)" data-testid="filter-language">
-      <option value="" [selected]="!language()">Any</option>
-      @for (option of languages(); track option.value) {
-        <option [value]="option.value" [selected]="option.value === language()">
-          {{ option.label }}
-        </option>
-      }
-    </select>
-  </label>
-  <label>
-    <span aria-hidden="true">Media type</span>
-    <select
-      aria-label="Media type"
-      (change)="pick('media_type', $event)"
-      data-testid="filter-media-type"
-    >
-      <option value="" [selected]="!mediaType()">Any</option>
-      @for (option of mediaTypes(); track option.value) {
-        <option [value]="option.value" [selected]="option.value === mediaType()">
-          {{ option.label }}
-        </option>
-      }
-    </select>
-  </label>
+  <select aria-label="Country" (change)="pick('country', $event)" data-testid="filter-country">
+    <option value="" [selected]="!country()">Country</option>
+    @for (option of countries(); track option.value) {
+      <option [value]="option.value" [selected]="option.value === country()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+  <select aria-label="Language" (change)="pick('language', $event)" data-testid="filter-language">
+    <option value="" [selected]="!language()">Language</option>
+    @for (option of languages(); track option.value) {
+      <option [value]="option.value" [selected]="option.value === language()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+  <select
+    aria-label="Media type"
+    (change)="pick('media_type', $event)"
+    data-testid="filter-media-type"
+  >
+    <option value="" [selected]="!mediaType()">Media type</option>
+    @for (option of mediaTypes(); track option.value) {
+      <option [value]="option.value" [selected]="option.value === mediaType()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
   @if (active()) {
     <button type="button" class="clear" (click)="clear()" data-testid="clear-filters">
       Clear filters

@@ -1,96 +1,39 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
-.dateline {
+.filters {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
   gap: t.$space-3;
-  padding: t.$space-3 0;
-  border-bottom: t.$rule solid t.$color-rule;
-  font-size: t.$text-sm;
-  color: t.$color-muted;
+  padding: 0 t.$gutter t.$space-5;
+
+  @media (min-width: t.$breakpoint-lg) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+app-event-filters {
+  flex: none;
 }
 
 .notice {
-  padding: t.$space-10 0;
-  color: t.$color-muted;
+  margin: 0;
+  padding: t.$space-10 t.$gutter;
 
   &.error {
     color: t.$color-error;
   }
 }
 
+// The lead: one column on a phone, then cut at its true coverage.
 .lead {
-  @include m.main-side;
-  padding: t.$space-10 0;
-  border-bottom: t.$rule solid t.$color-rule;
+  display: grid;
+  background: t.$color-category-tint;
 
-  .headline {
-    @include m.headline(t.$headline-lg);
-    line-height: t.$leading-tight;
-    margin-bottom: t.$space-4;
-  }
-
-  a:hover .headline {
-    @include m.hover-underline;
-  }
-}
-
-.summary {
-  font-size: t.$text-lg;
-  color: t.$color-ink-soft;
-  max-width: t.$text-max-width;
-  margin: 0 0 t.$space-6;
-}
-
-.strip-caption {
-  @include m.meta;
-  margin: t.$space-2 0 0;
-}
-
-.figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: t.$space-5 t.$space-8;
-  margin: 0;
-
-  @media (min-width: t.$breakpoint-md) {
-    flex-direction: column;
-  }
-
-  div {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-
-  dd {
-    margin: 0;
-    font-family: t.$font-serif;
-    font-size: t.$headline-md;
-    font-weight: t.$weight-semibold;
-    line-height: 1;
-  }
-
-  dt {
-    @include m.meta;
-  }
-}
-
-.events {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.row {
-  @include m.ruled-row;
-  @include m.main-side;
-  color: t.$color-ink;
-
-  .headline {
-    @include m.headline;
-    margin-bottom: t.$space-3;
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
   }
 
   &:hover .headline {
@@ -98,16 +41,120 @@
   }
 }
 
-.meta {
+.covered {
   display: flex;
   flex-direction: column;
-  gap: t.$space-1;
-  font-size: t.$text-sm;
-  color: t.$color-muted;
+  justify-content: space-between;
+  gap: t.$space-10;
+  min-width: 0;
+  padding: t.$space-10 t.$gutter;
+  color: t.$color-paper;
+  background: t.$color-category;
+}
 
-  strong {
-    font-family: t.$font-serif;
-    font-size: t.$text-lg;
-    color: t.$color-ink;
+.headline {
+  @include m.giant(t.$headline-xl);
+  text-wrap: balance;
+
+  &.long {
+    font-size: t.$headline-lg;
   }
+}
+
+.summary {
+  max-width: t.$text-max-width;
+  margin: 0;
+  font-size: t.$text-lg;
+  font-weight: t.$weight-medium;
+}
+
+.missing {
+  padding: t.$space-10 t.$gutter;
+
+  ul {
+    @include m.plain-list;
+  }
+
+  li {
+    display: inline;
+    font-size: t.$text-xl;
+    font-weight: t.$weight-bold;
+    letter-spacing: t.$tracking-tight;
+
+    &:not(:last-child)::after {
+      content: ', ';
+    }
+
+    @media (min-width: t.$breakpoint-lg) {
+      display: block;
+      line-height: t.$leading-snug;
+
+      &:not(:last-child)::after {
+        content: none;
+      }
+    }
+  }
+}
+
+.missing-title {
+  @include m.headline(t.$headline-sm);
+  margin-bottom: t.$space-5;
+}
+
+// Covered by less than half: the covered part becomes a band across the top.
+.low {
+  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
+  background-size: calc(var(--covered) * 100%) t.$space-12;
+  padding-top: t.$space-12;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .covered {
+    color: t.$color-ink;
+    background: none;
+  }
+}
+
+// Covered by nearly all: the absent part is too thin for names, so they go under the cut.
+.thin .missing {
+  grid-column: 1 / -1;
+
+  li {
+    display: inline;
+
+    &:not(:last-child)::after {
+      content: ', ';
+    }
+  }
+}
+
+.tiles {
+  display: grid;
+  gap: t.$space-2;
+  padding-top: t.$space-2;
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rest {
+  padding: t.$space-12 t.$gutter t.$space-20;
+
+  ol {
+    @include m.plain-list;
+    display: grid;
+    gap: t.$space-10 t.$space-8;
+
+    @media (min-width: t.$breakpoint-md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
+
+.section-title {
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
 }

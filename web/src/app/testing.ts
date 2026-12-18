@@ -13,6 +13,7 @@ export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummar
     languages: ['en', 'fr'],
     first_source: 'Al Jazeera',
     categories: ['world'],
+    main_category: 'world',
     expected_count: 5,
     ...overrides,
   };

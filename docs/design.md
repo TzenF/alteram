@@ -1,23 +1,36 @@
 # Visual charter and styles
 
-> Read before creating or changing a page, a component or a style. Mockups: "Alteram mockups" canvas, direction A
-> (editorial), chosen on 16/12/2026 over a dark "radar" look (too close to Mixin) and a coverage-first look (its
-> "covered / did not" block of source names lives on the event page instead).
+> Read before creating or changing a page, a component or a style. Mockups: "Alteram mockups" canvas, page
+> "V3 redesign, round 8" (direction **M2b**), chosen on 18/12/2026 after eight rounds (F21). It replaces the
+> "editorial" direction (cream paper, Newsreader, one blue accent).
+>
+> **Progress**: shared styles and the front page are done. The event page, My bubble and Sources only have the new
+> font and colours; their layout is still the old one, to be redrawn one page at a time.
 
-## Direction: editorial
+## Direction: blocks cut at the true coverage
 
-A newspaper, not a dashboard. Paper ground, near-black ink, **serif headlines** (Newsreader), Inter for text and
-numbers. **One accent, deep blue**, for what covered a story, the active page and links on hover. A source that did
-not cover a story is drawn **hollow in a light grey**, never in a warning colour: absence is information, not an
-alarm (and a feed may simply not list it). Red-brown (`--color-error`) only for real errors (a broken feed).
+A white page, near-black ink, one typeface (Schibsted Grotesk) in heavy weights, and large blocks of colour.
+**Solid colour is what is covered; a pale tint of the same colour is what is missing.** Every block is cut at the
+real proportion: 31 outlets of 46 fill 67 % of the width. Never round or fake a proportion to make a layout fit:
+change the layout instead.
 
-- **Coverage strip**: one small square per followed source, filled blue if it covered the event, hollow otherwise.
-  The signature element: it says "who covers, who doesn't" without a word. Always with a text equivalent
-  (`aria-label` or a line under it).
-- Lists **without frames**: rows separated by thin rules (`ruled-row`); the lead event is set like a front page.
-- Big numbers in the serif; small grey labels under them.
-- No clichés: no gradients, no cards with a coloured left border, no emoji as icons, no "eyebrow" text above every
-  title, no glow, no middle dots between metadata.
+- **One colour per category** (`$categories` in `styles.scss`). Put `data-category` on an element, then use
+  `t.$color-category` and `t.$color-category-tint`. An event takes its `main_category` (computed in SQL,
+  migration 005); `none` is a neutral grey.
+- **When a part is too thin for text** (`core/coverage.ts`): under half covered, the solid part becomes a band
+  across the top and the title is in ink on the tint; when few outlets are missing, their count is left out (tile)
+  or their names go under the cut (lead).
+- **Scale contrast**: giant figures and titles (`m.giant`), then plain text. No list of same-size headlines alone.
+- Absence is information, not an alarm: never a warning colour. `--color-error` only for real errors.
+- Always a text equivalent of a proportion ("31 of 46 outlets").
+- **Rejected, do not bring back**: tables and hairline lists as the main layout, pages with large empty areas,
+  ordering by time of day, playful or light looks (news can be grim), dark pages, the cream and serif newspaper.
+- No clichés: no gradients, no rounded cards, no coloured left border, no emoji as icons, no small capitals, no
+  "eyebrow" text above titles, no middle dots between metadata.
+- **Look at every page rendered**, at 1280 and 375 px, with real data, before calling it done.
+
+Dropped on 18/12/2026: the front-page band "Only one outlet ran these". Of 2,988 such events in 48 h, most are
+podcasts, quizzes and live pages, and some are stories the grouping failed to merge; no simple rule sorted them.
 
 ## Rules
 
@@ -30,6 +43,7 @@ alarm (and a feed may simply not list it). Red-brown (`--color-error`) only for 
   own `prefers-reduced-motion` rule.
 - **4 kB of style per component at most** (build budget).
 - Fonts are self-hosted in `web/src/fonts/` (relative path: the demo lives in a sub-folder), OFL licences in
-  `web/public/fonts/`; no npm font package, no Google Fonts. Newsreader is the variable font from the Google Fonts
-  repository, converted to woff2 and subset to Latin (164 kB, 16/12/2026); Inter comes from Mixin.
+  `web/public/fonts/`; no npm font package, no Google Fonts. Schibsted Grotesk is the variable font from the Google
+  Fonts repository, converted to woff2 and subset to Latin (56 kB, 18/12/2026).
+- Titles go through the `headline` pipe, which keeps French punctuation on the line of its word.
 - Phone first: every page works at 375 px wide; touch targets ≥ 44 px.

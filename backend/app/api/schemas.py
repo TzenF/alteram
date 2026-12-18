@@ -20,6 +20,7 @@ class EventSummary(BaseModel):
     languages: list[str]
     first_source: str
     categories: list[str]
+    main_category: str | None
     expected_count: int
 
 

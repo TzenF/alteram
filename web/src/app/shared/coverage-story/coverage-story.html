@@ -1,0 +1,16 @@
+<a
+  class="story"
+  [routerLink]="['/events', event().id]"
+  [style.--covered]="coverage().share"
+  [attr.data-category]="event().main_category ?? 'none'"
+  data-testid="coverage-story"
+>
+  <span class="bar" aria-hidden="true"></span>
+  <h3 class="headline">{{ event().title | headline }}</h3>
+  <p class="meta">
+    @if (category(); as label) {
+      <b>{{ label }}</b>
+    }
+    {{ event().source_count }} of {{ coverage().expected }} outlets
+  </p>
+</a>

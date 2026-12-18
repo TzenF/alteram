@@ -1,0 +1,79 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+.tile {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
+  height: 100%;
+  min-height: t.$tile-height;
+  background: t.$color-category-tint;
+
+  &:hover .headline {
+    @include m.hover-underline;
+  }
+}
+
+.covered {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: t.$space-5;
+  min-width: 0;
+  padding: t.$space-5 t.$space-4 t.$space-5 t.$space-5;
+  color: t.$color-paper;
+  background: t.$color-category;
+}
+
+.headline {
+  @include m.headline;
+  font-weight: t.$weight-bold;
+  text-wrap: pretty;
+}
+
+.count {
+  margin: 0;
+  font-weight: t.$weight-semibold;
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: t.$space-2;
+  min-width: 0;
+  margin: 0;
+  padding: t.$space-5 0 t.$space-5 t.$space-3;
+  font-size: t.$text-xs;
+  line-height: t.$leading-snug;
+
+  b {
+    @include m.giant(t.$figure);
+  }
+
+  // Too thin for words: the count beside it already says it.
+  &.narrow {
+    visibility: hidden;
+  }
+}
+
+// Covered by less than half: the solid part is too thin for a title, so it becomes a band across the top.
+.low {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
+  background-size: calc(var(--covered) * 100%) t.$space-8;
+  padding-top: t.$space-8;
+
+  .covered {
+    color: t.$color-ink;
+    background: none;
+  }
+
+  .missing {
+    padding-right: t.$space-5;
+  }
+}

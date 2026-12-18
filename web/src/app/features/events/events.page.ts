@@ -2,19 +2,27 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AlteramApi } from '../../core/api/alteram-api';
-import { startWith, switchMap } from 'rxjs';
-import { EventSummary, FeedHealth } from '../../core/api/models';
+import { of, startWith, switchMap } from 'rxjs';
+import { EventDetail, EventSummary, FeedHealth } from '../../core/api/models';
 import { Categories } from '../../core/categories';
-import { languageList } from '../../core/format';
+import { coverage } from '../../core/coverage';
+import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
 import { CategoryNav } from '../../shared/category-nav/category-nav';
 import { EventFilters } from '../../shared/event-filters/event-filters';
-import { CoverageStrip } from '../../shared/coverage-strip/coverage-strip';
+import { CoverageStory } from '../../shared/coverage-story/coverage-story';
+import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
+
+/** How many stories follow the lead as large tiles. */
+const TILES = 6;
+
+/** How many absent outlets are named beside the lead. */
+const NAMES = 15;
 
 /** Front page: the events of the last 48 hours, the most covered first, optionally in one category. */
 @Component({
   selector: 'app-events-page',
-  imports: [RouterLink, CoverageStrip, CategoryNav, EventFilters],
+  imports: [RouterLink, HeadlinePipe, CoverageTile, CoverageStory, CategoryNav, EventFilters],
   templateUrl: './events.page.html',
   styleUrl: './events.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,43 +72,48 @@ export class EventsPage {
   /** The most covered event, set like a front page. */
   protected readonly lead = computed(() => this.list()[0] ?? null);
 
+  /** How the lead was covered. */
+  protected readonly leadCoverage = computed(() => {
+    const lead = this.lead();
+    return lead ? coverage(lead) : null;
+  });
+
+  /** The lead's detail, loaded after the list, to name the outlets that had nothing. */
+  private readonly leadDetail = toSignal(
+    toObservable(computed(() => this.lead()?.id ?? null)).pipe(
+      switchMap((id) =>
+        id
+          ? loaded(this.api.event(id)).pipe(startWith(LOADING as Loaded<EventDetail>))
+          : of(LOADING as Loaded<EventDetail>),
+      ),
+    ),
+    { initialValue: LOADING as Loaded<EventDetail> },
+  );
+
+  /** Every outlet that had nothing on the lead. */
+  private readonly absent = computed(() => {
+    const detail = this.leadDetail();
+    return detail.state === 'ready' ? detail.value.missing_sources : [];
+  });
+
+  /** The absent outlets to name. */
+  protected readonly named = computed(() => this.absent().slice(0, NAMES));
+
+  /** How many absent outlets are not named. */
+  protected readonly unnamed = computed(() => Math.max(this.absent().length - NAMES, 0));
+
+  /** The next stories, as large tiles. */
+  protected readonly tiles = computed(() => this.list().slice(1, 1 + TILES));
+
   /** The other events. */
-  protected readonly rest = computed(() => this.list().slice(1));
+  protected readonly rest = computed(() => this.list().slice(1 + TILES));
 
   /** Every feed (empty until loaded), for the filter menus. */
   protected readonly feedList = computed(() => valueOr(this.feeds(), []));
-
-  private readonly activeFeeds = computed(() => this.feedList().filter((f) => f.active));
-
-  /** How many outlets are followed. */
-  protected readonly outlets = computed(() => new Set(this.activeFeeds().map((f) => f.name)).size);
-
-  /** How many feeds are followed. */
-  protected readonly feedCount = computed(() => this.activeFeeds().length);
-
-  /** How many feeds failed at their last fetch. */
-  protected readonly failing = computed(
-    () => this.activeFeeds().filter((f) => f.last_error).length,
-  );
 
   /** The selected category's label, for the empty notice. */
   protected readonly categoryLabel = computed(() => {
     const category = this.category();
     return category ? this.categories.label(category) : null;
   });
-
-  /** Today's date, as a newspaper would print it. */
-  protected readonly today = new Date().toLocaleDateString('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-
-  protected readonly languageList = languageList;
-
-  /** Returns how many outlets expected to cover an event did not. */
-  protected missing(event: EventSummary): number {
-    return Math.max(event.expected_count - event.source_count, 0);
-  }
 }

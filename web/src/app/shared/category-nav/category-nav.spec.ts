@@ -21,8 +21,12 @@ describe('CategoryNav', () => {
   const links = (nav: HTMLElement) =>
     Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-testid="category-link"]'));
 
-  it('links every topic to its filtered list, front pages left out', () => {
+  it('shows the main topics first, then every topic but front pages on "More"', () => {
     const nav = render(null);
+    expect(links(nav).map((a) => a.textContent?.trim())).toEqual(['All', 'World', 'Tech']);
+    nav.querySelector<HTMLButtonElement>('[data-testid="more-categories"]')!.click();
+    TestBed.tick();
+    expect(nav.querySelector('[data-testid="more-categories"]')).toBeNull();
     expect(links(nav).map((a) => a.getAttribute('href'))).toEqual([
       '/',
       '/?category=world',
@@ -30,6 +34,11 @@ describe('CategoryNav', () => {
       '/?category=music',
     ]);
     expect(links(nav)[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('shows the selected topic even when it is not a main one', () => {
+    const current = links(render('music')).filter((a) => a.classList.contains('active'));
+    expect(current.map((a) => a.textContent?.trim())).toEqual(['Music']);
   });
 
   it('marks the selected category', () => {

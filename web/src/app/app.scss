@@ -1,42 +1,35 @@
 @use 'tokens' as t;
-@use 'mixins' as m;
-
-.page {
-  @include m.page;
-}
 
 .masthead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: t.$space-4;
-  border-bottom: t.$rule-thick solid t.$color-ink;
-  padding-bottom: t.$space-4;
+  gap: t.$space-2 t.$space-8;
+  padding: t.$space-4 t.$gutter;
 }
 
 .name {
-  font-family: t.$font-serif;
   font-size: t.$masthead;
-  font-weight: t.$weight-bold;
-  line-height: 1;
-  letter-spacing: t.$tracking-tight;
+  font-weight: t.$weight-heavy;
+  line-height: t.$leading-flat;
+  letter-spacing: t.$tracking-tighter;
 }
 
 nav {
   display: flex;
-  gap: t.$space-6;
-  font-size: t.$text-md;
+  gap: t.$space-7;
 
   a {
-    color: t.$color-muted;
-    padding: t.$space-2 0;
-    border-bottom: t.$rule-active solid transparent;
+    padding: t.$space-3 0;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: t.$underline-offset;
   }
 
   a.active {
-    color: t.$color-ink;
-    font-weight: t.$weight-semibold;
-    border-bottom-color: t.$color-accent;
+    font-weight: t.$weight-bold;
   }
 }

@@ -5,16 +5,19 @@ $color-paper: var(--color-paper);
 $color-ink: var(--color-ink);
 $color-ink-soft: var(--color-ink-soft);
 $color-muted: var(--color-muted);
+$color-pale: var(--color-pale); // neutral ground: menus, quiet blocks
 $color-rule: var(--color-rule);
 $color-rule-strong: var(--color-rule-strong);
 $color-accent: var(--color-accent);
 $color-absent: var(--color-absent);
 $color-error: var(--color-error);
+// Set by data-category (styles.scss): solid for what is covered, tint for what is missing.
+$color-category: var(--category, var(--color-ink));
+$color-category-tint: var(--category-tint, var(--color-pale));
 
 // Type
-$font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 $font-sans:
-  'Inter',
+  'Schibsted Grotesk',
   system-ui,
   -apple-system,
   sans-serif;
@@ -23,25 +26,27 @@ $text-xs: 0.8125rem; // 13px: labels, meta
 $text-sm: 0.875rem; // 14px
 $text-md: 1rem; // 16px: body
 $text-lg: 1.0625rem; // 17px: lead paragraphs
-$headline-sm: 1.75rem; // 28px: event in a list
-$headline-md: 2.75rem; // 44px: big numbers
-$headline-lg: clamp(
-  2rem,
-  1.25rem + 3.5vw,
-  3rem
-); // 32px on a phone to 48px: lead event, page titles
-$masthead: 3.5rem; // 56px: the "Alteram" masthead
+$text-xl: 1.375rem; // 22px: story in a list
+$headline-sm: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); // 24 to 30px: story in a tile
+$headline-md: clamp(2rem, 1.6rem + 1.7vw, 2.75rem); // 32 to 44px: section titles
+$headline-lg: clamp(2.5rem, 1.6rem + 3.7vw, 4.5rem); // 40 to 72px: page titles
+$headline-xl: clamp(2.625rem, 1.1rem + 6.5vw, 5.25rem); // 42 to 84px: the lead story
+$figure: clamp(2.25rem, 1.8rem + 2.1vw, 3.5rem); // 36 to 56px: the number in a tile
+$masthead: 1.75rem; // 28px: "Alteram"
 
 $weight-regular: 400;
 $weight-medium: 500;
 $weight-semibold: 600;
 $weight-bold: 700;
+$weight-heavy: 800; // titles and figures
 
+$leading-flat: 1; // giant titles and figures
 $leading-tight: 1.1;
 $leading-snug: 1.25;
 $leading-body: 1.55;
 
-$tracking-tight: -0.02em; // masthead
+$tracking-tight: -0.02em; // titles up to 30px
+$tracking-tighter: -0.04em; // giant titles and figures
 $tracking-caps: 0.06em; // small capitals: category kickers
 
 // Space (4 px scale)
@@ -63,14 +68,17 @@ $rule-thick: 3px;
 $rule-active: 2px; // underline of the active tab
 $underline-offset: 4px;
 $page-max-width: 70rem; // 1120px
+$gutter: clamp(1.25rem, 0.3rem + 3.9vw, 3rem); // 20 to 48px: side margin of every block
 $text-max-width: 38.75rem; // 620px
 $label-width: 8rem; // label column of a bar chart
+$bar-height: 0.75rem; // 12px: coverage bar
+$tile-height: 15.5rem; // 248px
 $dot-size: 0.625rem; // 10px: one source in a coverage strip
 $dot-size-lg: 0.875rem; // 14px
 $dot-gap: 3px;
 $dot-border: 1.5px;
 $control-height: 2.75rem; // 44px: touch target
 $breakpoint-md: 48rem; // 768px
+$breakpoint-lg: 64rem; // 1024px
 
-$duration-hover: 120ms;
 $opacity-disabled: 0.5;

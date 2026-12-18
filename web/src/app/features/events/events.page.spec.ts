@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATEGORIES, eventSummary, feedHealth } from '../../testing';
+import { CATEGORIES, eventDetail, eventSummary, feedHealth } from '../../testing';
 import { EventsPage } from './events.page';
 
 describe('EventsPage', () => {
@@ -23,38 +23,44 @@ describe('EventsPage', () => {
 
   const page = (fixture: ReturnType<typeof render>) => fixture.nativeElement as HTMLElement;
 
-  it('sets the most covered event as the lead and lists the others', () => {
+  it('sets the most covered event as the lead and names the outlets that had nothing', () => {
     const fixture = render();
-    http.expectOne('/api/events?hours=48').flush([
-      eventSummary({ id: 'e1', title: 'Syria', source_count: 3 }),
-      eventSummary({
-        id: 'e2',
-        title: 'PSG',
-        source_count: 1,
-        countries: ['FR'],
-        languages: ['fr'],
-      }),
-    ]);
     http
-      .expectOne('/api/sources')
+      .expectOne('/api/events?hours=48')
       .flush([
-        feedHealth({ id: 's1' }),
-        feedHealth({ id: 's2', last_error: 'HTTPStatusError: 429' }),
-        feedHealth({ id: 's3', name: 'Le Monde' }),
-        feedHealth({ id: 's4', active: false }),
+        eventSummary({ id: 'e1', title: 'Syria', source_count: 3, main_category: 'tech' }),
+        eventSummary({ id: 'e2', title: 'PSG', source_count: 1, countries: ['FR'] }),
       ]);
+    http.expectOne('/api/sources').flush([feedHealth()]);
     fixture.detectChanges();
-    expect(page(fixture).querySelector('[data-testid="lead"] h1')?.textContent).toContain('Syria');
-    expect(page(fixture).querySelectorAll('[data-testid="event-row"]').length).toBe(1);
-    expect(page(fixture).querySelector('[data-testid="sources-status"]')?.textContent).toContain(
-      '2 outlets, 3 feeds, 1 failing',
+    const lead = page(fixture).querySelector<HTMLElement>('[data-testid="lead"]')!;
+    expect(lead.querySelector('h1')?.textContent).toContain('Syria');
+    expect(lead.dataset['category']).toBe('tech');
+    expect(lead.textContent?.replace(/\s+/g, ' ')).toContain(
+      '3 of your 5 outlets ran it, in 3 countries. Al Jazeera was first.',
     );
-    expect(page(fixture).querySelector('.strip-caption')?.textContent).toContain(
-      '3 of 5 outlets following this kind of story. 2 did not cover it',
-    );
+    http.expectOne('/api/events/e1').flush(eventDetail());
+    fixture.detectChanges();
+    const missing = lead.querySelector('[data-testid="lead-missing"]');
+    expect(missing?.querySelector('h2')?.textContent).toContain('2 had nothing in their feed');
+    expect(Array.from(missing!.querySelectorAll('li')).map((li) => li.textContent)).toEqual([
+      'Le Monde',
+      'The Independent (feed failing)',
+    ]);
   });
 
-  it('loads the selected category and offers every topic but front pages', () => {
+  it('shows six large tiles after the lead, then the smaller stories', () => {
+    const fixture = render();
+    http
+      .expectOne('/api/events?hours=48')
+      .flush(Array.from({ length: 9 }, (_, i) => eventSummary({ id: `e${i}` })));
+    http.expectOne('/api/sources').flush([]);
+    fixture.detectChanges();
+    expect(page(fixture).querySelectorAll('[data-testid="coverage-tile"]').length).toBe(6);
+    expect(page(fixture).querySelectorAll('[data-testid="coverage-story"]').length).toBe(2);
+  });
+
+  it('loads the selected category and marks it', () => {
     const fixture = render('music');
     http.expectOne('/api/events?hours=48&category=music').flush([]);
     http.expectOne('/api/sources').flush([]);

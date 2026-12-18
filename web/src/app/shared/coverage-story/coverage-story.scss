@@ -1,0 +1,35 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.story {
+  display: block;
+
+  &:hover .headline {
+    @include m.hover-underline;
+  }
+}
+
+.bar {
+  display: block;
+  height: t.$bar-height;
+  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
+  background-size: calc(var(--covered) * 100%) 100%;
+}
+
+.headline {
+  @include m.headline(t.$text-xl);
+  font-weight: t.$weight-bold;
+  margin-top: t.$space-3;
+  text-wrap: pretty;
+}
+
+.meta {
+  @include m.meta;
+  font-size: t.$text-sm;
+  margin: t.$space-2 0 0;
+
+  b {
+    margin-right: t.$space-1;
+    color: t.$color-category;
+  }
+}

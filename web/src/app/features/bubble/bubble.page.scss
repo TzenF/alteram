@@ -1,6 +1,10 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
+:host {
+  @include m.page;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -149,7 +153,6 @@ aside section + section {
 
   a {
     display: block;
-    font-family: t.$font-serif;
     font-size: t.$text-lg;
     line-height: t.$leading-snug;
     margin-bottom: t.$space-2;

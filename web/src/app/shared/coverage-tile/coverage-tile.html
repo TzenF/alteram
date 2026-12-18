@@ -1,0 +1,18 @@
+<a
+  class="tile"
+  [routerLink]="['/events', event().id]"
+  [class.low]="coverage().low"
+  [style.--covered]="coverage().share"
+  [attr.data-category]="event().main_category ?? 'none'"
+  data-testid="coverage-tile"
+>
+  <div class="covered">
+    <h2 class="headline">{{ event().title | headline }}</h2>
+    <p class="count">{{ event().source_count }} of {{ coverage().expected }} outlets</p>
+  </div>
+  @if (coverage().missing) {
+    <p class="missing" [class.narrow]="coverage().narrow" data-testid="tile-missing">
+      <b>{{ coverage().missing }}</b>&ngsp;<span>had nothing</span>
+    </p>
+  }
+</a>

@@ -1,31 +1,45 @@
 @use 'tokens' as t;
+@use 'mixins' as m;
 
 ul {
+  @include m.plain-list;
   display: flex;
-  gap: t.$space-5;
   overflow-x: auto;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-bottom: t.$rule solid t.$color-rule;
   scrollbar-width: none;
+
+  @media (min-width: t.$breakpoint-lg) {
+    flex-wrap: wrap;
+  }
 }
 
-a {
+// On a phone the row scrolls: the selected topic comes first, so that it is always visible.
+@media (max-width: t.$breakpoint-lg) {
+  li:has(.active) {
+    order: -1;
+  }
+}
+
+a,
+button {
   display: block;
+  padding: t.$space-2 t.$space-3;
+  font: inherit;
+  font-size: t.$text-lg;
+  font-weight: t.$weight-bold;
+  line-height: t.$space-7;
   white-space: nowrap;
-  padding: t.$space-3 0;
-  font-size: t.$text-sm;
-  color: t.$color-muted;
-  border-bottom: t.$rule-active solid transparent;
+  color: t.$color-category;
+  background: none;
+  border: 0;
+  cursor: pointer;
 
   &:hover {
-    color: t.$color-ink;
+    text-decoration: underline;
+    text-underline-offset: t.$underline-offset;
   }
 
   &.active {
-    color: t.$color-ink;
-    font-weight: t.$weight-semibold;
-    border-bottom-color: t.$color-accent;
+    color: t.$color-paper;
+    background: t.$color-category;
   }
 }

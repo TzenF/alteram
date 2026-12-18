@@ -3,19 +3,47 @@
 
 /// Centred page column with side padding.
 @mixin page {
+  display: block;
   max-width: t.$page-max-width;
   margin: 0 auto;
   padding: t.$space-8 t.$space-6 t.$space-20;
 }
 
-/// Serif headline: the newspaper voice.
+/// Heavy, tight headline.
 @mixin headline($size: t.$headline-sm) {
-  font-family: t.$font-serif;
   font-size: $size;
-  font-weight: t.$weight-semibold;
-  line-height: t.$leading-snug;
+  font-weight: t.$weight-heavy;
+  line-height: t.$leading-tight;
+  letter-spacing: t.$tracking-tight;
   margin: 0;
   overflow-wrap: break-word;
+}
+
+/// Giant figure or title.
+@mixin giant($size) {
+  @include headline($size);
+  line-height: t.$leading-flat;
+  letter-spacing: t.$tracking-tighter;
+}
+
+/// A list without bullets or margins.
+@mixin plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/// A menu or button on the neutral ground, as tall as a touch target.
+@mixin control {
+  min-height: t.$control-height;
+  font: inherit;
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  color: t.$color-ink;
+  background: t.$color-pale;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
 }
 
 /// Small grey text for labels and metadata.
@@ -33,7 +61,7 @@
 /// Underline a headline when its row is hovered or focused.
 @mixin hover-underline {
   text-decoration: underline;
-  text-decoration-thickness: t.$rule;
+  text-decoration-thickness: t.$rule-active;
   text-underline-offset: t.$underline-offset;
 }
 

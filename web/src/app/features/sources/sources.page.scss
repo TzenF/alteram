@@ -1,6 +1,10 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
+:host {
+  @include m.page;
+}
+
 .top {
   padding: t.$space-10 0 t.$space-6;
 }

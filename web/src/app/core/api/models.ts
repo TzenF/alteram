@@ -11,6 +11,8 @@ export interface EventSummary {
   first_source: string;
   /** Categories of the feeds that listed its articles (front pages left out). */
   categories: string[];
+  /** The one that gives the story its colour; null when only front pages listed it. */
+  main_category: string | null;
   /** Outlets expected to cover it: those that did, plus those following its categories. */
   expected_count: number;
 }

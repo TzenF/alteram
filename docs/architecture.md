@@ -43,6 +43,8 @@ representative one, 16/12/2026). The API reads it; it never recomputes them in P
 Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event_summary` an event's
 `categories` (SQL function `event_categories`, a weighted vote of the feeds that listed it) and its
 `expected_count` (SQL function `expected_sources`, **the only place where the "who doesn't" rule is written**).
+Migration 005 adds `event_main_category`, the one that gives a story its colour: the most voted, except that
+"World" wins only when alone (foreign desks file everything there; it took 26 of the top 40 stories, 18/12/2026).
 `event_summary` is left as it is so that migration 002 can still be re-applied (a view cannot lose columns).
 
 API (step 2): `GET /api/events` (recent, most covered first; filters `category`, `country`, `language`, `media_type`), `GET /api/events/{id}` (coverage by source with

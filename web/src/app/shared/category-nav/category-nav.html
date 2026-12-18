@@ -11,17 +11,23 @@
         >All</a
       >
     </li>
-    @for (category of categories.topics(); track category.slug) {
+    @for (category of topics(); track category.slug) {
       <li>
         <a
           routerLink="/"
           [queryParams]="{ category: category.slug }"
           queryParamsHandling="merge"
+          [attr.data-category]="category.slug"
           [class.active]="selected() === category.slug"
           [attr.aria-current]="selected() === category.slug ? 'page' : null"
           data-testid="category-link"
           >{{ category.label }}</a
         >
+      </li>
+    }
+    @if (hasMore()) {
+      <li>
+        <button type="button" (click)="open.set(true)" data-testid="more-categories">More</button>
       </li>
     }
   </ul>

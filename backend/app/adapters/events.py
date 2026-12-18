@@ -8,7 +8,7 @@ import psycopg
 
 _SUMMARY_COLUMNS = """
     id, title, started_at, updated_at, source_count, article_count, countries, languages, first_source,
-    categories, expected_count
+    categories, event_main_category(id) AS main_category, expected_count
 """
 
 

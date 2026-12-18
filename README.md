@@ -79,7 +79,7 @@ Vitest; CI on GitHub Actions.
 
 - [Specification](docs/specification.md): goals, requirements, indicators, diagrams, roadmap.
 - [Architecture and decisions](docs/architecture.md): components, data model, choices and what was rejected.
-- [Visual charter](docs/design.md): the editorial style and its rules.
+- [Visual charter](docs/design.md): the visual style and its rules.
 - [Spikes](spikes/README.md): the clustering test that chose the model and the threshold.
 
 ## Status
