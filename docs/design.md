@@ -27,7 +27,9 @@ change the layout instead.
 - **Buttons inside a block** ("Read later") are plain underlined text in the block's colour (`m.text-button`); what
   the reader kept is marked in yellow (`m.marked`), their colour. The title's link covers the block (`m.block-link`)
   and the buttons sit above it (`m.above-link`): never a button inside a link.
-- **Read later** shows articles on the neutral ground, not in solid colour: an article has no coverage to show.
+- **Read later** opens with the last story saved, in giant type (`coverage-tile` with `large`). An article is ink on the
+  pale tint under a band cut at the coverage of its story, never a solid block: it is one outlet, not the story. What
+  was read sits on yellow. With fewer than four items left, the page suggests the most covered stories.
 - **Scale contrast**: giant figures and titles (`m.giant`), then plain text. No list of same-size headlines alone.
 - Absence is information, not an alarm: never a warning colour. `--color-error` only for real errors.
 - Always a text equivalent of a proportion ("31 of 46 outlets").

@@ -81,3 +81,44 @@
     padding-right: t.$space-5;
   }
 }
+
+// Opening a page: giant type, on the margins of the page.
+:host(.large) {
+  .tile {
+    min-height: t.$tile-height-lg;
+  }
+
+  .covered {
+    padding: t.$space-10 t.$space-5 t.$space-6 t.$gutter;
+  }
+
+  .headline {
+    @include m.giant(t.$headline-lg);
+    text-wrap: balance;
+  }
+
+  .missing {
+    padding-bottom: t.$space-8;
+  }
+
+  b {
+    font-size: t.$figure-lg;
+  }
+
+  // On a phone, giant type needs the whole width: the count goes under the title.
+  @media (width < t.$breakpoint-md) {
+    .tile {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .covered {
+      padding-bottom: t.$space-4;
+    }
+
+    .missing {
+      visibility: visible;
+      padding: t.$space-5 t.$gutter t.$space-6;
+    }
+  }
+}

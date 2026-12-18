@@ -1,0 +1,64 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+.tile {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: t.$tile-height;
+  @include m.band(t.$space-8);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: t.$space-5;
+  min-width: 0;
+  padding: t.$space-5 t.$space-4 t.$space-2 t.$space-5;
+}
+
+.headline {
+  @include m.headline;
+  font-weight: t.$weight-bold;
+  text-wrap: pretty;
+}
+
+.link {
+  @include m.block-link;
+}
+
+.byline {
+  margin: 0;
+  font-weight: t.$weight-semibold;
+}
+
+.actions {
+  @include m.above-link;
+  width: fit-content;
+}
+
+.others {
+  @include m.above-link;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: t.$space-2;
+  padding: t.$space-5;
+  font-size: t.$text-xs;
+  line-height: t.$leading-snug;
+
+  &:hover span {
+    @include m.hover-underline;
+  }
+
+  b {
+    @include m.giant(t.$figure);
+  }
+}

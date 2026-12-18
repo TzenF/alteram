@@ -1,18 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
-import { SavedArticle, SavedKind } from '../../core/api/models';
-import { countryName, timeAgo } from '../../core/format';
+import { EventSummary, SavedKind } from '../../core/api/models';
 import { HeadlinePipe } from '../../core/headline.pipe';
+import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
 import { Saved } from '../../core/saved';
 import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
+import { ArticleTile } from './article-tile/article-tile';
 import { counted } from './saved-summary';
+
+/** Under this many items to read, the page suggests as many stories (and one to open the page when it is empty). */
+const FEW = 4;
 
 /** What the reader kept for later: the stories and articles to read, then those read recently. */
 @Component({
   selector: 'app-saved-page',
-  imports: [RouterLink, HeadlinePipe, CoverageTile],
+  imports: [RouterLink, HeadlinePipe, CoverageTile, ArticleTile],
   templateUrl: './saved.page.html',
   styleUrl: './saved.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,14 +49,32 @@ export class SavedPage {
 
   protected readonly title = computed(() => counted(this.events().length, this.articles().length));
 
+  /** How many items are left to read. */
+  private readonly left = computed(() => this.events().length + this.articles().length);
+
+  /** Whether nothing is left to read: the suggestions then open the page. */
+  protected readonly nothing = computed(() => this.left() === 0);
+
+  /** Whether so little is left to read that the page suggests something. */
+  private readonly few = computed(() => this.state() === 'ready' && this.left() < FEW);
+
+  private readonly recent = toSignal(
+    toObservable(this.few).pipe(
+      switchMap((few) => (few ? loaded(this.api.events()) : of(LOADING as Loaded<EventSummary[]>))),
+    ),
+    { initialValue: LOADING as Loaded<EventSummary[]> },
+  );
+
+  /** The most covered stories of the moment that are not kept, when little is left to read. */
+  protected readonly suggestions = computed(() => {
+    const kept = new Set(this.saved.items().events.map((e) => e.id));
+    return valueOr(this.recent(), [])
+      .filter((e) => !kept.has(e.id))
+      .slice(0, this.nothing() ? FEW + 1 : FEW);
+  });
+
   /** Whether the last change failed. */
   protected readonly failed = signal(false);
-
-  /** Returns who published an article, where and when. */
-  protected byline(article: SavedArticle): string {
-    const { source_name, country, published_at } = article;
-    return `${source_name}, ${countryName(country)}, ${timeAgo(published_at)}`;
-  }
 
   /** Returns the link that logs a reading, then opens the article. */
   protected openUrl(articleId: string): string {

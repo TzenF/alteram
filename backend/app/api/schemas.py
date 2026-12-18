@@ -128,7 +128,7 @@ class SavedEvent(EventSummary):
 
 
 class SavedArticle(BaseModel):
-    """An article kept for later, and when it was read."""
+    """An article kept for later, when it was read, and how its event was covered."""
 
     id: UUID
     title: str
@@ -137,6 +137,8 @@ class SavedArticle(BaseModel):
     country: str
     published_at: datetime
     main_category: str | None
+    source_count: int
+    expected_count: int
     saved_at: datetime
     read_at: datetime | None
 

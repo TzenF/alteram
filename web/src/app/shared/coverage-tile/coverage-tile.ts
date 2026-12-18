@@ -12,9 +12,13 @@ import { SaveButton } from '../save-button/save-button';
   templateUrl: './coverage-tile.html',
   styleUrl: './coverage-tile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.large]': 'large()' },
 })
 export class CoverageTile {
   readonly event = input.required<EventSummary>();
+
+  /** Whether the story opens a page, in giant type. */
+  readonly large = input(false);
 
   protected readonly coverage = computed(() => coverage(this.event()));
 }

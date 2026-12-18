@@ -15,7 +15,7 @@ export interface Coverage {
 }
 
 /** Computes an event's coverage from its counts. */
-export function coverage(event: EventSummary): Coverage {
+export function coverage(event: Pick<EventSummary, 'source_count' | 'expected_count'>): Coverage {
   const expected = Math.max(event.expected_count, event.source_count, 1);
   const missing = expected - event.source_count;
   const share = event.source_count / expected;

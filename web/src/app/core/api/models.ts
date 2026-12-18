@@ -136,6 +136,9 @@ export interface SavedArticle {
   country: string;
   published_at: string;
   main_category: string | null;
+  /** Outlets that ran its story, and those expected to. */
+  source_count: number;
+  expected_count: number;
   saved_at: string;
   read_at: string | null;
 }

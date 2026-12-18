@@ -54,13 +54,18 @@ def remove_item(conn: psycopg.Connection, kind: SavedKind, target_id: UUID) -> N
 
 
 def saved_articles(conn: psycopg.Connection, read_since: timedelta) -> list[dict]:
-    """Return the articles to read and those read recently, the last saved first."""
+    """Return the articles to read and those read recently, with their event's coverage, last saved first."""
     return conn.execute(
         """
         SELECT a.id, a.title, a.event_id, s.name AS source_name, s.country::text AS country,
                article_time(a.published_at, a.first_seen_at) AS published_at,
-               event_main_category(a.event_id) AS main_category, i.saved_at, i.read_at
-          FROM saved_item i JOIN article a ON a.id = i.article_id JOIN source s ON s.id = a.source_id
+               event_main_category(a.event_id) AS main_category, i.saved_at, i.read_at,
+               coalesce(e.source_count, 1) AS source_count, coalesce(e.expected_count, 1) AS expected_count
+          FROM saved_item i
+          JOIN article a ON a.id = i.article_id
+          JOIN source s ON s.id = a.source_id
+          LEFT JOIN LATERAL (SELECT source_count, expected_count
+                               FROM event_overview WHERE id = a.event_id) e ON true
          WHERE i.read_at IS NULL OR i.read_at >= now() - %(read_since)s
          ORDER BY i.saved_at DESC, a.id
         """,

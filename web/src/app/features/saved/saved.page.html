@@ -11,7 +11,7 @@
     <header class="top">
       <h1 class="headline" data-testid="title">{{ title() }}</h1>
       <p class="help">
-        @if (events().length || articles().length) {
+        @if (!nothing()) {
           Opening an article marks it as read. A story stays until you mark it.
         } @else {
           Use “Read later” under any story or article to keep it here.
@@ -25,9 +25,9 @@
     }
 
     @if (events().length) {
-      <section class="tiles" aria-label="Stories to read">
+      <section class="tiles stories" aria-label="Stories to read">
         @for (event of events(); track event.id) {
-          <app-coverage-tile [event]="event">
+          <app-coverage-tile [event]="event" [large]="$first">
             <div class="actions">
               <button
                 type="button"
@@ -52,24 +52,10 @@
     }
 
     @if (articles().length) {
-      <section class="articles" aria-label="Articles to read">
+      <section class="tiles articles" aria-label="Articles to read">
         @for (article of articles(); track article.id) {
-          <article [attr.data-category]="article.main_category ?? 'none'" data-testid="article">
-            <a
-              class="article-title"
-              [href]="openUrl(article.id)"
-              target="_blank"
-              rel="noopener"
-              data-testid="article-link"
-              >{{ article.title | headline }}</a
-            >
-            <p class="byline">{{ byline(article) }}</p>
+          <app-article-tile [article]="article">
             <div class="actions">
-              @if (article.event_id) {
-                <a [routerLink]="['/events', article.event_id]" data-testid="event-link"
-                  >Who else ran it</a
-                >
-              }
               <button
                 type="button"
                 [attr.aria-label]="'Mark as read: ' + article.title"
@@ -87,14 +73,16 @@
                 Remove
               </button>
             </div>
-          </article>
+          </app-article-tile>
         }
       </section>
     }
 
     @if (read().length) {
-      <section class="read">
-        <h2 class="section-title">Read in the last 30 days</h2>
+      <section class="read" aria-labelledby="read-title">
+        <h2 id="read-title" class="read-count">
+          <b>{{ read().length }}</b> read in the last 30 days
+        </h2>
         <ul>
           @for (item of read(); track item.id) {
             <li data-testid="read-item">
@@ -128,6 +116,17 @@
             </li>
           }
         </ul>
+      </section>
+    }
+
+    @if (suggestions().length) {
+      <section class="suggestions" aria-labelledby="suggestions-title" data-testid="suggestions">
+        <h2 id="suggestions-title" class="section-title">Most covered right now</h2>
+        <div class="tiles" [class.stories]="nothing()">
+          @for (event of suggestions(); track event.id) {
+            <app-coverage-tile [event]="event" [large]="nothing() && $first" />
+          }
+        </div>
       </section>
     }
   }

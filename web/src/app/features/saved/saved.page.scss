@@ -29,73 +29,58 @@
   flex-wrap: wrap;
   gap: 0 t.$space-5;
 
-  button,
-  a {
+  button {
     @include m.text-button;
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
   }
 }
 
 .tiles {
   @include m.tiles;
-}
 
-// An odd last block takes the whole row rather than leaving a hole.
-.tiles,
-.articles {
-  > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  + .tiles {
+    padding-top: t.$space-2;
   }
 }
 
-// An article has no coverage of its own: a neutral ground, as solid colour means "covered" (docs/design.md).
-.articles {
-  @include m.tiles;
-  padding-top: t.$space-2;
-
-  article {
-    display: flex;
-    flex-direction: column;
-    padding: t.$space-5 t.$space-5 t.$space-2;
-    background: t.$color-pale;
-  }
-
-  .actions {
-    margin-top: auto;
-  }
+// The last story saved opens the page. A block left alone on its row takes all of it, rather than leaving a hole.
+.stories > :first-child,
+.stories > :last-child:nth-child(even),
+.articles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
-.article-title {
-  @include m.headline;
-  font-weight: t.$weight-bold;
-  text-wrap: pretty;
-
-  &:hover {
-    @include m.hover-underline;
-  }
-}
-
-.byline {
-  margin: t.$space-3 0 t.$space-5;
-  font-weight: t.$weight-semibold;
-  color: t.$color-category;
-}
-
+// Yellow is the reader's colour, as on My bubble: what they read.
 .read {
-  padding: t.$space-12 t.$gutter t.$space-20;
+  display: grid;
+  gap: t.$space-8 t.$space-12;
+  padding: t.$space-10 t.$gutter t.$space-12;
+  margin-top: t.$space-2;
+  background: t.$color-mark;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
 
   ul {
-    @include m.stories;
+    @include m.plain-list;
+    display: grid;
+    align-content: start;
+    gap: t.$space-5 t.$space-8;
+
+    @media (min-width: t.$breakpoint-md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 
-.section-title {
-  @include m.headline(t.$headline-md);
-  margin-bottom: t.$space-8;
+.read-count {
+  @include m.headline;
+
+  b {
+    @include m.giant(t.$figure-lg);
+    display: block;
+    margin-bottom: t.$space-2;
+  }
 }
 
 .read-title {
@@ -107,4 +92,13 @@
   &:hover {
     @include m.hover-underline;
   }
+}
+
+.suggestions {
+  padding-top: t.$space-12;
+}
+
+.section-title {
+  @include m.headline(t.$headline-md);
+  padding: 0 t.$gutter t.$space-8;
 }

@@ -1,0 +1,30 @@
+<article
+  class="tile"
+  [style.--covered]="share()"
+  [attr.data-category]="article().main_category ?? 'none'"
+  data-testid="article"
+>
+  <div class="text">
+    <h3 class="headline">
+      <a
+        class="link"
+        [href]="openUrl()"
+        target="_blank"
+        rel="noopener"
+        data-testid="article-link"
+        >{{ article().title | headline }}</a
+      >
+    </h3>
+    <div>
+      <p class="byline">{{ byline() }}</p>
+      <div class="actions"><ng-content /></div>
+    </div>
+  </div>
+  @if (others() && article().event_id) {
+    <a class="others" [routerLink]="['/events', article().event_id]" data-testid="event-link">
+      <b>{{ others() }}</b>&ngsp;<span>{{
+        others() === 1 ? 'other ran it' : 'others ran it'
+      }}</span>
+    </a>
+  }
+</article>

@@ -27,6 +27,12 @@ def test_an_event_and_an_article_are_kept_with_what_the_page_shows(client, world
     assert [(a["id"], a["source_name"], a["country"]) for a in items["articles"]] == [(article, "rfi", "FR")]
 
 
+def test_a_saved_article_tells_how_many_outlets_ran_its_story(client, world):
+    client.put(f"/api/saved/articles/{article_id(world, 'Syria: UN demands inquiry')}")
+    article = client.get("/api/saved").json()["articles"][0]
+    assert (article["source_count"], article["expected_count"]) == (3, 3)
+
+
 def test_saving_twice_keeps_one_item_and_the_last_saved_comes_first(client, world):
     first, second = article_id(world, "PSG win the cup"), article_id(world, "Hommage à Ginette Kolinka")
     for target in (first, second, first):

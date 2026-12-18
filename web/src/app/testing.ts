@@ -158,6 +158,8 @@ export function savedArticle(overrides: Partial<SavedArticle> = {}): SavedArticl
     country: 'FR',
     published_at: new Date().toISOString(),
     main_category: 'world',
+    source_count: 3,
+    expected_count: 5,
     saved_at: '2026-12-17T09:00:00Z',
     read_at: null,
     ...overrides,
