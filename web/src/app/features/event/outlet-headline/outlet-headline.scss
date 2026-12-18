@@ -1,0 +1,49 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+.title {
+  @include m.headline(t.$text-xl);
+  display: block;
+  font-weight: t.$weight-bold;
+  text-wrap: pretty;
+
+  &:hover {
+    @include m.hover-underline;
+  }
+}
+
+:host(.large) .title {
+  @include m.headline(t.$headline-md);
+}
+
+.byline {
+  margin: t.$space-2 0 0;
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+}
+
+summary {
+  display: inline-block;
+  padding: t.$space-3 0;
+  font-size: t.$text-sm;
+  text-decoration: underline;
+  text-underline-offset: t.$underline-offset;
+  cursor: pointer;
+}
+
+ul {
+  @include m.plain-list;
+}
+
+li {
+  line-height: t.$leading-snug;
+
+  a {
+    display: block;
+    padding: t.$space-3 0;
+  }
+}

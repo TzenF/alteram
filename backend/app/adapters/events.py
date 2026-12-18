@@ -71,6 +71,36 @@ def event_articles(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
     ).fetchall()
 
 
+def headline_similarities(
+    conn: psycopg.Connection, event_id: UUID
+) -> tuple[dict[UUID, float], dict[tuple[UUID, UUID], float]]:
+    """Compare each outlet's first article with the event (earliest first), then with every other one."""
+    firsts = """
+        WITH firsts AS (
+            SELECT DISTINCT ON (a.source_id) a.id, ae.embedding, e.centroid,
+                   article_time(a.published_at, a.first_seen_at) AS time
+              FROM article a
+              JOIN event e ON e.id = a.event_id
+              JOIN article_embedding ae ON ae.article_id = a.id AND ae.model = e.model
+             WHERE a.event_id = %(id)s::uuid
+             ORDER BY a.source_id, time, a.id
+        )
+    """
+    relevance = conn.execute(
+        firsts + "SELECT id, 1 - (embedding <=> centroid) AS score FROM firsts ORDER BY time, id",
+        {"id": event_id},
+    ).fetchall()
+    pairs = conn.execute(
+        firsts
+        + """
+        SELECT x.id AS a, y.id AS b, 1 - (x.embedding <=> y.embedding) AS score
+          FROM firsts x JOIN firsts y ON y.id <> x.id
+        """,
+        {"id": event_id},
+    ).fetchall()
+    return {r["id"]: r["score"] for r in relevance}, {(p["a"], p["b"]): p["score"] for p in pairs}
+
+
 def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
     """Return the outlets expected to cover the event that did not, flagging those with a failing feed."""
     return conn.execute(

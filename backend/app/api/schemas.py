@@ -60,6 +60,7 @@ class EventDetail(EventSummary):
     """An event with its coverage by source and the sources that did not cover it."""
 
     sources: list[SourceCoverageOut]
+    headlines: list[UUID]
     missing_sources: list[MissingSource]
 
 

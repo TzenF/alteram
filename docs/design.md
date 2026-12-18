@@ -4,7 +4,7 @@
 > "V3 redesign, round 8" (direction **M2b**), chosen on 18/12/2026 after eight rounds (F21). It replaces the
 > "editorial" direction (cream paper, Newsreader, one blue accent).
 >
-> **Progress**: shared styles and the front page are done. The event page, My bubble and Sources only have the new
+> **Progress**: shared styles, the front page and the event page are done. My bubble and Sources only have the new
 > font and colours; their layout is still the old one, to be redrawn one page at a time.
 
 ## Direction: blocks cut at the true coverage
@@ -20,6 +20,8 @@ change the layout instead.
 - **When a part is too thin for text** (`core/coverage.ts`): under half covered, the solid part becomes a band
   across the top and the title is in ink on the tint; when few outlets are missing, their count is left out (tile)
   or their names go under the cut (lead).
+- Large blocks use `m.cut` (lead story, event page), smaller ones `m.band`; absent outlets use `m.names`, and are
+  named with `absentName`, which says when a feed is failing.
 - **Scale contrast**: giant figures and titles (`m.giant`), then plain text. No list of same-size headlines alone.
 - Absence is information, not an alarm: never a warning colour. `--color-error` only for real errors.
 - Always a text equivalent of a proportion ("31 of 46 outlets").

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.adapters import events as event_repo
 from app.api.deps import get_conn
 from app.api.schemas import EventDetail, EventSummary, MissingSource, SourceCoverageOut
-from app.domain.coverage import coverage_by_source
+from app.domain.coverage import contrasting_headlines, coverage_by_source
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 Conn = Annotated[psycopg.Connection, Depends(get_conn)]
@@ -43,5 +43,6 @@ def get_event(conn: Conn, event_id: UUID) -> EventDetail:
     return EventDetail(
         **summary,
         sources=[SourceCoverageOut.model_validate(c, from_attributes=True) for c in coverage],
+        headlines=contrasting_headlines(*event_repo.headline_similarities(conn, event_id)),
         missing_sources=[MissingSource(**row) for row in event_repo.missing_sources(conn, event_id)],
     )

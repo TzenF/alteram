@@ -3,16 +3,19 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { startWith, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
-import { EventDetail } from '../../core/api/models';
+import { EventDetail, SourceCoverage } from '../../core/api/models';
 import { Categories } from '../../core/categories';
-import { formatDelay, languageList, languageName } from '../../core/format';
+import { countryCoverage } from '../../core/country-coverage';
+import { absentName, coverage } from '../../core/coverage';
+import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
-import { CoverageStrip } from '../../shared/coverage-strip/coverage-strip';
+import { CountryTiles } from './country-tiles/country-tiles';
+import { OutletHeadline } from './outlet-headline/outlet-headline';
 
-/** One event: who covered it, in which order, and which followed sources did not. */
+/** One event: who ran it and with which headlines, who had nothing, and the coverage by country. */
 @Component({
   selector: 'app-event-page',
-  imports: [RouterLink, CoverageStrip],
+  imports: [RouterLink, HeadlinePipe, OutletHeadline, CountryTiles],
   templateUrl: './event.page.html',
   styleUrl: './event.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,20 +35,31 @@ export class EventPage {
     { initialValue: LOADING as Loaded<EventDetail> },
   );
 
-  /** How many outlets were expected to cover it: those that did plus those that did not. */
-  protected readonly followed = computed(() => {
+  /** The event once loaded, or null. */
+  protected readonly detail = computed(() => {
     const event = this.event();
-    return event.state === 'ready'
-      ? event.value.sources.length + event.value.missing_sources.length
-      : 0;
+    return event.state === 'ready' ? event.value : null;
   });
 
-  protected readonly formatDelay = formatDelay;
-  protected readonly languageList = languageList;
-  protected readonly languageName = languageName;
+  /** The outlets whose headlines differ the most, in the order the API picked them. */
+  protected readonly contrasting = computed(() => {
+    const event = this.detail();
+    return (event?.headlines ?? [])
+      .map((id) => event?.sources.find((s) => s.articles[0].id === id))
+      .filter((s): s is SourceCoverage => !!s);
+  });
 
-  /** Returns the link that logs a reading, then opens the article. */
-  protected openUrl(articleId: string): string {
-    return this.api.openArticleUrl(articleId);
-  }
+  /** The other outlets that ran it, in the order they published. */
+  protected readonly others = computed(() =>
+    (this.detail()?.sources ?? []).filter((s) => !this.contrasting().includes(s)),
+  );
+
+  /** The coverage by country, or null when there is a single one. */
+  protected readonly countries = computed(() => {
+    const event = this.detail();
+    return event ? countryCoverage(event) : null;
+  });
+
+  protected readonly coverage = coverage;
+  protected readonly absentName = absentName;
 }

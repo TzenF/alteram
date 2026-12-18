@@ -1,20 +1,9 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
-:host {
-  @include m.page;
-}
-
-.back {
-  display: inline-block;
-  margin-top: t.$space-6;
-  font-size: t.$text-sm;
-  color: t.$color-muted;
-}
-
 .notice {
-  padding: t.$space-10 0;
-  color: t.$color-muted;
+  margin: 0;
+  padding: t.$space-10 t.$gutter;
 
   &.error {
     color: t.$color-error;
@@ -22,114 +11,101 @@
 }
 
 .top {
-  padding: t.$space-6 0 t.$space-10;
-  border-bottom: t.$rule solid t.$color-rule;
-}
+  display: grid;
+  gap: t.$space-6 t.$space-12;
+  padding: t.$space-10 t.$gutter t.$space-12;
 
-.kicker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: t.$space-3;
-  list-style: none;
-  margin: 0 0 t.$space-3;
-  padding: 0;
-  font-size: t.$text-xs;
-  font-weight: t.$weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: t.$tracking-caps;
-
-  a {
-    color: t.$color-accent;
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
   }
 }
 
 .headline {
-  @include m.headline(t.$headline-lg);
-  line-height: t.$leading-tight;
-  margin-bottom: t.$space-4;
+  @include m.giant(t.$headline-lg);
+  text-wrap: balance;
 }
 
 .summary {
-  font-size: t.$text-lg;
-  color: t.$color-ink-soft;
-  max-width: t.$text-max-width;
-  margin: 0 0 t.$space-6;
-}
-
-.columns {
-  @include m.main-side;
-  padding-top: t.$space-8;
-}
-
-.section-title {
-  font-size: t.$text-sm;
-  font-weight: t.$weight-semibold;
-  margin: 0 0 t.$space-4;
-}
-
-.count {
-  color: t.$color-muted;
-  font-weight: t.$weight-regular;
-}
-
-.sources,
-.missing,
-.articles {
-  list-style: none;
   margin: 0;
-  padding: 0;
+  font-size: t.$text-lg;
 }
 
-.source {
-  @include m.ruled-row;
-  padding: t.$space-4 0;
-}
-
-.source-head {
+.categories {
+  @include m.plain-list;
   display: flex;
-  justify-content: space-between;
-  gap: t.$space-4;
-}
+  flex-wrap: wrap;
+  gap: 0 t.$space-4;
 
-.name {
-  font-weight: t.$weight-semibold;
-}
-
-.delay {
-  @include m.meta;
-  font-variant-numeric: tabular-nums;
-
-  &.first {
-    color: t.$color-accent;
-    font-weight: t.$weight-semibold;
+  a {
+    display: block;
+    padding: t.$space-3 0;
+    font-weight: t.$weight-bold;
+    color: t.$color-category;
   }
 }
 
-.where {
-  @include m.meta;
+.cut {
+  @include m.cut;
 }
 
-.articles li {
-  font-size: t.$text-lg;
-  line-height: t.$leading-snug;
-  margin-top: t.$space-2;
+.part-title {
+  @include m.headline(t.$headline-sm);
+  margin-bottom: t.$space-8;
+}
+
+.contrast {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-10;
+}
+
+.names {
+  @include m.names;
+}
+
+.cut:not(.thin) .names:not(.many) {
+  @media (min-width: t.$breakpoint-lg) {
+    @include m.names-stacked;
+  }
+}
+
+.cut:not(.thin) .few li {
+  @media (min-width: t.$breakpoint-lg) {
+    font-size: t.$headline-sm;
+  }
 }
 
 .caveat {
-  @include m.meta;
-  margin: 0 0 t.$space-4;
+  max-width: t.$text-max-width;
+  margin: t.$space-6 0 0;
+  font-size: t.$text-sm;
 }
 
-.missing li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: t.$space-2;
-  padding: t.$space-2 0;
-  border-bottom: t.$rule solid t.$color-rule;
+.block {
+  padding: t.$space-12 t.$gutter;
 }
 
-.failing {
-  font-size: t.$text-xs;
-  color: t.$color-error;
+.section-title {
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
+  text-wrap: balance;
+}
+
+.others {
+  @include m.plain-list;
+  column-gap: t.$space-10;
+
+  @media (min-width: t.$breakpoint-md) {
+    columns: 2;
+  }
+
+  @media (min-width: t.$breakpoint-lg) {
+    columns: 3;
+  }
+
+  li {
+    break-inside: avoid;
+    padding-bottom: t.$space-8;
+  }
 }

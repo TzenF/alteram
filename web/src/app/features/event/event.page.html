@@ -1,5 +1,3 @@
-<a routerLink="/" class="back">Back to events</a>
-
 @switch (event().state) {
   @case ('loading') {
     <p class="notice" data-testid="loading">Loading the event…</p>
@@ -10,17 +8,24 @@
     </p>
   }
   @default {
-    @if (event(); as loaded) {
-      @if (loaded.state === 'ready') {
-        @let ev = loaded.value;
-        <header class="top">
+    @if (detail(); as ev) {
+      @let cover = coverage(ev);
+      <header class="top">
+        <h1 class="headline" data-testid="title">{{ ev.title | headline }}</h1>
+        <div>
+          <p class="summary" data-testid="summary">
+            {{ ev.source_count }} of your {{ cover.expected }} outlets ran it, in
+            {{ ev.countries.length }} {{ ev.countries.length === 1 ? 'country' : 'countries' }}.
+            {{ ev.first_source }} was first.
+          </p>
           @if (ev.categories.length) {
-            <ul class="kicker" aria-label="Categories">
+            <ul class="categories" aria-label="Categories">
               @for (slug of ev.categories; track slug) {
                 <li>
                   <a
                     routerLink="/"
                     [queryParams]="{ category: slug }"
+                    [attr.data-category]="slug"
                     data-testid="event-category"
                     >{{ categories.label(slug) }}</a
                   >
@@ -28,70 +33,71 @@
               }
             </ul>
           }
-          <h1 class="headline" data-testid="title">{{ ev.title }}</h1>
-          <p class="summary">
-            {{ ev.source_count }} {{ ev.source_count === 1 ? 'source' : 'sources' }} in
-            {{ ev.countries.join(', ') }}, in {{ languageList(ev.languages) }}. First published by
-            {{ ev.first_source }}.
-          </p>
-          <app-coverage-strip [covered]="ev.source_count" [total]="followed()" size="large" />
-        </header>
+        </div>
+      </header>
 
-        <div class="columns">
-          <section aria-labelledby="covered-title">
-            <h2 id="covered-title" class="section-title">
-              Covered it <span class="count">{{ ev.sources.length }}</span>
+      <div
+        class="cut"
+        [class.low]="cover.low"
+        [class.thin]="cover.share > 0.72"
+        [style.--covered]="cover.share"
+        [attr.data-category]="ev.main_category ?? 'none'"
+        data-testid="cut"
+      >
+        <section class="covered" aria-labelledby="covered-title">
+          <h2 id="covered-title" class="part-title">
+            {{ ev.source_count }} {{ ev.source_count === 1 ? 'outlet' : 'outlets' }} ran it
+          </h2>
+          <ul class="contrast">
+            @for (source of contrasting(); track source.source_id) {
+              <li><app-outlet-headline [source]="source" [large]="true" /></li>
+            }
+          </ul>
+        </section>
+        @if (cover.missing) {
+          <section class="missing" aria-labelledby="missing-title">
+            <h2 id="missing-title" class="part-title">
+              {{ cover.missing }} had nothing in their feed
             </h2>
-            <ol class="sources">
-              @for (source of ev.sources; track source.source_id) {
-                <li class="source" data-testid="covered-source">
-                  <div class="source-head">
-                    <span class="name">{{ source.name }}</span>
-                    <span class="delay" [class.first]="source.delay_minutes <= 0">{{
-                      formatDelay(source.delay_minutes)
-                    }}</span>
-                  </div>
-                  <div class="where">{{ source.country }}, {{ languageName(source.language) }}</div>
-                  <ul class="articles">
-                    @for (article of source.articles; track article.id) {
-                      <li>
-                        <a
-                          [href]="openUrl(article.id)"
-                          target="_blank"
-                          rel="noopener"
-                          data-testid="article-link"
-                          >{{ article.title }}</a
-                        >
-                      </li>
-                    }
-                  </ul>
-                </li>
-              }
-            </ol>
-          </section>
-
-          <section aria-labelledby="missing-title">
-            <h2 id="missing-title" class="section-title">
-              No article in their feed <span class="count">{{ ev.missing_sources.length }}</span>
-            </h2>
-            <p class="caveat">
-              Outlets with a feed in this story's categories (or a front page, for stories without
-              one). A feed lists only part of what an outlet publishes, so absence here is a hint,
-              not proof.
-            </p>
-            <ul class="missing">
-              @for (source of ev.missing_sources; track source.name) {
-                <li data-testid="missing-source">
-                  <span class="name">{{ source.name }}</span>
-                  <span class="where">{{ source.country }}</span>
-                  @if (source.feed_failing) {
-                    <span class="failing" data-testid="feed-failing">feed failing</span>
-                  }
-                </li>
+            <ul
+              class="names"
+              [class.few]="ev.missing_sources.length <= 12"
+              [class.many]="ev.missing_sources.length > 20"
+            >
+              @for (outlet of ev.missing_sources; track outlet.name) {
+                <li data-testid="missing-source">{{ absentName(outlet) }}</li>
               }
             </ul>
+            <p class="caveat">
+              They follow this kind of story. A feed shows only part of what an outlet publishes, so
+              absence is a hint, not proof.
+            </p>
           </section>
-        </div>
+        }
+      </div>
+
+      @if (countries(); as byCountry) {
+        <section class="block" [attr.data-category]="ev.main_category ?? 'none'">
+          <h2 class="section-title" data-testid="countries-title">{{ byCountry.title }}</h2>
+          <app-country-tiles [places]="byCountry.places" />
+        </section>
+      }
+
+      @if (others().length) {
+        <section class="block">
+          <h2 class="section-title">
+            {{
+              others().length === 1
+                ? 'The other headline'
+                : 'The other ' + others().length + ' headlines'
+            }}
+          </h2>
+          <ol class="others">
+            @for (source of others(); track source.source_id) {
+              <li data-testid="other-headline"><app-outlet-headline [source]="source" /></li>
+            }
+          </ol>
+        </section>
       }
     }
   }

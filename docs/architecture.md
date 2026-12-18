@@ -48,7 +48,8 @@ Migration 005 adds `event_main_category`, the one that gives a story its colour:
 `event_summary` is left as it is so that migration 002 can still be re-applied (a view cannot lose columns).
 
 API (step 2): `GET /api/events` (recent, most covered first; filters `category`, `country`, `language`, `media_type`), `GET /api/events/{id}` (coverage by source with
-delays, and missing sources flagged when their feed is failing), `GET /api/articles/{id}/open` (logs a reading,
+delays, missing sources flagged when their feed is failing, and `headlines`: up to three articles whose meaning
+differs the most, `contrasting_headlines`), `GET /api/articles/{id}/open` (logs a reading,
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
 feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),

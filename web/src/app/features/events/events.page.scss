@@ -29,12 +29,7 @@ app-event-filters {
 
 // The lead: one column on a phone, then cut at its true coverage.
 .lead {
-  display: grid;
-  background: t.$color-category-tint;
-
-  @media (min-width: t.$breakpoint-lg) {
-    grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
-  }
+  @include m.cut;
 
   &:hover .headline {
     @include m.hover-underline;
@@ -46,10 +41,6 @@ app-event-filters {
   flex-direction: column;
   justify-content: space-between;
   gap: t.$space-10;
-  min-width: 0;
-  padding: t.$space-10 t.$gutter;
-  color: t.$color-paper;
-  background: t.$color-category;
 }
 
 .headline {
@@ -68,66 +59,19 @@ app-event-filters {
   font-weight: t.$weight-medium;
 }
 
-.missing {
-  padding: t.$space-10 t.$gutter;
+.missing ul {
+  @include m.names;
+}
 
-  ul {
-    @include m.plain-list;
-  }
-
-  li {
-    display: inline;
-    font-size: t.$text-xl;
-    font-weight: t.$weight-bold;
-    letter-spacing: t.$tracking-tight;
-
-    &:not(:last-child)::after {
-      content: ', ';
-    }
-
-    @media (min-width: t.$breakpoint-lg) {
-      display: block;
-      line-height: t.$leading-snug;
-
-      &:not(:last-child)::after {
-        content: none;
-      }
-    }
+.lead:not(.thin) ul {
+  @media (min-width: t.$breakpoint-lg) {
+    @include m.names-stacked;
   }
 }
 
 .missing-title {
   @include m.headline(t.$headline-sm);
   margin-bottom: t.$space-5;
-}
-
-// Covered by less than half: the covered part becomes a band across the top.
-.low {
-  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
-  background-size: calc(var(--covered) * 100%) t.$space-12;
-  padding-top: t.$space-12;
-
-  @media (min-width: t.$breakpoint-lg) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-
-  .covered {
-    color: t.$color-ink;
-    background: none;
-  }
-}
-
-// Covered by nearly all: the absent part is too thin for names, so they go under the cut.
-.thin .missing {
-  grid-column: 1 / -1;
-
-  li {
-    display: inline;
-
-    &:not(:last-child)::after {
-      content: ', ';
-    }
-  }
 }
 
 .tiles {

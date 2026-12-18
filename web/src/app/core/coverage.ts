@@ -1,4 +1,4 @@
-import { EventSummary } from './api/models';
+import { EventSummary, MissingSource } from './api/models';
 
 /** How much of an event's expected outlets covered it, ready to draw. */
 export interface Coverage {
@@ -20,4 +20,9 @@ export function coverage(event: EventSummary): Coverage {
   const missing = expected - event.source_count;
   const share = event.source_count / expected;
   return { expected, missing, share, low: share < 0.5, narrow: missing / expected < 0.15 };
+}
+
+/** Names an outlet that had nothing, saying so when its feed is failing: it may have covered the event. */
+export function absentName(outlet: MissingSource): string {
+  return outlet.feed_failing ? `${outlet.name} (feed failing)` : outlet.name;
 }

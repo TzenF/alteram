@@ -45,7 +45,7 @@
               <h2 class="missing-title">{{ cover.missing }} had nothing in their feed</h2>
               <ul>
                 @for (outlet of named(); track outlet.name) {
-                  <li>{{ outlet.name }}{{ outlet.feed_failing ? ' (feed failing)' : '' }}</li>
+                  <li>{{ absentName(outlet) }}</li>
                 }
                 @if (unnamed()) {
                   <li>and {{ unnamed() }} more</li>

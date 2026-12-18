@@ -38,3 +38,21 @@ def coverage_by_source(articles: list[dict], started_at: datetime) -> list[Sourc
             by_source[article["source_id"]] = coverage
         coverage.articles.append(article)
     return list(by_source.values())
+
+
+# Headlines shown large on an event page, and how close to the event one must be to be shown. Below 0.75, what
+# comes out is off topic ("CBS Evening News"); tried on 14 events on 18/12/2026.
+HEADLINE_COUNT = 3
+HEADLINE_MIN_RELEVANCE = 0.75
+
+
+def contrasting_headlines(relevance: dict[Any, float], similarity: dict[tuple[Any, Any], float]) -> list[Any]:
+    """Pick the first relevant headline, then those furthest in meaning from the ones already picked."""
+    # relevance: each article's similarity with its event, earliest first; similarity: that of each pair.
+    candidates = [a for a, score in relevance.items() if score >= HEADLINE_MIN_RELEVANCE]
+    candidates = candidates or list(relevance)[:1]
+    picked = candidates[:1]
+    while len(picked) < min(HEADLINE_COUNT, len(candidates)):
+        left = [a for a in candidates if a not in picked]
+        picked.append(min(left, key=lambda a: max(similarity[a, p] for p in picked)))
+    return picked

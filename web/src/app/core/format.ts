@@ -51,3 +51,17 @@ export function percent(share: number): string {
 export function mediaTypeName(code: string): string {
   return code.replaceAll('_', ' ');
 }
+
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region', style: 'short' });
+
+/** Returns a country's short name: "France", "UK", "US". */
+export function countryName(code: string): string {
+  return countryNames.of(code) ?? code;
+}
+
+/** Returns a country's name as it reads inside a sentence: "France", "the UK". */
+export function countryInSentence(code: string): string {
+  return ['AE', 'CZ', 'GB', 'NL', 'PH', 'US'].includes(code)
+    ? `the ${countryName(code)}`
+    : countryName(code);
+}

@@ -57,6 +57,8 @@ export interface MissingSource {
 /** An event with its coverage by source (GET /api/events/{id}). */
 export interface EventDetail extends EventSummary {
   sources: SourceCoverage[];
+  /** Ids of up to three articles whose headlines differ the most, the earliest first. */
+  headlines: string[];
   missing_sources: MissingSource[];
 }
 

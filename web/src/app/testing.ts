@@ -59,6 +59,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         ],
       },
     ],
+    headlines: ['a1', 'a2'],
     missing_sources: [
       {
         name: 'Le Monde',

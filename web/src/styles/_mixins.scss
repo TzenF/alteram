@@ -75,3 +75,79 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
+
+/// A large block cut at its true coverage (--covered), side by side from the large breakpoint. Expects .covered
+/// and .missing children, and the classes .low and .thin when one part is too thin for text (docs/design.md).
+@mixin cut {
+  display: grid;
+  background: t.$color-category-tint;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
+  }
+
+  > .covered,
+  > .missing {
+    min-width: 0;
+    padding: t.$space-10 t.$gutter;
+  }
+
+  > .covered {
+    color: t.$color-paper;
+    background: t.$color-category;
+  }
+
+  // Covered by less than half: the covered part becomes a band across the top.
+  &.low {
+    @include band(t.$space-12);
+
+    @media (min-width: t.$breakpoint-lg) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    > .covered {
+      color: t.$color-ink;
+      background: none;
+    }
+  }
+
+  // Covered by nearly all: the missing part goes under the cut.
+  &.thin > .missing {
+    grid-column: 1 / -1;
+  }
+}
+
+/// A band of the true coverage (--covered) across the top of a tinted block.
+@mixin band($height) {
+  padding-top: $height;
+  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
+  background-size: calc(var(--covered) * 100%) $height;
+}
+
+/// Outlet names: one per line beside the cut, a sentence everywhere else.
+@mixin names {
+  @include plain-list;
+
+  li {
+    display: inline;
+    font-size: t.$text-xl;
+    font-weight: t.$weight-bold;
+    letter-spacing: t.$tracking-tight;
+
+    &:not(:last-child)::after {
+      content: ', ';
+    }
+  }
+}
+
+/// Puts each of these names on its own line.
+@mixin names-stacked {
+  li {
+    display: block;
+    line-height: t.$leading-snug;
+
+    &:not(:last-child)::after {
+      content: none;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<a
+  class="title"
+  [href]="openUrl(first().id)"
+  target="_blank"
+  rel="noopener"
+  data-testid="article-link"
+  >{{ first().title | headline }}</a
+>
+<p class="byline" data-testid="byline">{{ byline() }}</p>
+@if (others().length) {
+  <details>
+    <summary data-testid="more-articles">
+      {{ others().length }} more {{ others().length === 1 ? 'article' : 'articles' }}
+    </summary>
+    <ul>
+      @for (article of others(); track article.id) {
+        <li>
+          <a
+            [href]="openUrl(article.id)"
+            target="_blank"
+            rel="noopener"
+            data-testid="article-link"
+            >{{ article.title | headline }}</a
+          >
+        </li>
+      }
+    </ul>
+  </details>
+}

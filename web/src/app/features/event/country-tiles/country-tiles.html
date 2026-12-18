@@ -1,0 +1,11 @@
+<ul>
+  @for (place of places(); track place.name) {
+    <li [class.all]="place.share === 1" [style.--covered]="place.share" data-testid="place">
+      <p class="figure">
+        {{ place.covered }} <small>of {{ place.expected }}</small>
+      </p>
+      <h3>{{ place.name }}</h3>
+      <p class="outlets">{{ place.outlets.join(', ') || 'No outlet' }}</p>
+    </li>
+  }
+</ul>

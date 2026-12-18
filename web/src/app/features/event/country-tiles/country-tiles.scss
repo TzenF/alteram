@@ -1,0 +1,53 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+ul {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  li {
+    @include m.band(t.$space-5);
+    min-width: 0;
+  }
+
+  // Every outlet ran it: the block is entirely covered.
+  .all {
+    color: t.$color-paper;
+    background: t.$color-category;
+  }
+
+  h3,
+  p {
+    margin: 0;
+    padding: 0 t.$space-4;
+  }
+
+  h3 {
+    font-size: t.$text-xl;
+    font-weight: t.$weight-heavy;
+  }
+
+  .figure {
+    @include m.giant(t.$headline-xl);
+    padding: t.$space-5 t.$space-4 t.$space-3;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: t.$text-xl;
+    letter-spacing: t.$tracking-tight;
+  }
+
+  .outlets {
+    padding-bottom: t.$space-5;
+    font-size: t.$text-sm;
+  }
+}

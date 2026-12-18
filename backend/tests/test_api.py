@@ -71,6 +71,9 @@ def test_event_detail_shows_coverage_order_and_delays(client, world):
     assert [s["delay_minutes"] for s in sources] == [0, 60, 150]
     titles = [a["title"] for a in sources[0]["articles"]]
     assert titles == ["Syria: peacekeepers killed", "Syria: UN demands inquiry"]
+    firsts = [s["articles"][0]["id"] for s in sources]
+    assert detail["headlines"][0] == firsts[0]
+    assert sorted(detail["headlines"]) == sorted(firsts)
 
 
 def test_event_detail_lists_who_did_not_cover_it(client, world):

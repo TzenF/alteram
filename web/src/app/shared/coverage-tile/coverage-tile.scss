@@ -64,9 +64,7 @@
 // Covered by less than half: the solid part is too thin for a title, so it becomes a band across the top.
 .low {
   grid-template-columns: minmax(0, 1fr) auto;
-  background: linear-gradient(t.$color-category, t.$color-category) no-repeat t.$color-category-tint;
-  background-size: calc(var(--covered) * 100%) t.$space-8;
-  padding-top: t.$space-8;
+  @include m.band(t.$space-8);
 
   .covered {
     color: t.$color-ink;

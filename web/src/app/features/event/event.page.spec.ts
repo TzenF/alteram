@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { EventDetail } from '../../core/api/models';
 import { CATEGORIES, eventDetail } from '../../testing';
 import { EventPage } from './event.page';
 
@@ -21,35 +22,41 @@ describe('EventPage', () => {
     return fixture;
   }
 
-  it('lists who covered the event, in order, with their delay and reading links', () => {
+  const open = (changes: Partial<EventDetail> = {}) => {
     const fixture = render();
-    http.expectOne('/api/events/e1').flush(eventDetail());
+    http.expectOne('/api/events/e1').flush(eventDetail(changes));
     fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-    const covered = Array.from(page.querySelectorAll('[data-testid="covered-source"]'));
-    expect(covered.map((li) => li.querySelector('.name')?.textContent)).toEqual([
-      'Al Jazeera',
-      'RFI',
-    ]);
-    expect(covered.map((li) => li.querySelector('.delay')?.textContent)).toEqual([
-      'first',
-      '+1 h 20',
-    ]);
-    expect(page.querySelector('[data-testid="article-link"]')?.getAttribute('href')).toBe(
-      '/api/articles/a1/open',
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  const texts = (page: HTMLElement, testid: string) =>
+    Array.from(page.querySelectorAll(`[data-testid="${testid}"]`)).map((el) =>
+      el.textContent?.replace(/\s+/g, ' ').trim(),
     );
+
+  it('cuts the event at its true coverage and names who had nothing', () => {
+    const page = open({ source_count: 3, expected_count: 5, main_category: 'tech' });
+    const cut = page.querySelector<HTMLElement>('[data-testid="cut"]')!;
+    expect(cut.style.getPropertyValue('--covered')).toBe('0.6');
+    expect(cut.dataset['category']).toBe('tech');
+    expect(texts(page, 'summary')).toEqual([
+      '3 of your 5 outlets ran it, in 3 countries. Al Jazeera was first.',
+    ]);
+    expect(texts(page, 'missing-source')).toEqual(['Le Monde', 'The Independent (feed failing)']);
   });
 
-  it('lists the followed sources with no article, flagging failing feeds', () => {
-    const fixture = render();
-    http.expectOne('/api/events/e1').flush(eventDetail());
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelectorAll('[data-testid="missing-source"]').length).toBe(2);
-    expect(page.querySelectorAll('[data-testid="feed-failing"]').length).toBe(1);
-    expect(page.querySelector('app-coverage-strip')?.getAttribute('aria-label')).toBe(
-      '2 of 4 outlets covered it',
-    );
+  it('sets the contrasting headlines large, in the order picked, and lists the others', () => {
+    const page = open({ headlines: ['a2'] });
+    expect(texts(page.querySelector('.contrast')!, 'article-link')).toEqual([
+      'Deux casques bleus tués',
+    ]);
+    expect(texts(page.querySelector('.others')!, 'byline')).toEqual(['Al Jazeera, Qatar, first']);
+  });
+
+  it('counts the coverage of each country', () => {
+    const page = open();
+    expect(texts(page, 'countries-title')).toEqual(['Country by country']);
+    expect(texts(page, 'place').length).toBe(3);
   });
 
   it("shows the event's categories as links to their lists", () => {

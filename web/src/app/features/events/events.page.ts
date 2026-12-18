@@ -5,7 +5,7 @@ import { AlteramApi } from '../../core/api/alteram-api';
 import { of, startWith, switchMap } from 'rxjs';
 import { EventDetail, EventSummary, FeedHealth } from '../../core/api/models';
 import { Categories } from '../../core/categories';
-import { coverage } from '../../core/coverage';
+import { absentName, coverage } from '../../core/coverage';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
 import { CategoryNav } from '../../shared/category-nav/category-nav';
@@ -116,4 +116,6 @@ export class EventsPage {
     const category = this.category();
     return category ? this.categories.label(category) : null;
   });
+
+  protected readonly absentName = absentName;
 }
