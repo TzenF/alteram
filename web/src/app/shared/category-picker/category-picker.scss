@@ -1,26 +1,24 @@
 @use 'tokens' as t;
-@use 'mixins' as m;
 
 fieldset {
   display: flex;
   flex-wrap: wrap;
-  gap: t.$space-2 t.$space-4;
+  gap: 0 t.$space-5;
   margin: 0;
   padding: 0;
   border: none;
 }
 
 legend {
-  @include m.meta;
   width: 100%;
-  margin-bottom: t.$space-1;
+  font-weight: t.$weight-semibold;
 }
 
 label {
   display: flex;
   align-items: center;
-  gap: t.$space-1;
-  font-size: t.$text-sm;
+  gap: t.$space-2;
+  min-height: t.$control-height;
   white-space: nowrap;
 }
 

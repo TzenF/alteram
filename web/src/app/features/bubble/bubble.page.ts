@@ -9,9 +9,9 @@ import { countryName, languageName, mediaTypeName } from '../../core/format';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
 import { CoverageStory } from '../../shared/coverage-story/coverage-story';
 import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
+import { ShareBlocks } from '../../shared/share-blocks/share-blocks';
 import { ShareBars } from '../../shared/share-bars/share-bars';
 import { concentration, topicGap } from './bubble-summary';
-import { OutletBlocks } from './outlet-blocks/outlet-blocks';
 import { OutletCut } from './outlet-cut/outlet-cut';
 import { TopicBlocks } from './topic-blocks/topic-blocks';
 
@@ -26,7 +26,7 @@ export const FEW_READINGS = 20;
     CoverageTile,
     CoverageStory,
     ShareBars,
-    OutletBlocks,
+    ShareBlocks,
     OutletCut,
     TopicBlocks,
   ],
@@ -36,7 +36,7 @@ export const FEW_READINGS = 20;
 })
 export class BubblePage {
   private readonly api = inject(AlteramApi);
-  private readonly categories = inject(Categories);
+  protected readonly categories = inject(Categories);
 
   /** The period in days, from the `days` query parameter: 7 or 30. */
   readonly days = input<string | null>(null);
@@ -89,11 +89,5 @@ export class BubblePage {
   /** Returns the diversity on a 0 to 100 scale. */
   protected score(diversity: number): number {
     return Math.round(diversity * 100);
-  }
-
-  /** Returns a category as it reads inside a sentence: "tech", "world news", "film & TV". */
-  protected topic(slug: string): string {
-    const label = this.categories.label(slug);
-    return slug === 'world' ? 'world news' : label.charAt(0).toLowerCase() + label.slice(1);
   }
 }

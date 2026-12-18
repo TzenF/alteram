@@ -1,4 +1,6 @@
 import { Bubble, OutletReading, Share } from '../../core/api/models';
+import { percent } from '../../core/format';
+import { ShareBlock } from '../../shared/share-blocks/share-blocks';
 
 /** Below this share of the readings, an outlet joins the others: its block would be too thin for its name. */
 const MIN_BLOCK = 0.08;
@@ -11,11 +13,8 @@ const MIN_UNDER = 0.05;
 export interface Concentration {
   /** "Three outlets make up 47 % of your reading". */
   title: string;
-  /** The outlets to name, the most read first; the first `counted` ones make up the title's share. */
-  outlets: OutletReading[];
-  counted: number;
-  /** Every other outlet opened, together; null when there is none. */
-  others: OutletReading | null;
+  /** The main outlets, then the others together. */
+  blocks: ShareBlock[];
 }
 
 /** The topics read the most and the least compared with what is published. */
@@ -36,12 +35,17 @@ export function concentration(bubble: Bubble): Concentration | null {
   const share = Math.round(sum(outlets.slice(0, counted)) * 100);
   const left = bubble.reading_count - outlets.reduce((total, o) => total + o.readings, 0);
   const all = left === 0 && outlets.length === counted;
-  return {
-    title: `${who} up ${all ? 'all' : `${share} %`} of your reading`,
-    outlets,
-    counted,
-    others: left > 0 ? { name: 'Other outlets', readings: left, share: 1 - sum(outlets) } : null,
-  };
+  const blocks = outlets.map((o, i) => ({
+    name: o.name,
+    figure: percent(o.share),
+    share: o.share,
+    main: i < counted,
+  }));
+  if (left > 0) {
+    const others = 1 - sum(outlets);
+    blocks.push({ name: 'Other outlets', figure: percent(others), share: others, main: false });
+  }
+  return { title: `${who} up ${all ? 'all' : `${share} %`} of your reading`, blocks };
 }
 
 /** Finds the topics with the largest gaps, one each way; null when none is worth a title. */

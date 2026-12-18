@@ -3,9 +3,6 @@
 > Read before creating or changing a page, a component or a style. Mockups: "Alteram mockups" canvas, page
 > "V3 redesign, round 8" (direction **M2b**), chosen on 18/12/2026 after eight rounds (F21). It replaces the
 > "editorial" direction (cream paper, Newsreader, one blue accent).
->
-> **Progress**: shared styles, the front page, the event page and My bubble are done. Sources only has the new font
-> and colours; its layout is still the old one, to be redrawn.
 
 ## Direction: blocks cut at the true coverage
 
@@ -24,6 +21,9 @@ change the layout instead.
   named with `absentName`, which says when a feed is failing.
 - **My bubble** uses yellow (`$color-mark`) for what the reader opened and pale grey for the rest; categories keep
   their colour. Its titles are computed (`bubble-summary.ts`) and draw no conclusion on topics under 20 readings.
+- **Sources** keeps its categories in display order, never by size: a change must not move what is being edited.
+  Failing feeds are in white on ink, with the reason in words (`feedProblem`). A whole cut between its parts
+  (outlets of My bubble, countries of Sources) is `shared/share-blocks`.
 - **Scale contrast**: giant figures and titles (`m.giant`), then plain text. No list of same-size headlines alone.
 - Absence is information, not an alarm: never a warning colour. `--color-error` only for real errors.
 - Always a text equivalent of a proportion ("31 of 46 outlets").

@@ -1,113 +1,68 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
-:host {
-  @include m.page;
-}
-
-.top {
-  padding: t.$space-10 0 t.$space-6;
-}
-
-.headline {
-  @include m.headline(t.$headline-lg);
-  line-height: t.$leading-tight;
-}
-
-.summary {
-  font-size: t.$text-lg;
-  color: t.$color-ink-soft;
-  margin: t.$space-3 0 0;
-}
-
 .notice {
-  padding: t.$space-10 0;
-  color: t.$color-muted;
+  margin: 0;
+  padding: t.$space-10 t.$gutter;
 
   &.error {
     color: t.$color-error;
   }
 }
 
-.table-box {
-  overflow-x: auto;
+.top {
+  @include m.page-head;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: t.$text-sm;
+.headline {
+  @include m.giant(t.$headline-lg);
+  text-wrap: balance;
 }
 
-th,
-td {
-  text-align: left;
-  padding: t.$space-3 t.$space-4 t.$space-3 0;
-  border-bottom: t.$rule solid t.$color-rule;
-  vertical-align: top;
+.summary {
+  margin: 0;
+  font-size: t.$text-lg;
 }
 
-thead th {
-  @include m.meta;
-  font-weight: t.$weight-medium;
-  border-bottom-color: t.$color-ink;
+.block {
+  padding: t.$space-12 t.$gutter;
 }
 
-tbody th {
-  font-weight: t.$weight-semibold;
+.section-title {
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
+  text-wrap: balance;
 }
 
-.number {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.coloured {
+  color: t.$color-category;
 }
 
-.feed-url {
-  display: block;
-  font-weight: t.$weight-regular;
-  font-size: t.$text-xs;
-  color: t.$color-muted;
-  overflow-wrap: anywhere;
-}
+.outlets {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-8 t.$space-12;
 
-.error-text {
-  display: block;
-  font-weight: t.$weight-regular;
-  font-size: t.$text-xs;
-  color: t.$color-error;
-}
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.inactive {
-  color: t.$color-muted;
-}
+  h3 {
+    @include m.headline;
+  }
 
-.row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: t.$space-2;
-  margin-top: t.$space-2;
+  p {
+    margin: t.$space-1 0 0;
+    font-size: t.$text-sm;
+    color: t.$color-muted;
+  }
 
-  button {
-    padding: 0;
-    font: inherit;
-    font-size: t.$text-xs;
-    color: t.$color-accent;
-    background: none;
-    border: none;
-    text-decoration: underline;
-    text-underline-offset: t.$underline-offset;
-    cursor: pointer;
-
-    &:disabled {
-      color: t.$color-muted;
-    }
+  app-feed-row + app-feed-row {
+    margin-top: t.$space-3;
   }
 }
 
-.visually-hidden {
-  position: absolute;
-  width: t.$rule;
-  height: t.$rule;
-  overflow: hidden;
-  clip-path: inset(50%);
+.others {
+  max-width: t.$text-max-width;
+  margin: t.$space-5 0 0;
 }

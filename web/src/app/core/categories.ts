@@ -23,4 +23,10 @@ export class Categories {
   label(slug: string): string {
     return this.all().find((c) => c.slug === slug)?.label ?? slug;
   }
+
+  /** Returns a category as it reads inside a sentence: "tech", "world news", "film & TV". */
+  inSentence(slug: string): string {
+    const label = this.label(slug);
+    return slug === 'world' ? 'world news' : label.charAt(0).toLowerCase() + label.slice(1);
+  }
 }

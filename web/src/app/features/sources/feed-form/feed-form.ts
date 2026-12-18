@@ -11,9 +11,10 @@ import {
 import { AlteramApi } from '../../../core/api/alteram-api';
 import { FeedCheck, FeedHealth, MEDIA_TYPES, MediaType } from '../../../core/api/models';
 import { languageName, mediaTypeName } from '../../../core/format';
+import { feedProblem } from '../sources-summary';
 import { CategoryPicker } from '../../../shared/category-picker/category-picker';
 
-/** A form to try a feed address and add it to an outlet, existing or new. */
+/** A form in two steps: try a feed address, then add it to an outlet, existing or new. */
 @Component({
   selector: 'app-feed-form',
   imports: [CategoryPicker],
@@ -46,6 +47,7 @@ export class FeedForm {
   protected readonly languages = ['en', 'fr'];
   protected readonly languageName = languageName;
   protected readonly mediaTypeName = mediaTypeName;
+  protected readonly feedProblem = feedProblem;
 
   /** The outlets already followed, by name. */
   protected readonly outlets = computed(() => [...new Set(this.feeds().map((f) => f.name))].sort());
@@ -108,9 +110,16 @@ export class FeedForm {
     });
   }
 
-  /** Adds the feed, then clears the address and categories for the next one. */
+  /** Adds the feed, then clears the form for the next one; an address not tried yet is tried first. */
   protected submit(event: Event): void {
     event.preventDefault();
+    if (!this.check()) {
+      this.tryFeed();
+      return;
+    }
+    if (!this.complete()) {
+      return;
+    }
     this.saving.set(true);
     this.error.set(null);
     const feed = {

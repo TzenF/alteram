@@ -49,7 +49,7 @@ p {
   padding: t.$space-4 t.$space-1 t.$space-4 t.$space-4;
 }
 
-.share {
+.figure {
   @include m.giant(t.$headline-md);
   white-space: nowrap;
 }

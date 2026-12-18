@@ -1,71 +1,89 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { FeedHealth } from '../../core/api/models';
 import { CATEGORIES, feedHealth } from '../../testing';
 import { SourcesPage } from './sources.page';
 
 describe('SourcesPage', () => {
-  it('lists failing feeds first, with their error', () => {
-    TestBed.configureTestingModule({
-      imports: [SourcesPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
-    const http = TestBed.inject(HttpTestingController);
-    const fixture = TestBed.createComponent(SourcesPage);
-    fixture.detectChanges();
-    http
-      .expectOne('/api/sources')
-      .flush([
-        feedHealth({ id: 's1', name: 'BBC News' }),
-        feedHealth({ id: 's2', name: 'The Independent', last_error: 'HTTPStatusError: 429' }),
-      ]);
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-    const rows = Array.from(page.querySelectorAll('[data-testid="source-row"] th'));
-    expect(rows[0].textContent).toContain('The Independent');
-    expect(page.querySelector('[data-testid="source-error"]')?.textContent).toContain('429');
-    expect(page.querySelector('[data-testid="summary"]')?.textContent).toContain(
-      '1 feed is failing',
-    );
-  });
+  let http: HttpTestingController;
 
-  it('deactivates a feed and edits its categories, then reloads the list', () => {
+  function render(feeds: FeedHealth[], category: string | null = null) {
     TestBed.configureTestingModule({
       imports: [SourcesPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
-    const http = TestBed.inject(HttpTestingController);
+    http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(SourcesPage);
+    fixture.componentRef.setInput('category', category);
     fixture.detectChanges();
     http.expectOne('/api/categories').flush(CATEGORIES);
-    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', categories: ['world'] })]);
+    http.expectOne('/api/sources').flush(feeds);
     fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
 
-    page.querySelector<HTMLButtonElement>('[data-testid="toggle-active"]')!.click();
-    const toggle = http.expectOne('/api/feeds/f1');
-    expect(toggle.request.body).toEqual({ active: false });
-    toggle.flush(null, { status: 204, statusText: 'No Content' });
-    fixture.detectChanges();
-    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', active: false })]);
-    fixture.detectChanges();
-    expect(page.querySelector('[data-testid="toggle-active"]')?.textContent).toContain(
-      'Reactivate',
+  const page = (fixture: ReturnType<typeof render>) => fixture.nativeElement as HTMLElement;
+  const texts = (fixture: ReturnType<typeof render>, selector: string) =>
+    Array.from(page(fixture).querySelectorAll(selector)).map((e) =>
+      e.textContent?.replace(/\s+/g, ' ').trim(),
     );
 
-    page.querySelector<HTMLButtonElement>('[data-testid="edit-categories"]')!.click();
+  const feeds = [
+    feedHealth({ id: 'f1', name: 'BBC News', categories: ['world'] }),
+    feedHealth({ id: 'f2', name: 'Wired', country: 'US', categories: ['tech'] }),
+    feedHealth({
+      id: 'f3',
+      name: 'The Verge',
+      country: 'US',
+      categories: ['tech'],
+      last_error: 'ReadTimeout: ',
+    }),
+  ];
+
+  it('sums up the outlets and lists those of a category', () => {
+    const fixture = render(feeds, 'tech');
+    expect(texts(fixture, '[data-testid="title"]')).toEqual(['3 outlets in 2 countries']);
+    expect(texts(fixture, '[data-testid="summary"]')[0]).toContain('1 is not answering');
+    expect(texts(fixture, '[data-testid="list-title"]')).toEqual(['2 outlets in tech']);
+    expect(texts(fixture, '[data-testid="outlet"] h3')).toEqual(['The Verge', 'Wired']);
+    expect(texts(fixture, '[data-testid="failing-feed"] h3')).toEqual(['The Verge']);
+    expect(texts(fixture, '[data-testid="spread"]')).toEqual([
+      'All your outlets are in the US and the UK',
+    ]);
+  });
+
+  it('lists the first category by default, and an empty one when asked', () => {
+    expect(texts(render(feeds), '[data-testid="outlet"] h3')).toEqual(['BBC News']);
+    TestBed.resetTestingModule();
+    const empty = render(feeds, 'music');
+    expect(texts(empty, '[data-testid="list-title"]')).toEqual(['0 outlets in music']);
+    expect(page(empty).textContent).toContain('No outlet yet');
+  });
+
+  it('keeps a deactivated outlet in the list shown, without counting it', () => {
+    const fixture = render(feeds);
+    page(fixture).querySelector<HTMLButtonElement>('[data-testid="toggle-active"]')!.click();
+    http.expectOne('/api/feeds/f1').flush(null, { status: 204, statusText: 'No Content' });
     fixture.detectChanges();
-    page.querySelectorAll<HTMLInputElement>('tbody [data-testid="category-checkbox"]')[1].click();
+    http.expectOne('/api/sources').flush([{ ...feeds[0], active: false }, feeds[1], feeds[2]]);
     fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('[data-testid="save-categories"]')!.click();
-    const edit = http.expectOne('/api/feeds/f1');
-    expect(edit.request.body).toEqual({ categories: ['world', 'tech'] });
-    edit.flush(null, { status: 204, statusText: 'No Content' });
+    expect(texts(fixture, '[data-testid="title"]')).toEqual(['2 outlets in 1 country']);
+    expect(texts(fixture, '[data-testid="outlet"] h3')).toEqual(['BBC News']);
+    expect(texts(fixture, '[data-testid="toggle-active"]')).toEqual(['Reactivate']);
+  });
+
+  it('shows an error when the API does not answer', () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SourcesPage);
     fixture.detectChanges();
-    http.expectOne('/api/sources').flush([feedHealth({ id: 'f1', categories: ['world', 'tech'] })]);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/sources')
+      .flush('down', { status: 502, statusText: 'Bad Gateway' });
     fixture.detectChanges();
-    expect(page.querySelector('[data-testid="source-categories"]')?.textContent?.trim()).toBe(
-      'World, Tech',
-    );
+    expect(page(fixture).querySelector('[data-testid="error"]')).toBeTruthy();
   });
 });

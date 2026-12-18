@@ -1,0 +1,60 @@
+@let f = feed();
+<div class="facts">
+  @if (showAddress() || editing()) {
+    <p class="address" data-testid="feed-address">{{ address() }}</p>
+  }
+  @if (f.active) {
+    <p>
+      {{ f.articles_24h }} {{ f.articles_24h === 1 ? 'article' : 'articles' }} in 24 h,
+      {{ lastFetch() }}
+    </p>
+    @if (f.last_error) {
+      <p class="error" data-testid="source-error">This feed is not answering</p>
+    }
+  } @else {
+    <p data-testid="inactive">Deactivated: no new article is read</p>
+  }
+  @if (others() && !editing()) {
+    <p data-testid="other-categories">Also in {{ others() }}</p>
+  }
+</div>
+@if (editing()) {
+  <div class="editor">
+    <app-category-picker [(picked)]="draft" />
+    <div class="actions">
+      <button
+        type="button"
+        class="save"
+        [disabled]="!draft().length || saving()"
+        (click)="saveCategories()"
+        data-testid="save-categories"
+      >
+        Save categories
+      </button>
+      <button type="button" (click)="editing.set(false)" data-testid="cancel-edit">Cancel</button>
+    </div>
+  </div>
+} @else {
+  <div class="actions">
+    <button
+      type="button"
+      [attr.aria-label]="'Edit the categories of ' + f.name"
+      (click)="edit()"
+      data-testid="edit-categories"
+    >
+      Edit
+    </button>
+    <button
+      type="button"
+      [disabled]="saving()"
+      [attr.aria-label]="(f.active ? 'Deactivate ' : 'Reactivate ') + f.name"
+      (click)="toggleActive()"
+      data-testid="toggle-active"
+    >
+      {{ f.active ? 'Deactivate' : 'Reactivate' }}
+    </button>
+  </div>
+}
+@if (failed()) {
+  <p class="error" data-testid="save-error">Not saved. Is the API running?</p>
+}

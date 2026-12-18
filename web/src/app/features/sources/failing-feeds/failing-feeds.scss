@@ -1,0 +1,35 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+section {
+  padding: t.$space-12 t.$gutter;
+  color: t.$color-paper;
+  background: t.$color-ink;
+}
+
+h2 {
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
+}
+
+ul {
+  @include m.stories;
+}
+
+h3 {
+  @include m.headline;
+  margin-bottom: t.$space-2;
+
+  a:hover {
+    @include m.hover-underline;
+  }
+
+  a:focus-visible {
+    outline-color: t.$color-paper;
+  }
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

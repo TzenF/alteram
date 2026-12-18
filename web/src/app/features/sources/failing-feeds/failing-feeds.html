@@ -1,0 +1,21 @@
+<section aria-labelledby="failing-title">
+  <h2 id="failing-title">
+    {{ feeds().length === 1 ? '1 feed is' : feeds().length + ' feeds are' }} not answering
+  </h2>
+  <ul>
+    @for (feed of feeds(); track feed.id) {
+      <li data-testid="failing-feed">
+        <h3>
+          <a routerLink="/sources" [queryParams]="{ category: feed.categories[0] }">{{
+            feed.name
+          }}</a>
+        </h3>
+        <p>{{ feedProblem(feed.last_error ?? '') }}</p>
+        <p>
+          {{ feed.articles_24h }} {{ feed.articles_24h === 1 ? 'article' : 'articles' }} in the last
+          24 hours.
+        </p>
+      </li>
+    }
+  </ul>
+</section>

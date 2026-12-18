@@ -19,16 +19,19 @@ describe('concentration', () => {
     ];
     const summary = concentration(bubble({ reading_count: 100, top_outlets: top }));
     expect(summary?.title).toBe('Three outlets make up 47 % of your reading');
-    expect(summary?.outlets.map((o) => o.name)).toEqual(['A', 'B', 'C', 'D']);
-    expect(summary?.counted).toBe(3);
-    expect(summary?.others).toMatchObject({ name: 'Other outlets', readings: 43 });
-    expect(summary?.others?.share).toBeCloseTo(0.43);
+    expect(summary?.blocks.map((b) => [b.name, b.figure, b.main])).toEqual([
+      ['A', '20 %', true],
+      ['B', '15 %', true],
+      ['C', '12 %', true],
+      ['D', '10 %', false],
+      ['Other outlets', '43 %', false],
+    ]);
   });
 
   it('says "all" when nothing else was read', () => {
     const summary = concentration(bubble({ reading_count: 2, top_outlets: [outlet('A', 2, 1)] }));
     expect(summary?.title).toBe('One outlet makes up all of your reading');
-    expect(summary?.others).toBeNull();
+    expect(summary?.blocks.length).toBe(1);
   });
 
   it('is null without readings', () => {

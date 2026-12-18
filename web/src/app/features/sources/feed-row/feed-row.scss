@@ -1,0 +1,72 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 t.$space-4;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.facts {
+  flex: 1 1 t.$label-width;
+  min-width: 0;
+  font-size: t.$text-sm;
+  color: t.$color-muted;
+}
+
+p {
+  margin: 0;
+}
+
+.address {
+  color: t.$color-ink;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  color: t.$color-error;
+}
+
+.editor {
+  flex: 1 0 100%;
+  padding-top: t.$space-3;
+}
+
+.actions {
+  display: flex;
+  gap: t.$space-4;
+}
+
+// The buttons are taller than a line of text: lift them level with the first one.
+.facts + .actions {
+  margin-top: calc(-1 * t.$space-3);
+}
+
+button {
+  @include m.control;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: t.$color-rule-strong;
+  text-underline-offset: t.$underline-offset;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+
+  &:disabled {
+    opacity: t.$opacity-disabled;
+    cursor: default;
+  }
+}
+
+.save {
+  padding: 0 t.$space-4;
+  color: t.$color-paper;
+  background: t.$color-ink;
+  text-decoration: none;
+}

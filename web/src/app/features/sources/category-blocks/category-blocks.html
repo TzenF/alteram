@@ -1,0 +1,14 @@
+<nav aria-label="Outlets by category">
+  @for (category of categories(); track category.slug) {
+    <a
+      routerLink="/sources"
+      [queryParams]="{ category: category.slug }"
+      [attr.data-category]="category.slug"
+      [attr.aria-current]="category.slug === current() ? 'true' : null"
+      data-testid="category-block"
+    >
+      <span class="count">{{ category.outlets }}</span>
+      <span class="label">{{ category.label }}</span>
+    </a>
+  }
+</nav>

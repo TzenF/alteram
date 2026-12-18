@@ -48,7 +48,7 @@
       @if (concentration(); as main) {
         <section class="block">
           <h2 class="section-title" data-testid="concentration">{{ main.title }}</h2>
-          <app-outlet-blocks [concentration]="main" />
+          <app-share-blocks [blocks]="main.blocks" />
         </section>
       }
 
@@ -68,9 +68,9 @@
         <section class="block">
           @if (gap(); as g) {
             <h2 class="section-title" data-testid="gap-title">
-              You read a lot of {{ topic(g.over.key) }}, and
+              You read a lot of {{ categories.inSentence(g.over.key) }}, and
               {{ g.under.read_share ? 'little' : 'no' }}
-              {{ topic(g.under.key) }}
+              {{ categories.inSentence(g.under.key) }}
             </h2>
             <app-topic-blocks [gap]="g" [label]="categoryLabel" />
           } @else {

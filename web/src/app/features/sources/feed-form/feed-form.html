@@ -1,92 +1,106 @@
 <form (submit)="submit($event)" data-testid="feed-form">
-  <h2 class="title">Add a feed</h2>
-  <div class="fields">
-    <label class="wide">
+  <div class="intro">
+    <h2>Add a feed</h2>
+    <p>Alteram reads it once and shows its latest titles before you add it.</p>
+  </div>
+  <div class="steps">
+    <label>
       <span>Feed address (RSS or Atom)</span>
       <span class="with-button">
         <input
           type="url"
           required
-          placeholder="https://…"
+          placeholder="https://"
           [value]="url()"
           (input)="setUrl(value($event))"
           data-testid="feed-url"
         />
         <button
           type="button"
-          class="secondary"
           [disabled]="checking() || !url().trim()"
           (click)="tryFeed()"
           data-testid="check-feed"
         >
-          {{ checking() ? 'Checking…' : 'Check' }}
+          {{ checking() ? 'Checking…' : 'Check the feed' }}
         </button>
       </span>
     </label>
     @if (check(); as result) {
-      <p class="check" [class.bad]="!result.ok" data-testid="check-result">
+      <div data-testid="check-result">
         @if (result.ok) {
-          {{ result.entries }} articles, for example “{{ result.titles[0] }}”.
+          <p class="found">
+            {{ result.entries }} {{ result.entries === 1 ? 'article' : 'articles' }} found, such as:
+          </p>
+          <ul>
+            @for (title of result.titles; track $index) {
+              <li>{{ title }}</li>
+            }
+          </ul>
         } @else {
-          This feed does not answer: {{ result.error }}
+          <p class="bad">This feed does not answer. {{ feedProblem(result.error ?? '') }}</p>
+          <p>You can still add it: Alteram will keep trying.</p>
         }
-      </p>
+      </div>
+      <div class="fields">
+        <label>
+          <span>Outlet</span>
+          <input
+            list="known-outlets"
+            required
+            [value]="outlet()"
+            (input)="setOutlet(value($event))"
+            data-testid="feed-outlet"
+          />
+          <datalist id="known-outlets">
+            @for (name of outlets(); track name) {
+              <option [value]="name"></option>
+            }
+          </datalist>
+        </label>
+        <label>
+          <span>Country (2 letters)</span>
+          <input
+            maxlength="2"
+            required
+            [value]="country()"
+            [disabled]="!!existing()"
+            (input)="country.set(value($event))"
+            data-testid="feed-country"
+          />
+        </label>
+        <label>
+          <span>Media type</span>
+          <select [disabled]="!!existing()" (change)="setMediaType(value($event))">
+            @for (type of mediaTypes; track type) {
+              <option [value]="type" [selected]="type === mediaType()">
+                {{ mediaTypeName(type) }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Language of this feed</span>
+          <select (change)="language.set(value($event))">
+            @for (code of languages; track code) {
+              <option [value]="code" [selected]="code === language()">
+                {{ languageName(code) }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (existing()) {
+        <p class="hint">
+          {{ outlet() }} is already followed: the feed joins it, with its country and media type.
+        </p>
+      }
+      <app-category-picker [(picked)]="categories" />
+      @if (error(); as message) {
+        <p class="check bad" data-testid="form-error">{{ message }}</p>
+      }
+      <button type="submit" [disabled]="!complete() || saving()" data-testid="add-feed">
+        {{ saving() ? 'Adding…' : 'Add feed' }}
+      </button>
     }
-    <label>
-      <span>Outlet</span>
-      <input
-        list="known-outlets"
-        required
-        [value]="outlet()"
-        (input)="setOutlet(value($event))"
-        data-testid="feed-outlet"
-      />
-      <datalist id="known-outlets">
-        @for (name of outlets(); track name) {
-          <option [value]="name"></option>
-        }
-      </datalist>
-    </label>
-    <label>
-      <span>Country (2 letters)</span>
-      <input
-        maxlength="2"
-        required
-        [value]="country()"
-        [disabled]="!!existing()"
-        (input)="country.set(value($event))"
-        data-testid="feed-country"
-      />
-    </label>
-    <label>
-      <span>Media type</span>
-      <select [disabled]="!!existing()" (change)="setMediaType(value($event))">
-        @for (type of mediaTypes; track type) {
-          <option [value]="type" [selected]="type === mediaType()">
-            {{ mediaTypeName(type) }}
-          </option>
-        }
-      </select>
-    </label>
-    <label>
-      <span>Language of this feed</span>
-      <select (change)="language.set(value($event))">
-        @for (code of languages; track code) {
-          <option [value]="code" [selected]="code === language()">{{ languageName(code) }}</option>
-        }
-      </select>
-    </label>
   </div>
-  @if (existing()) {
-    <p class="hint">
-      {{ outlet() }} is already followed: the feed joins it, with its country and media type.
-    </p>
-  }
-  <app-category-picker [(picked)]="categories" />
-  @if (error(); as message) {
-    <p class="check bad" data-testid="form-error">{{ message }}</p>
-  }
-  <button type="submit" [disabled]="!complete() || saving()" data-testid="add-feed">
-    {{ saving() ? 'Adding…' : 'Add feed' }}
-  </button>
 </form>
