@@ -92,3 +92,8 @@ Vitest; CI on GitHub Actions.
 ## Status
 
 V1 and V2 are done, V3 is under way: new design and read later done; recommendations and accounts to come.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). It does not cover the headlines in the demo's data (`web/demo`), which
+belong to the outlets that published them, nor the Schibsted Grotesk font, under the SIL Open Font License.
