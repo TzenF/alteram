@@ -74,7 +74,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F1 | Follow a hand-picked list of outlets (country, media type, optional leaning), each with one or more RSS/Atom feeds (front page or sections); each feed has a language and one or more categories (§ 5) | V1 | done (categories: 17/12/2026) |
 | F2 | Fetch each feed every 15 minutes with a conditional GET; record errors per source without stopping the others | V1 | done |
 | F3 | Store each article once (canonical URL), with title, short excerpt (≤ 300 characters), publication and first-seen dates | V1 | done |
-| F4 | Embed each article (multilingual model) and attach it to an event (threshold 0.70, 72 h window) | V1 | done |
+| F4 | Embed each article (multilingual model) and attach it to an event: similarity ≥ 0.70 with the event's centroid **and** ≥ 0.60 on average with its articles, 72 h window | V1 | done (second condition: 18/12/2026, see `spikes/README.md`) |
 | F5 | Detect wire copies (same agency story republished) so they do not inflate source counts | dropped (17/12/2026): signals too rare and noisy, see `spikes/README.md` |
 | F6 | Add GDELT, then Bluesky, then Hacker News as sources | Later | — |
 | F20 | Give each event categories from the feeds that listed it (weighted vote, § 5), and filter the event list by category | V1 | done (17/12/2026) |
@@ -84,7 +84,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | Id | Requirement | Priority |
 |---|---|---|
 | F7 | List recent events ranked by number of distinct sources, with title (the most representative article, closest to the event's centroid), time span and coverage indicators (§ 5) | V1 |
-| F8 | Event page: articles grouped by source, with country, language, publication time and link to the original | V1 |
+| F8 | Event page: articles grouped by source, with country, delay after the first publisher (F10) and link to the original (language and exact time are not shown since the redesign, F21) | V1 |
 | F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
 | F10 | Event page: first publisher and each source's delay after it | V1 |
 | F11 | Filter events by country, language or media type: an event stays if one of its articles matches them all (language of the article, country and media type of its outlet); counts stay global; combinable with categories (F20) | V2, done (17/12/2026) |
@@ -106,6 +106,15 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F17 | Source health page, one row per feed: outlet, categories, last fetch, last error, articles in the last 24 h | V1 |
 | F18 | Add a feed (checked first), deactivate it or change its categories from the Sources page; `make export-sources` writes the database back to the CSV | V2, done (17/12/2026) |
 | F19 | Online demo on GitHub Pages from a committed JSON snapshot | V1 |
+
+### V3
+
+| Id | Requirement | Priority |
+|---|---|---|
+| F21 | Visual redesign: give Alteram its own identity (today: a clean but generic editorial look), via mockups first, then `docs/design.md` and the components | V3, done (18/12/2026) |
+| F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) | V3 |
+| F23 | Recommendations from the bubble: suggest events and outlets the reader under-reads (countries, languages, media types, categories where reading share ≪ available share, § 5), each with the reason shown ("you read 2 % of German outlets, 11 % available") | V3 |
+| F24 | Accounts: several readers, each with their own readings, saved items and bubble; sign-in. Ends "single user, no login": to plan before F22/F23 store per-reader data | V3 |
 
 ## 5. Indicators
 
@@ -129,7 +138,7 @@ section is arts, music, film & TV and books).
 | Indicator | Definition | Why |
 |---|---|---|
 | Source count | distinct sources with at least one article in the event | how big the story is |
-| Countries / languages | distinct countries and languages of those sources | is it a national or a global story? |
+| Countries / languages | distinct countries and languages of those sources (languages: for the filters only, not displayed since F21) | is it a national or a global story? |
 | Who doesn't | expected outlets (see Categories) with no article in the event | the blind spots, without blaming a music magazine for skipping a summit |
 | First publisher | source of the article with the earliest `article_time` | who broke it |
 | Delay per source | each source's first article time minus the event's first | who follows, who leads |
@@ -180,7 +189,7 @@ Under 20 readings in the period, the page says its figures do not mean much yet.
 | Reddit | free access now gated and announced as closing |
 | Google News as a foundation | no official API, opaque links; acceptable only to discover outlets |
 | Full article text, paywalled content | copyright; excerpts are enough for grouping |
-| User accounts | single user; would cost as much as in Mixin for no V1 benefit |
+| User accounts | single user until V3 (F24); would cost as much as in Mixin for no V1 benefit |
 | Political leaning scores from third parties | Alteram's angle is the author's own source grid, not imported ratings |
 
 ## 9. Positioning
@@ -285,7 +294,7 @@ stateDiagram-v2
     [*] --> Fetched: the feed lists it (new canonical URL)
     Fetched --> Embedded: Ollama returns its vector
     Fetched --> Fetched: Ollama down, retried next round
-    Embedded --> InEvent: similarity ≥ 0.70 with a recent event
+    Embedded --> InEvent: close to a recent event (≥ 0.70) and to its articles (≥ 0.60 on average)
     Embedded --> NewEvent: no recent event close enough
     NewEvent --> InEvent: it starts the event
     InEvent --> Read: the reader opens it (logged)
@@ -308,6 +317,9 @@ stateDiagram-v2
 | 6 | V2: filters by country / language / media type | done (17/12/2026) |
 | 7 | V2: source management | done (17/12/2026) |
 | 8 | V2: wire copies | dropped (17/12/2026) |
+| 9 | V3: visual redesign (F21) | done (18/12/2026) |
+| 10 | V3: read later (F22), recommendations (F23) | — |
+| 11 | V3: accounts (F24) | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 
