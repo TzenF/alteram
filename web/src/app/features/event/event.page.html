@@ -18,6 +18,7 @@
             {{ ev.countries.length }} {{ ev.countries.length === 1 ? 'country' : 'countries' }}.
             {{ ev.first_source }} was first.
           </p>
+          <app-save-button kind="events" [id]="ev.id" [title]="ev.title" />
           @if (ev.categories.length) {
             <ul class="categories" aria-label="Categories">
               @for (slug of ev.categories; track slug) {

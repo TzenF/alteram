@@ -1,39 +1,9 @@
-from collections.abc import Iterator
 from uuid import uuid4
 
-import psycopg
-import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_conn
-from app.main import app
 from app.services.pipeline import cluster_pending, embed_pending
-from tests.factories import add_article, add_source, fake_embed
-
-
-@pytest.fixture
-def client(conn: psycopg.Connection) -> Iterator[TestClient]:
-    """Give an API client that reads the test database."""
-    app.dependency_overrides[get_conn] = lambda: conn
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def world(conn: psycopg.Connection) -> psycopg.Connection:
-    """Build three sources and three events: Syria (3 sources, FR+EN), PSG (1 source), Kolinka (1 source)."""
-    add_source(conn, "bbc", country="GB")
-    add_source(conn, "rfi", language="fr", country="FR")
-    add_source(conn, "nyt", country="US")
-    add_article(conn, "bbc", "Syria: peacekeepers killed", hours_ago=5)
-    add_article(conn, "rfi", "Syrie : deux casques bleus tués", hours_ago=4)
-    add_article(conn, "nyt", "Syria strike: UN says two dead", hours_ago=2.5)
-    add_article(conn, "bbc", "Syria: UN demands inquiry", hours_ago=1)
-    add_article(conn, "bbc", "PSG win the cup", hours_ago=3)
-    add_article(conn, "rfi", "Hommage à Ginette Kolinka", hours_ago=2)
-    embed_pending(conn, fake_embed)
-    cluster_pending(conn)
-    return conn
+from tests.factories import add_article, fake_embed
 
 
 def event_id(client: TestClient, word: str) -> str:

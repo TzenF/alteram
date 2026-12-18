@@ -12,6 +12,11 @@ export const routes: Routes = [
     title: 'Event – Alteram',
   },
   {
+    path: 'later',
+    loadComponent: () => import('./features/saved/saved.page').then((m) => m.SavedPage),
+    title: 'Read later – Alteram',
+  },
+  {
     path: 'bubble',
     loadComponent: () => import('./features/bubble/bubble.page').then((m) => m.BubblePage),
     title: 'My bubble – Alteram',

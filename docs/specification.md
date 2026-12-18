@@ -112,7 +112,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | Id | Requirement | Priority |
 |---|---|---|
 | F21 | Visual redesign: give Alteram its own identity (today: a clean but generic editorial look), via mockups first, then `docs/design.md` and the components | V3, done (18/12/2026) |
-| F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) | V3 |
+| F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) and is marked read; what was read stays listed 30 days | V3, done (18/12/2026) |
 | F23 | Recommendations from the bubble: suggest events and outlets the reader under-reads (countries, languages, media types, categories where reading share ≪ available share, § 5), each with the reason shown ("you read 2 % of German outlets, 11 % available") | V3 |
 | F24 | Accounts: several readers, each with their own readings, saved items and bubble; sign-in. Ends "single user, no login": to plan before F22/F23 store per-reader data | V3 |
 
@@ -238,6 +238,8 @@ erDiagram
     EVENT |o--o{ ARTICLE : groups
     ARTICLE ||--o{ ARTICLE_EMBEDDING : "has, one per model"
     ARTICLE ||--o{ READING : "is opened in"
+    EVENT ||--o| SAVED_ITEM : "is kept as"
+    ARTICLE ||--o| SAVED_ITEM : "is kept as"
     ARTICLE |o--o{ ARTICLE : "duplicate of"
 
     SOURCE {
@@ -285,6 +287,11 @@ erDiagram
         uuid id
         timestamptz opened_at
     }
+    SAVED_ITEM {
+        uuid id
+        timestamptz saved_at
+        timestamptz read_at
+    }
 ```
 
 ## 12. Life of an article
@@ -318,7 +325,8 @@ stateDiagram-v2
 | 7 | V2: source management | done (17/12/2026) |
 | 8 | V2: wire copies | dropped (17/12/2026) |
 | 9 | V3: visual redesign (F21) | done (18/12/2026) |
-| 10 | V3: read later (F22), recommendations (F23) | — |
+| 10 | V3: read later (F22) | done (18/12/2026) |
+| 10b | V3: recommendations (F23) | — |
 | 11 | V3: accounts (F24) | — |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).

@@ -7,6 +7,7 @@
   >{{ first().title | headline }}</a
 >
 <p class="byline" data-testid="byline">{{ byline() }}</p>
+<app-save-button kind="articles" [id]="first().id" [title]="first().title" />
 @if (others().length) {
   <details>
     <summary data-testid="more-articles">
@@ -22,6 +23,7 @@
             data-testid="article-link"
             >{{ article.title | headline }}</a
           >
+          <app-save-button kind="articles" [id]="article.id" [title]="article.title" />
         </li>
       }
     </ul>

@@ -1,0 +1,110 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.notice {
+  margin: 0;
+  padding: t.$space-10 t.$gutter;
+
+  &.error {
+    color: t.$color-error;
+  }
+}
+
+.top {
+  @include m.page-head;
+}
+
+.headline {
+  @include m.giant(t.$headline-lg);
+  text-wrap: balance;
+}
+
+.help {
+  margin: 0;
+  font-size: t.$text-lg;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 t.$space-5;
+
+  button,
+  a {
+    @include m.text-button;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.tiles {
+  @include m.tiles;
+}
+
+// An odd last block takes the whole row rather than leaving a hole.
+.tiles,
+.articles {
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+// An article has no coverage of its own: a neutral ground, as solid colour means "covered" (docs/design.md).
+.articles {
+  @include m.tiles;
+  padding-top: t.$space-2;
+
+  article {
+    display: flex;
+    flex-direction: column;
+    padding: t.$space-5 t.$space-5 t.$space-2;
+    background: t.$color-pale;
+  }
+
+  .actions {
+    margin-top: auto;
+  }
+}
+
+.article-title {
+  @include m.headline;
+  font-weight: t.$weight-bold;
+  text-wrap: pretty;
+
+  &:hover {
+    @include m.hover-underline;
+  }
+}
+
+.byline {
+  margin: t.$space-3 0 t.$space-5;
+  font-weight: t.$weight-semibold;
+  color: t.$color-category;
+}
+
+.read {
+  padding: t.$space-12 t.$gutter t.$space-20;
+
+  ul {
+    @include m.stories;
+  }
+}
+
+.section-title {
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
+}
+
+.read-title {
+  @include m.headline(t.$text-xl);
+  display: block;
+  font-weight: t.$weight-bold;
+  text-wrap: pretty;
+
+  &:hover {
+    @include m.hover-underline;
+  }
+}

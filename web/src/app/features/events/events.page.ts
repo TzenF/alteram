@@ -12,6 +12,7 @@ import { CategoryNav } from '../../shared/category-nav/category-nav';
 import { EventFilters } from '../../shared/event-filters/event-filters';
 import { CoverageStory } from '../../shared/coverage-story/coverage-story';
 import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
+import { SaveButton } from '../../shared/save-button/save-button';
 
 /** How many stories follow the lead as large tiles. */
 const TILES = 6;
@@ -22,7 +23,15 @@ const NAMES = 15;
 /** Front page: the events of the last 48 hours, the most covered first, optionally in one category. */
 @Component({
   selector: 'app-events-page',
-  imports: [RouterLink, HeadlinePipe, CoverageTile, CoverageStory, CategoryNav, EventFilters],
+  imports: [
+    RouterLink,
+    HeadlinePipe,
+    CoverageTile,
+    CoverageStory,
+    CategoryNav,
+    EventFilters,
+    SaveButton,
+  ],
   templateUrl: './events.page.html',
   styleUrl: './events.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

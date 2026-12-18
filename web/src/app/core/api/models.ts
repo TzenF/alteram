@@ -117,6 +117,35 @@ export interface Bubble {
   missed: EventSummary[];
 }
 
+/** What can be kept for later, as it is named in the API's addresses. */
+export type SavedKind = 'events' | 'articles';
+
+/** An event kept for later. */
+export interface SavedEvent extends EventSummary {
+  saved_at: string;
+  /** When it was read, or null when it is still to read. */
+  read_at: string | null;
+}
+
+/** An article kept for later. */
+export interface SavedArticle {
+  id: string;
+  title: string;
+  event_id: string | null;
+  source_name: string;
+  country: string;
+  published_at: string;
+  main_category: string | null;
+  saved_at: string;
+  read_at: string | null;
+}
+
+/** Everything the reader keeps, the last saved first (GET /api/saved). */
+export interface SavedItems {
+  events: SavedEvent[];
+  articles: SavedArticle[];
+}
+
 /** The media types an outlet can have. */
 export const MEDIA_TYPES = [
   'newspaper',

@@ -14,3 +14,6 @@
     {{ event().source_count }} of {{ coverage().expected }} outlets
   </p>
 </a>
+<ng-content>
+  <app-save-button kind="events" [id]="event().id" [title]="event().title" />
+</ng-content>

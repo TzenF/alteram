@@ -21,6 +21,7 @@ It is a personal project: I built it to read the news beyond my usual sources, a
   summit.
 - Event page: the outlets that covered it, in order, with their delay after the first one, and the followed
   outlets with no article in their feed.
+- Read later: keep a story or an article from any page; opening a saved article counts as a reading.
 - Source page: which feeds answer, which fail, and how much each one brings in.
 
 ## How it works

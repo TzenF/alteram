@@ -120,6 +120,40 @@ class Bubble(BaseModel):
     missed: list[EventSummary]
 
 
+class SavedEvent(EventSummary):
+    """An event kept for later, and when it was read."""
+
+    saved_at: datetime
+    read_at: datetime | None
+
+
+class SavedArticle(BaseModel):
+    """An article kept for later, and when it was read."""
+
+    id: UUID
+    title: str
+    event_id: UUID | None
+    source_name: str
+    country: str
+    published_at: datetime
+    main_category: str | None
+    saved_at: datetime
+    read_at: datetime | None
+
+
+class SavedItems(BaseModel):
+    """Everything the reader keeps, the last saved first."""
+
+    events: list[SavedEvent]
+    articles: list[SavedArticle]
+
+
+class SavedUpdate(BaseModel):
+    """Whether a saved item has been read."""
+
+    read: bool
+
+
 MediaType = Literal["newspaper", "magazine", "public_broadcaster", "broadcaster", "online"]
 
 

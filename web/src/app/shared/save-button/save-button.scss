@@ -1,0 +1,10 @@
+@use 'mixins' as m;
+
+button {
+  @include m.text-button;
+}
+
+// Yellow is the reader's colour, as on My bubble.
+.saved span {
+  @include m.marked;
+}

@@ -18,7 +18,12 @@
 
 nav {
   display: flex;
-  gap: t.$space-7;
+  flex-wrap: wrap;
+  gap: 0 t.$space-5;
+
+  @media (min-width: t.$breakpoint-md) {
+    gap: t.$space-7;
+  }
 
   a {
     padding: t.$space-3 0;

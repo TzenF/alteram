@@ -38,6 +38,30 @@
   cursor: pointer;
 }
 
+/// An action in plain underlined text, in the colour of its block, as tall as a touch target.
+@mixin text-button {
+  min-height: t.$control-height;
+  padding: 0;
+  font: inherit;
+  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: t.$underline-offset;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/// Words on the reader's yellow.
+@mixin marked {
+  display: inline-block;
+  padding: t.$space-1 t.$space-2;
+  color: t.$color-ink;
+  background: t.$color-mark;
+}
+
 /// Small grey text for labels and metadata.
 @mixin meta {
   font-size: t.$text-xs;
@@ -49,6 +73,25 @@
   text-decoration: underline;
   text-decoration-thickness: t.$rule-active;
   text-underline-offset: t.$underline-offset;
+}
+
+/// Makes the title's link cover its whole block (position: relative), so that the block can also hold buttons: give
+/// those m.above-link.
+@mixin block-link {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    @include hover-underline;
+  }
+}
+
+/// Keeps a button clickable above a block-link.
+@mixin above-link {
+  position: relative;
 }
 
 /// A large block cut at its true coverage (--covered), side by side from the large breakpoint. Expects .covered

@@ -11,6 +11,8 @@ import {
   FeedCreate,
   FeedHealth,
   FeedUpdate,
+  SavedItems,
+  SavedKind,
 } from './models';
 
 /** Client for the Alteram API: the only place where the front calls HTTP. */
@@ -62,6 +64,26 @@ export class AlteramApi {
   /** Loads the reader's bubble over the last `days`. */
   bubble(days: number): Observable<Bubble> {
     return this.http.get<Bubble>('/api/bubble', { params: { days } });
+  }
+
+  /** Lists what the reader keeps for later, and what they read of it in the last 30 days. */
+  saved(): Observable<SavedItems> {
+    return this.http.get<SavedItems>('/api/saved');
+  }
+
+  /** Keeps an event or an article for later. */
+  save(kind: SavedKind, id: string): Observable<void> {
+    return this.http.put<void>(`/api/saved/${kind}/${encodeURIComponent(id)}`, null);
+  }
+
+  /** Marks a kept item as read. */
+  markSavedRead(kind: SavedKind, id: string): Observable<void> {
+    return this.http.patch<void>(`/api/saved/${kind}/${encodeURIComponent(id)}`, { read: true });
+  }
+
+  /** Removes a kept item. */
+  removeSaved(kind: SavedKind, id: string): Observable<void> {
+    return this.http.delete<void>(`/api/saved/${kind}/${encodeURIComponent(id)}`);
   }
 
   /** Returns the link that logs a reading, then opens the original article. */

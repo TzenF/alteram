@@ -20,9 +20,8 @@
   @default {
     @if (lead(); as event) {
       @if (leadCoverage(); as cover) {
-        <a
+        <article
           class="lead"
-          [routerLink]="['/events', event.id]"
           [class.low]="cover.low"
           [class.thin]="cover.share > 0.72"
           [style.--covered]="cover.share"
@@ -31,14 +30,19 @@
         >
           <div class="covered">
             <h1 class="headline" [class.long]="event.title.length > 80">
-              {{ event.title | headline }}
+              <a class="link" [routerLink]="['/events', event.id]" data-testid="lead-link">{{
+                event.title | headline
+              }}</a>
             </h1>
-            <p class="summary">
-              {{ event.source_count }} of your {{ cover.expected }} outlets ran it, in
-              {{ event.countries.length }}
-              {{ event.countries.length === 1 ? 'country' : 'countries' }}.
-              {{ event.first_source }} was first.
-            </p>
+            <div>
+              <p class="summary">
+                {{ event.source_count }} of your {{ cover.expected }} outlets ran it, in
+                {{ event.countries.length }}
+                {{ event.countries.length === 1 ? 'country' : 'countries' }}.
+                {{ event.first_source }} was first.
+              </p>
+              <app-save-button kind="events" [id]="event.id" [title]="event.title" />
+            </div>
           </div>
           @if (cover.missing) {
             <div class="missing" data-testid="lead-missing">
@@ -53,7 +57,7 @@
               </ul>
             </div>
           }
-        </a>
+        </article>
       }
 
       <section class="tiles" aria-label="Most covered">

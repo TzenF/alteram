@@ -57,7 +57,8 @@ differs the most, `contrasting_headlines`), `GET /api/articles/{id}/open` (logs 
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
 feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),
-`GET /api/bubble?days=` (V2: outlets opened and not opened, reading
+`GET /api/saved`, `PUT` / `PATCH` / `DELETE /api/saved/{events|articles}/{id}` (read later; opening a saved article
+marks it read), `GET /api/bubble?days=` (V2: outlets opened and not opened, reading
 diversity, shares against what was available, missed big stories). Bubble
 counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
@@ -74,6 +75,8 @@ with the second one (GDELT).
 - `article_embedding`: article, **model name**, vector. Changing model means recomputing, never overwriting.
 - `event`: centroid vector, representative title, first/last seen. Counts are computed in SQL, not stored.
 - `reading`: article, opened at.
+- `saved_item` (migration 007, F22): one event **or** one article kept for later, saved at, read at. Like `reading`, it
+  has no reader column: the accounts (F24) add the same one to both.
 
 ## Known pitfalls
 

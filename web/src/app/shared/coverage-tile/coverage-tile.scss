@@ -7,15 +7,21 @@
 
 .tile {
   box-sizing: border-box;
+  position: relative;
   display: grid;
   grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
   height: 100%;
   min-height: t.$tile-height;
   background: t.$color-category-tint;
+}
 
-  &:hover .headline {
-    @include m.hover-underline;
-  }
+.link {
+  @include m.block-link;
+}
+
+.actions {
+  @include m.above-link;
+  width: fit-content;
 }
 
 .covered {
@@ -24,7 +30,7 @@
   justify-content: space-between;
   gap: t.$space-5;
   min-width: 0;
-  padding: t.$space-5 t.$space-4 t.$space-5 t.$space-5;
+  padding: t.$space-5 t.$space-4 t.$space-2 t.$space-5;
   color: t.$color-paper;
   background: t.$color-category;
 }

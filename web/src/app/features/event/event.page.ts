@@ -9,13 +9,14 @@ import { countryCoverage } from '../../core/country-coverage';
 import { absentName, coverage } from '../../core/coverage';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
+import { SaveButton } from '../../shared/save-button/save-button';
 import { CountryTiles } from './country-tiles/country-tiles';
 import { OutletHeadline } from './outlet-headline/outlet-headline';
 
 /** One event: who ran it and with which headlines, who had nothing, and the coverage by country. */
 @Component({
   selector: 'app-event-page',
-  imports: [RouterLink, HeadlinePipe, OutletHeadline, CountryTiles],
+  imports: [RouterLink, HeadlinePipe, OutletHeadline, CountryTiles, SaveButton],
   templateUrl: './event.page.html',
   styleUrl: './event.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

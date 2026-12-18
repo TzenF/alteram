@@ -24,6 +24,10 @@ change the layout instead.
 - **Sources** keeps its categories in display order, never by size: a change must not move what is being edited.
   Failing feeds are in white on ink, with the reason in words (`feedProblem`). A whole cut between its parts
   (outlets of My bubble, countries of Sources) is `shared/share-blocks`.
+- **Buttons inside a block** ("Read later") are plain underlined text in the block's colour (`m.text-button`); what
+  the reader kept is marked in yellow (`m.marked`), their colour. The title's link covers the block (`m.block-link`)
+  and the buttons sit above it (`m.above-link`): never a button inside a link.
+- **Read later** shows articles on the neutral ground, not in solid colour: an article has no coverage to show.
 - **Scale contrast**: giant figures and titles (`m.giant`), then plain text. No list of same-size headlines alone.
 - Absence is information, not an alarm: never a warning colour. `--color-error` only for real errors.
 - Always a text equivalent of a proportion ("31 of 46 outlets").

@@ -1,0 +1,9 @@
+<button
+  type="button"
+  [class.saved]="saved()"
+  [attr.aria-label]="description()"
+  (click)="toggle()"
+  data-testid="save"
+>
+  <span>{{ label() }}</span>
+</button>

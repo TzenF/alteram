@@ -4,11 +4,12 @@ import { EventSummary } from '../../core/api/models';
 import { Categories } from '../../core/categories';
 import { coverage } from '../../core/coverage';
 import { HeadlinePipe } from '../../core/headline.pipe';
+import { SaveButton } from '../save-button/save-button';
 
 /** A smaller story: its title under a bar cut at its true coverage. */
 @Component({
   selector: 'app-coverage-story',
-  imports: [RouterLink, HeadlinePipe],
+  imports: [RouterLink, HeadlinePipe, SaveButton],
   templateUrl: './coverage-story.html',
   styleUrl: './coverage-story.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

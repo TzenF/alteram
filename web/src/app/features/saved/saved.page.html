@@ -1,0 +1,134 @@
+@switch (state()) {
+  @case ('loading') {
+    <p class="notice" data-testid="loading">Loading what you saved…</p>
+  }
+  @case ('error') {
+    <p class="notice error" data-testid="error">
+      What you saved could not be loaded. Is the API running?
+    </p>
+  }
+  @default {
+    <header class="top">
+      <h1 class="headline" data-testid="title">{{ title() }}</h1>
+      <p class="help">
+        @if (events().length || articles().length) {
+          Opening an article marks it as read. A story stays until you mark it.
+        } @else {
+          Use “Read later” under any story or article to keep it here.
+        }
+      </p>
+    </header>
+    @if (failed()) {
+      <p class="notice error" role="alert" data-testid="failed">
+        The change was not saved. Try again.
+      </p>
+    }
+
+    @if (events().length) {
+      <section class="tiles" aria-label="Stories to read">
+        @for (event of events(); track event.id) {
+          <app-coverage-tile [event]="event">
+            <div class="actions">
+              <button
+                type="button"
+                [attr.aria-label]="'Mark as read: ' + event.title"
+                (click)="markRead('events', event.id)"
+                data-testid="mark-read"
+              >
+                Mark as read
+              </button>
+              <button
+                type="button"
+                [attr.aria-label]="'Remove: ' + event.title"
+                (click)="remove('events', event.id)"
+                data-testid="remove"
+              >
+                Remove
+              </button>
+            </div>
+          </app-coverage-tile>
+        }
+      </section>
+    }
+
+    @if (articles().length) {
+      <section class="articles" aria-label="Articles to read">
+        @for (article of articles(); track article.id) {
+          <article [attr.data-category]="article.main_category ?? 'none'" data-testid="article">
+            <a
+              class="article-title"
+              [href]="openUrl(article.id)"
+              target="_blank"
+              rel="noopener"
+              data-testid="article-link"
+              >{{ article.title | headline }}</a
+            >
+            <p class="byline">{{ byline(article) }}</p>
+            <div class="actions">
+              @if (article.event_id) {
+                <a [routerLink]="['/events', article.event_id]" data-testid="event-link"
+                  >Who else ran it</a
+                >
+              }
+              <button
+                type="button"
+                [attr.aria-label]="'Mark as read: ' + article.title"
+                (click)="markRead('articles', article.id)"
+                data-testid="mark-read"
+              >
+                Mark as read
+              </button>
+              <button
+                type="button"
+                [attr.aria-label]="'Remove: ' + article.title"
+                (click)="remove('articles', article.id)"
+                data-testid="remove"
+              >
+                Remove
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+    }
+
+    @if (read().length) {
+      <section class="read">
+        <h2 class="section-title">Read in the last 30 days</h2>
+        <ul>
+          @for (item of read(); track item.id) {
+            <li data-testid="read-item">
+              @if (item.kind === 'events') {
+                <a class="read-title" [routerLink]="['/events', item.id]">{{
+                  item.title | headline
+                }}</a>
+              } @else {
+                <a class="read-title" [href]="openUrl(item.id)" target="_blank" rel="noopener">{{
+                  item.title | headline
+                }}</a>
+              }
+              <div class="actions">
+                <button
+                  type="button"
+                  [attr.aria-label]="'Read again later: ' + item.title"
+                  (click)="putBack(item.kind, item.id)"
+                  data-testid="put-back"
+                >
+                  Read again later
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-label]="'Remove: ' + item.title"
+                  (click)="remove(item.kind, item.id)"
+                  data-testid="remove"
+                >
+                  Remove
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+}

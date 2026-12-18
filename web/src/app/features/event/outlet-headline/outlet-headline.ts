@@ -3,11 +3,12 @@ import { AlteramApi } from '../../../core/api/alteram-api';
 import { SourceCoverage } from '../../../core/api/models';
 import { countryName, formatDelay } from '../../../core/format';
 import { HeadlinePipe } from '../../../core/headline.pipe';
+import { SaveButton } from '../../../shared/save-button/save-button';
 
 /** What one outlet published on an event: its first headline, then its other articles on demand. */
 @Component({
   selector: 'app-outlet-headline',
-  imports: [HeadlinePipe],
+  imports: [HeadlinePipe, SaveButton],
   templateUrl: './outlet-headline.html',
   styleUrl: './outlet-headline.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

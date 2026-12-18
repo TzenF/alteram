@@ -30,10 +30,18 @@ app-event-filters {
 // The lead: one column on a phone, then cut at its true coverage.
 .lead {
   @include m.cut;
+  position: relative;
+}
 
-  &:hover .headline {
-    @include m.hover-underline;
-  }
+.link {
+  @include m.block-link;
+}
+
+app-save-button {
+  @include m.above-link;
+  display: block;
+  width: fit-content;
+  margin-top: t.$space-3;
 }
 
 .covered {

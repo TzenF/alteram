@@ -131,3 +131,17 @@ def missed_events(conn: psycopg.Connection, since: timedelta, min_sources: int, 
         """,
         {"since": since, "min_sources": min_sources, "limit": limit},
     ).fetchall()
+
+
+def saved_events(conn: psycopg.Connection, read_since: timedelta) -> list[dict]:
+    """Return the saved events to read and those read recently, the last saved first."""
+    return conn.execute(
+        f"""
+        SELECT s.*, i.saved_at, i.read_at
+          FROM saved_item i
+          CROSS JOIN LATERAL (SELECT {_SUMMARY_COLUMNS} FROM event_overview e WHERE e.id = i.event_id) s
+         WHERE i.read_at IS NULL OR i.read_at >= now() - %(read_since)s
+         ORDER BY i.saved_at DESC, s.id
+        """,
+        {"read_since": read_since},
+    ).fetchall()

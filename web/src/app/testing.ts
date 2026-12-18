@@ -1,4 +1,12 @@
-import { Bubble, Category, EventDetail, EventSummary, FeedHealth } from './core/api/models';
+import {
+  Bubble,
+  Category,
+  EventDetail,
+  EventSummary,
+  FeedHealth,
+  SavedArticle,
+  SavedEvent,
+} from './core/api/models';
 
 /** Builds an event summary for tests, with sensible defaults. */
 export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummary {
@@ -131,6 +139,27 @@ export function bubble(overrides: Partial<Bubble> = {}): Bubble {
     missed: [
       eventSummary({ id: 'e9', title: 'TikTok fined', source_count: 18, expected_count: 31 }),
     ],
+    ...overrides,
+  };
+}
+
+/** Builds a saved event for tests, still to read. */
+export function savedEvent(overrides: Partial<SavedEvent> = {}): SavedEvent {
+  return { ...eventSummary(), saved_at: '2026-12-17T08:00:00Z', read_at: null, ...overrides };
+}
+
+/** Builds a saved article for tests, still to read. */
+export function savedArticle(overrides: Partial<SavedArticle> = {}): SavedArticle {
+  return {
+    id: 'a2',
+    title: 'Deux casques bleus tués',
+    event_id: 'e1',
+    source_name: 'RFI',
+    country: 'FR',
+    published_at: new Date().toISOString(),
+    main_category: 'world',
+    saved_at: '2026-12-17T09:00:00Z',
+    read_at: null,
     ...overrides,
   };
 }

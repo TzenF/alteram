@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EventSummary } from '../../core/api/models';
@@ -6,7 +8,9 @@ import { CoverageTile } from './coverage-tile';
 
 describe('CoverageTile', () => {
   function render(event: Partial<EventSummary>): HTMLElement {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
     const fixture = TestBed.createComponent(CoverageTile);
     fixture.componentRef.setInput('event', eventSummary(event));
     fixture.detectChanges();
@@ -17,7 +21,9 @@ describe('CoverageTile', () => {
 
   it('is cut at the true coverage, in the colour of the main category', () => {
     const tile = render({ source_count: 3, expected_count: 5, main_category: 'tech' });
-    expect(tile.getAttribute('href')).toBe('/events/e1');
+    expect(tile.querySelector('[data-testid="tile-link"]')?.getAttribute('href')).toBe(
+      '/events/e1',
+    );
     expect(tile.style.getPropertyValue('--covered')).toBe('0.6');
     expect(tile.dataset['category']).toBe('tech');
     expect(tile.textContent).toContain('3 of 5 outlets');

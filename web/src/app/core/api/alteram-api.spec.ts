@@ -65,6 +65,18 @@ describe('AlteramApi', () => {
     http.expectOne('/api/bubble?days=30').flush({});
   });
 
+  it('lists, keeps, marks and removes saved items', () => {
+    api.saved().subscribe();
+    http.expectOne('/api/saved').flush({ events: [], articles: [] });
+    api.save('events', 'e1').subscribe();
+    expect(http.expectOne('/api/saved/events/e1').request.method).toBe('PUT');
+    api.markSavedRead('articles', 'a1').subscribe();
+    const patch = http.expectOne('/api/saved/articles/a1');
+    expect([patch.request.method, patch.request.body]).toEqual(['PATCH', { read: true }]);
+    api.removeSaved('articles', 'a1').subscribe();
+    expect(http.expectOne('/api/saved/articles/a1').request.method).toBe('DELETE');
+  });
+
   it('builds the link that logs a reading', () => {
     expect(api.openArticleUrl('a1')).toBe('/api/articles/a1/open');
   });
