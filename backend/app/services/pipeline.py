@@ -69,7 +69,12 @@ def cluster_pending(conn: psycopg.Connection, batch_size: int = 200) -> int:
     while ids := article_repo.unclustered_articles(conn, settings.embedding_model, batch_size):
         for article_id in ids:
             article_repo.attach_to_event(
-                conn, article_id, settings.embedding_model, settings.event_threshold, settings.event_window
+                conn,
+                article_id,
+                settings.embedding_model,
+                settings.event_threshold,
+                settings.event_cohesion,
+                settings.event_window,
             )
             conn.commit()
         done += len(ids)

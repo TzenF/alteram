@@ -7,7 +7,7 @@ import pytest
 
 from app.adapters import articles as article_repo
 from app.services.pipeline import cluster_pending, embed_pending, fetch_due_feeds
-from tests.factories import add_article, add_source, fake_embed
+from tests.factories import add_article, add_source, blend, fake_embed
 
 
 def events(conn: psycopg.Connection) -> list[set[str]]:
@@ -103,7 +103,7 @@ def test_attaching_an_article_without_embedding_fails(conn):
     add_article(conn, "bbc", "Syria: peacekeepers killed", hours_ago=1)
     article_id = conn.execute("SELECT id FROM article").fetchone()["id"]
     with pytest.raises(psycopg.errors.RaiseException):
-        article_repo.attach_to_event(conn, article_id, "bge-m3", 0.7, timedelta(hours=72))
+        article_repo.attach_to_event(conn, article_id, "bge-m3", 0.7, 0.6, timedelta(hours=72))
 
 
 def test_an_old_article_fetched_late_does_not_join_a_newer_event(conn):
@@ -115,3 +115,54 @@ def test_an_old_article_fetched_late_does_not_join_a_newer_event(conn):
     embed_pending(conn, fake_embed)
     cluster_pending(conn)
     assert len(events(conn)) == 2
+
+
+def test_a_loose_event_does_not_attract_everything_on_its_theme(conn):
+    # Four articles that only share a theme (axis 0): a fifth is at 0.50 from each, 0.63 from the centroid.
+    members = [str(blend((0, 1.0), (i, 1.0))) for i in range(1, 5)]
+    event_id = conn.execute(
+        """
+        INSERT INTO event (model, centroid, first_seen_at, last_seen_at)
+        SELECT 'bge-m3', avg(v), now() - interval '3 hours', now()
+          FROM unnest(%(vectors)s::vector[]) AS v
+        RETURNING id
+        """,
+        {"vectors": members},
+    ).fetchone()["id"]
+    add_source(conn, "wired")
+    add_article(conn, "wired", "AI subject 5", hours_ago=1)
+    embed_pending(conn, lambda texts: [blend((0, 1.0), (5, 1.0)) for _ in texts])
+    article_id = conn.execute("SELECT id FROM article").fetchone()["id"]
+
+    def attach(cohesion: float) -> object:
+        """Attach the article with the given cohesion and return its event."""
+        with conn.transaction(force_rollback=True):
+            return article_repo.attach_to_event(
+                conn, article_id, "bge-m3", 0.6, cohesion, timedelta(hours=72)
+            )
+
+    assert attach(0.0) == event_id
+    assert attach(0.6) != event_id
+
+
+def test_the_next_closest_event_is_taken_when_the_closest_is_too_loose(conn):
+    add_source(conn, "bbc")
+    add_article(conn, "bbc", "Syria: peacekeepers killed", hours_ago=1)
+    embed_pending(conn, fake_embed)
+    article_id = conn.execute("SELECT id FROM article").fetchone()["id"]
+    # A short centroid is the mark of a loose event: same direction, but little in common on average.
+    loose = [v * 0.5 for v in blend((0, 1.0))]
+    tight = blend((0, 0.9), (7, 0.4))
+    ids = [
+        conn.execute(
+            """
+            INSERT INTO event (model, centroid, first_seen_at, last_seen_at)
+            VALUES ('bge-m3', %(centroid)s::vector, now(), now())
+            RETURNING id
+            """,
+            {"centroid": str(centroid)},
+        ).fetchone()["id"]
+        for centroid in (loose, tight)
+    ]
+    chosen = article_repo.attach_to_event(conn, article_id, "bge-m3", 0.7, 0.6, timedelta(hours=72))
+    assert chosen == ids[1]

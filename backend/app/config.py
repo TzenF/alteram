@@ -14,6 +14,8 @@ class Settings:
     embedding_model: str = os.environ.get("EMBEDDING_MODEL", "bge-m3")
     # Grouping rule, chosen in the clustering spike (spikes/README.md).
     event_threshold: float = 0.70
+    # Minimum average similarity with the event's articles: keeps loose events from becoming catch-alls.
+    event_cohesion: float = 0.60
     event_window: timedelta = timedelta(hours=72)
     fetch_interval: timedelta = timedelta(minutes=15)
     user_agent: str = "alteram/0.1 (personal RSS reader)"

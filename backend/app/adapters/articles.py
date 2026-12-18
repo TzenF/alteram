@@ -92,13 +92,20 @@ def unclustered_articles(conn: psycopg.Connection, model: str, limit: int) -> li
 
 
 def attach_to_event(
-    conn: psycopg.Connection, article_id: UUID, model: str, threshold: float, window: timedelta
+    conn: psycopg.Connection,
+    article_id: UUID,
+    model: str,
+    threshold: float,
+    cohesion: float,
+    window: timedelta,
 ) -> UUID:
     """Attach the article to an existing or new event with the SQL grouping rule; return the event id."""
     row = conn.execute(
         """
-        SELECT attach_to_event(%(id)s::uuid, %(model)s, %(threshold)s::real, %(window)s::interval) AS event_id
+        SELECT attach_to_event(
+                   %(id)s::uuid, %(model)s, %(threshold)s::real, %(cohesion)s::real, %(window)s::interval
+               ) AS event_id
         """,
-        {"id": article_id, "model": model, "threshold": threshold, "window": window},
+        {"id": article_id, "model": model, "threshold": threshold, "cohesion": cohesion, "window": window},
     ).fetchone()
     return row["event_id"]

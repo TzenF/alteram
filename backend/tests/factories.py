@@ -23,6 +23,15 @@ def axis(index: int, wobble: float = 0.0) -> list[float]:
     return [v / norm for v in vector]
 
 
+def blend(*parts: tuple[int, float]) -> list[float]:
+    """Return a unit vector mixing several axes, given as (axis, weight) pairs."""
+    vector = [0.0] * DIM
+    for index, weight in parts:
+        vector[index] = weight
+    norm = math.sqrt(sum(v**2 for v in vector))
+    return [v / norm for v in vector]
+
+
 # Fake embedder: the topic word in the title decides the direction of the vector.
 TOPICS = {"Syria": axis(0), "Syrie": axis(0, 0.2), "PSG": axis(1), "Kolinka": axis(2), "iPhone": axis(3)}
 

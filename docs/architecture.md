@@ -34,7 +34,11 @@ propagation visualisation.
 event. Each step is idempotent: if Ollama is down, ingestion keeps going and embeddings catch up. Grouping must run
 one article at a time in time order, so a single worker is the right model. The grouping rule lives only in the SQL
 function `attach_to_event` (centroid = `avg()` of member embeddings, pgvector). Its 72 h window is checked **both
-ways** (migration 003): an old article fetched late must not join a newer event.
+ways** (migration 003): an old article fetched late must not join a newer event. Since migration 006 an article needs
+**two** similarities: 0.70 with the event's centroid, and 0.60 on average with its articles (`event_cohesion`). The
+second one stops loose events from becoming catch-alls; it is the inner product with the centroid, which is exact
+only because embeddings have length 1 and the centroid is never normalised. An embedding model whose vectors are not
+of length 1 would break it.
 
 Coverage indicators are computed **only in the SQL view `event_summary`** (migration 002): counts, countries,
 languages, time span, first publisher, and the title, which is the article **closest to the centroid** (the most
@@ -112,6 +116,7 @@ committed; the front built in demo mode reads it instead of calling the API. No 
 | PostgreSQL + pgvector | Relational + vectors in one database | Separate vector database |
 | Ollama in Docker | Free, local, nothing installed on the host | Paid embedding API |
 | `bge-m3` embeddings, threshold 0.70, 72 h window | Best FR+EN grouping in the spike (16/12/2026) | `qwen3-embedding:0.6b` (3× faster, half the cross-language links) |
+| Average similarity ≥ 0.60 on top of the threshold | 19 of the 20 largest events correct instead of 16 (18/12/2026, `spikes/README.md`) | Threshold 0.72 alone (loses good links, FR+EN first) |
 | Angular | Known; one novelty per project | Svelte, React |
 | PostgreSQL as the work queue, one worker | No extra service; grouping is sequential anyway | Redis + arq (arq is maintenance-only, checked 16/12/2026) |
 

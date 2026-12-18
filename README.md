@@ -34,9 +34,9 @@ flowchart LR
     WEB["Angular"] -->|/api| API
 ```
 
-- **Grouping**: an article joins the closest recent event (cosine similarity ≥ 0.70 with the event's centroid,
-  within 72 hours), otherwise it starts a new one. The rule lives in a single SQL function. Model and threshold
-  were chosen in a spike that compared two models on real feeds (`spikes/README.md`).
+- **Grouping**: an article joins the closest recent event (cosine similarity ≥ 0.70 with the event's centroid
+  and ≥ 0.60 on average with its articles, within 72 hours), otherwise it starts a new one. The rule lives in a
+  single SQL function. Model and thresholds were chosen by measuring on real feeds (`spikes/README.md`).
 - **PostgreSQL is also the work queue**: an article waits until it has an embedding, then an event. If the model
   is down, ingestion goes on and the rest catches up.
 - **Everything runs locally in Docker**, for free: no paid API, no cloud.

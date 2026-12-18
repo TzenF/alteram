@@ -34,6 +34,27 @@ Data and reports go to `spikes/clustering/data/` (git-ignored: they contain arti
 - **Wire-copy detection did not trigger** (0 pairs ≥ 0.95): title + excerpt are rewritten by each outlet. Detecting
   wire copies needs another signal (e.g. near-identical titles or excerpts, agency credits): not solved.
 
+## Grouping quality (18/12/2026): a second condition
+
+9,400 articles (two days) replayed outside the app; the replay gives exactly the app's events at 0.70.
+
+- **Reading the 20 events with the most outlets: 16 correct.** Wrong: a catch-all of 34 articles about AI; a G20
+  summit merged with the next day's EU summit; *Avengers* with *Dune* and wrestling; an Israeli inquiry with protests.
+- **Cause**: the centroid of a loose event is vague, so it attracts anything on its theme and gets vaguer.
+- **Fix**: the article must also have an average similarity of at least 0.60 with the event's articles.
+
+| | 0.70 alone | + average ≥ 0.60 | 0.72 alone |
+|---|---|---|---|
+| Largest 20 events correct | 16 | 19 | not read |
+| Pairs grouped that should be (precision) | 95 % | 96 % | 100 % |
+| Same-story pairs grouped (recall) | 71 % | 70 % | 63 % |
+| Events ≥ 2 outlets, of which FR+EN | 776, 238 | 792, 241 | 749, 224 |
+
+- **Limits**: the AI catch-all shrinks (22 to 9 outlets) but remains; the Israeli event is still mixed; one British plan
+  is still split in two. With the articles of a round in another order, the cost in recall is 4 to 6 points, not 1.
+- **Weak measure**: 205 pairs (0.50 to 0.85 similarity) and 20 events judged by one reader, not blind, and 0.60 was
+  chosen on the same two days. To be read again on later data.
+
 ## Wire copies, other signals (17/12/2026): dropped
 
 Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to decide F5.
