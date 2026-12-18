@@ -16,6 +16,17 @@
   letter-spacing: t.$tracking-tighter;
 }
 
+.demo {
+  margin: 0 0 t.$space-4;
+  padding: t.$space-3 t.$gutter;
+  background: t.$color-pale;
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: t.$underline-offset;
+  }
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;

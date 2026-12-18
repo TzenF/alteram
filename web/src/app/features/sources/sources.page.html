@@ -67,6 +67,8 @@
       </section>
     }
 
-    <app-feed-form [feeds]="feeds()" (added)="reload()" />
+    @if (!readOnly) {
+      <app-feed-form [feeds]="feeds()" (added)="reload()" />
+    }
   }
 }

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FeedHealth } from '../../core/api/models';
+import { DEMO } from '../../core/demo';
 import { CATEGORIES, feedHealth } from '../../testing';
 import { SourcesPage } from './sources.page';
 
@@ -52,6 +53,13 @@ describe('SourcesPage', () => {
     expect(texts(fixture, '[data-testid="spread"]')).toEqual([
       'All your outlets are in the US and the UK',
     ]);
+  });
+
+  it('has no form to add a feed in the online demo', () => {
+    expect(page(render(feeds)).querySelector('app-feed-form')).toBeTruthy();
+    TestBed.resetTestingModule();
+    TestBed.overrideProvider(DEMO, { useValue: { takenAt: new Date() } });
+    expect(page(render(feeds)).querySelector('app-feed-form')).toBeNull();
   });
 
   it('lists the first category by default, and an empty one when asked', () => {

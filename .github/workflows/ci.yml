@@ -39,6 +39,9 @@ jobs:
       - name: Front production build (budgets)
         run: make build-front
 
+      - name: Online demo build
+        run: make build-demo
+
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail=100

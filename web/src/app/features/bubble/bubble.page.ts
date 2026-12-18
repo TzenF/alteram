@@ -5,6 +5,7 @@ import { startWith, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
 import { Bubble } from '../../core/api/models';
 import { Categories } from '../../core/categories';
+import { DEMO } from '../../core/demo';
 import { countryName, languageName, mediaTypeName } from '../../core/format';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
 import { CoverageStory } from '../../shared/coverage-story/coverage-story';
@@ -37,6 +38,9 @@ export const FEW_READINGS = 20;
 export class BubblePage {
   private readonly api = inject(AlteramApi);
   protected readonly categories = inject(Categories);
+
+  /** In the online demo, the readings are made up. */
+  protected readonly sample = inject(DEMO) !== null;
 
   /** The period in days, from the `days` query parameter: 7 or 30. */
   readonly days = input<string | null>(null);

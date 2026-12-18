@@ -19,7 +19,7 @@ export function formatDelay(minutes: number): string {
 }
 
 /** Formats how long ago a date was, relative to `now`: "just now", "12 min ago", "3 h ago", "2 days ago". */
-export function timeAgo(iso: string, now: Date = new Date()): string {
+export function timeAgo(iso: string, now: Date): string {
   const minutes = Math.round((now.getTime() - new Date(iso).getTime()) / 60000);
   if (minutes < 1) {
     return 'just now';

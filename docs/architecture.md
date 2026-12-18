@@ -108,8 +108,23 @@ with the second one (GDELT).
 
 ## Demo (GitHub Pages)
 
-Like Mixin: a local command exports a JSON snapshot (titles, links, sources, indicators; no article text) that is
-committed; the front built in demo mode reads it instead of calling the API. No Ollama in GitHub Actions.
+Like Mixin: a frozen copy of the data, committed, read by the front built in demo mode. No API, no database and no
+Ollama online. Address: https://tzenf.github.io/alteram/.
+
+- **Data**: `make export-demo` (`app/commands/export_demo.py`) calls the API's own route functions and writes their
+  answers to `web/demo/` (about 210 files, 1.7 MB): the event list, completed with the top 15 stories of each category,
+  every event's detail, the sources, the bubble and the saved items. Titles and links only, no excerpt. Each refresh
+  adds about 0.4 MB to the repository: refresh it now and then, not every day.
+- **The author's readings never leave**: the reader is made up (`SAMPLE_READINGS`). `adapters/sample_reader.py` hides
+  `reading` and `saved_item` behind temporary tables of the same name, then makes the transaction read-only, so
+  PostgreSQL itself refuses any write to the real tables.
+- **Front**: `ng build -c production,demo` swaps `demo.providers.ts` for `demo.providers.demo.ts`, which provides
+  `DemoApi` (`core/api/demo-api.ts`, the one exception to "always to `/api/…`") in place of `AlteramApi`, stops the
+  clock (`NOW`) at the time of the copy, and fills `DEMO`, which components read to hide what needs a server. The
+  normal build contains neither the data nor `DemoApi`.
+- **Publication**: `.github/workflows/pages.yml`, on every push to `main`. GitHub Pages has no router: each page has
+  its own copy of `index.html`; a direct link to an event goes through `404.html` (right page, status 404).
+- `make build-demo` builds it locally in `web/dist/demo/browser`, to be served under `/alteram/`.
 
 ## Technical choices
 

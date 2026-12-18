@@ -4,7 +4,11 @@
 
 Alteram is a personal news radar. It follows a list of news outlets from several countries and in several
 languages, groups their articles into **events**, and shows for each story **who covers it, who was first, and
-who doesn't**. Next comes the reader's side: how diverse your own reading is, and which big stories you missed.
+who doesn't**. It also looks at the reader: how diverse your own reading is, and which big stories you missed.
+
+**[Try the online demo](https://tzenf.github.io/alteram/)**: real news, frozen at one moment, seen by a made-up reader.
+
+![The event list: each story is a block cut at the share of outlets that ran it](docs/images/events.jpg)
 
 It is a personal project: I built it to read the news beyond my usual sources, and I am its first user.
 
@@ -16,11 +20,12 @@ It is a personal project: I built it to read the news beyond my usual sources, a
   games and sport, so the list can be read by topic.
 - Embeds every article with a local multilingual model and groups articles about the same story into one event,
   even across languages (a French and an English article on the same strike end up together).
-- Shows the events of the last 48 hours, most covered first, each with a **coverage strip**: one square per
-  outlet that follows this kind of story, filled if it covered it. A music magazine is not expected to cover a
-  summit.
+- Shows the events of the last 48 hours, most covered first, each as a **block cut at its true coverage**: solid
+  for the outlets that ran it, pale for those that follow this kind of story and had nothing. A music magazine is
+  not expected to cover a summit.
 - Event page: the outlets that covered it, in order, with their delay after the first one, and the followed
   outlets with no article in their feed.
+- My bubble: which outlets you open, what you read against what is published, and the big stories you missed.
 - Read later: keep a story or an article from any page; opening a saved article counts as a reading.
 - Source page: which feeds answer, which fail, and how much each one brings in.
 
@@ -69,6 +74,7 @@ http://127.0.0.1:8001/docs.
 make test      # backend (pytest, on a separate test database) and front (Vitest)
 make lint      # ruff, docstrings included
 make down      # stop everything, data is kept
+make export-demo  # refresh the online demo's data from the local database
 ```
 
 ## Stack
@@ -85,4 +91,4 @@ Vitest; CI on GitHub Actions.
 
 ## Status
 
-V1 in progress: ingestion, read API and front are done; the online demo comes next.
+V1 and V2 are done, V3 is under way: new design and read later done; recommendations and accounts to come.

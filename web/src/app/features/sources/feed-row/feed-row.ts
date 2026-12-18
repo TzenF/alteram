@@ -10,6 +10,7 @@ import {
 import { AlteramApi } from '../../../core/api/alteram-api';
 import { FeedHealth } from '../../../core/api/models';
 import { Categories } from '../../../core/categories';
+import { DEMO, NOW } from '../../../core/demo';
 import { timeAgo } from '../../../core/format';
 import { CategoryPicker } from '../../../shared/category-picker/category-picker';
 
@@ -24,6 +25,10 @@ import { CategoryPicker } from '../../../shared/category-picker/category-picker'
 export class FeedRow {
   private readonly api = inject(AlteramApi);
   private readonly categories = inject(Categories);
+  private readonly now = inject(NOW);
+
+  /** The online demo cannot change a feed. */
+  protected readonly readOnly = inject(DEMO) !== null;
 
   readonly feed = input.required<FeedHealth>();
 
@@ -49,7 +54,7 @@ export class FeedRow {
   /** When the feed was last fetched, in words. */
   protected readonly lastFetch = computed(() => {
     const date = this.feed().last_fetched_at;
-    return date ? `read ${timeAgo(date)}` : 'not read yet';
+    return date ? `read ${timeAgo(date, this.now())}` : 'not read yet';
   });
 
   /** The feed's other categories, as labels. */

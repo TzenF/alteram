@@ -1,0 +1,72 @@
+import json
+from pathlib import Path
+
+import psycopg
+import pytest
+
+from app.commands import export_demo
+from app.commands.export_demo import build, write
+
+
+@pytest.fixture
+def sample(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give the sample reader outlets and ranks that exist in the small test world."""
+    monkeypatch.setattr(export_demo, "SAMPLE_READINGS", {"rfi": 2, "unknown": 3})
+    monkeypatch.setattr(export_demo, "SAVED_EVENTS", (0, 99))
+    monkeypatch.setattr(export_demo, "READ_EVENTS", (1,))
+    monkeypatch.setattr(export_demo, "SAVED_ARTICLES", (0,))
+
+
+def test_files_have_the_same_content_as_the_api(client, world, sample, tmp_path: Path):
+    events = client.get("/api/events").json()
+    detail = client.get(f"/api/events/{events[0]['id']}").json()
+    write(build(world), tmp_path)
+
+    def read(path: str):
+        """Read one of the files written."""
+        return json.loads((tmp_path / path).read_text())
+
+    assert {e["id"] for e in read("events.json")} == {e["id"] for e in events}
+    assert read("events.json")[0] == events[0]
+    assert read(f"events/{events[0]['id']}.json") == detail
+    assert read("sources.json") == client.get("/api/sources").json()
+    assert read("categories.json") == client.get("/api/categories").json()
+    assert sorted(read("filters.json")[events[0]["id"]]) == [
+        ["FR", "fr", "newspaper"],
+        ["GB", "en", "newspaper"],
+        ["US", "en", "newspaper"],
+    ]
+
+
+def test_the_real_reader_is_neither_exported_nor_changed(client, world, sample):
+    real = world.execute("SELECT id FROM article WHERE title = 'PSG win the cup'").fetchone()["id"]
+    client.put(f"/api/saved/articles/{real}")
+    client.get(f"/api/articles/{real}/open", follow_redirects=False)
+    tables = "SELECT * FROM public.reading", "SELECT * FROM public.saved_item"
+    before = [world.execute(query).fetchall() for query in tables]
+    files = build(world)
+    assert files["bubble-7.json"].opened == ["rfi"]
+    assert files["bubble-7.json"].reading_count == 2
+    saved = files["saved.json"]["items"]
+    assert [e.read_at is None for e in saved.events] == [True, False]
+    assert real not in [a.id for a in saved.articles]
+    assert [world.execute(query).fetchall() for query in tables] == before
+
+
+def test_the_database_refuses_any_other_write_during_the_export(world, sample, monkeypatch):
+    def write_something(conn: psycopg.Connection, *_: object) -> None:
+        """Try to change a real table."""
+        conn.execute("DELETE FROM public.reading")
+
+    monkeypatch.setattr(export_demo.sample_reader, "add_readings", write_something)
+    with pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
+        build(world)
+
+
+def test_a_new_copy_replaces_the_previous_one(world, sample, tmp_path: Path):
+    files = build(world)
+    (tmp_path / "events").mkdir()
+    (tmp_path / "events" / "old.json").write_text("{}")
+    write(files, tmp_path)
+    assert not (tmp_path / "events" / "old.json").exists()
+    assert not any("excerpt" in path.read_text() for path in tmp_path.rglob("*.json"))

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { DEMO } from '../../core/demo';
 import { CATEGORIES, bubble } from '../../testing';
 import { BubblePage } from './bubble.page';
 
@@ -44,6 +45,19 @@ describe('BubblePage', () => {
     expect(text(fixture, 'concentration')).toBe('Two outlets make up 75 % of your reading');
     const missed = page(fixture).querySelector('[data-testid="coverage-tile"]');
     expect(missed?.textContent).toContain('TikTok fined');
+  });
+
+  it('says that the readings are made up in the online demo only', () => {
+    const fixture = render();
+    http.expectOne('/api/bubble?days=7').flush(bubble());
+    fixture.detectChanges();
+    expect(text(fixture, 'sample-reader')).toBeUndefined();
+    TestBed.resetTestingModule();
+    TestBed.overrideProvider(DEMO, { useValue: { takenAt: new Date() } });
+    const demo = render();
+    http.expectOne('/api/bubble?days=7').flush(bubble());
+    demo.detectChanges();
+    expect(text(demo, 'sample-reader')).toContain('These readings are made up');
   });
 
   it('says which topics are read too much and too little', () => {

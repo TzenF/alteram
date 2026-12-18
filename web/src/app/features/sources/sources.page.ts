@@ -4,6 +4,7 @@ import { switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
 import { FeedHealth } from '../../core/api/models';
 import { Categories } from '../../core/categories';
+import { DEMO } from '../../core/demo';
 import { countryName, languageName, mediaTypeName } from '../../core/format';
 import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
 import { ShareBlocks } from '../../shared/share-blocks/share-blocks';
@@ -24,6 +25,9 @@ import { categoryCounts, countOutlets, countrySpread, outletsIn } from './source
 export class SourcesPage {
   private readonly api = inject(AlteramApi);
   protected readonly categories = inject(Categories);
+
+  /** The online demo cannot add a feed. */
+  protected readonly readOnly = inject(DEMO) !== null;
 
   /** The category to list, from the `category` query parameter; the first one by default. */
   readonly category = input<string | null>(null);

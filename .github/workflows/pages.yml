@@ -1,0 +1,49 @@
+# Publishes the online demo (GitHub Pages): the front in demo mode, with the data committed in web/demo.
+# One-off setting in the repository: Settings > Pages > Source: GitHub Actions.
+name: Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publication at a time; one in progress is never cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXEC_FLAGS: -T # no terminal in CI
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the front's container
+        run: docker compose up -d --build --no-deps web
+
+      - name: Build the demo
+        run: make build-demo
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist/demo/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

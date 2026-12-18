@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FeedHealth } from '../../../core/api/models';
+import { DEMO } from '../../../core/demo';
 import { CATEGORIES, feedHealth } from '../../../testing';
 import { FeedRow } from './feed-row';
 
@@ -44,6 +45,13 @@ describe('FeedRow', () => {
     expect(inactive.get('toggle-active')?.textContent).toContain('Reactivate');
     inactive.click('toggle-active');
     expect(http.expectOne('/api/feeds/f1').request.body).toEqual({ active: true });
+  });
+
+  it('cannot be changed in the online demo', () => {
+    TestBed.overrideProvider(DEMO, { useValue: { takenAt: new Date() } });
+    const { get } = render(feedHealth());
+    expect(get('edit-categories')).toBeNull();
+    expect(get('toggle-active')).toBeNull();
   });
 
   it('edits the categories, and names the ones other than the listed one', () => {

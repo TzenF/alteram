@@ -25,7 +25,7 @@ The name comes from *audi alteram partem*, "hear the other side".
 | Profile | Need | Access |
 |---|---|---|
 | Reader (the author, first user) | follow the news across many outlets, see blind spots, see her own bubble | full local version |
-| Portfolio visitor | understand the idea and browse real events | online demo, read-only snapshot, no account |
+| Portfolio visitor | understand the idea and browse real events | online demo, frozen copy, no account |
 
 Single user in V1: no accounts, no login.
 
@@ -105,7 +105,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 |---|---|---|
 | F17 | Source health page, one row per feed: outlet, categories, last fetch, last error, articles in the last 24 h | V1 |
 | F18 | Add a feed (checked first), deactivate it or change its categories from the Sources page; `make export-sources` writes the database back to the CSV | V2, done (17/12/2026) |
-| F19 | Online demo on GitHub Pages from a committed JSON snapshot | V1 |
+| F19 | Online demo on GitHub Pages from a committed JSON snapshot, seen by a made-up reader: never the author's readings | V1, built (18/12/2026), to be published |
 
 ### V3
 
@@ -114,7 +114,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F21 | Visual redesign: give Alteram its own identity (today: a clean but generic editorial look), via mockups first, then `docs/design.md` and the components | V3, done (18/12/2026) |
 | F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) and is marked read; what was read stays listed 30 days | V3, done (18/12/2026) |
 | F23 | Recommendations from the bubble: suggest events and outlets the reader under-reads (countries, languages, media types, categories where reading share ≪ available share, § 5), each with the reason shown ("you read 2 % of German outlets, 11 % available") | V3 |
-| F24 | Accounts: several readers, each with their own readings, saved items and bubble; sign-in. Ends "single user, no login": to plan before F22/F23 store per-reader data | V3 |
+| F24 | Accounts: several readers, each with their own readings, saved items and bubble; sign-in. Ends "single user, no login": evaluated 18/12/2026: feasible locally without a new dependency, but invisible to a portfolio visitor and useless without a second reader, so after the demo | V3 |
 
 ## 5. Indicators
 
@@ -318,7 +318,7 @@ stateDiagram-v2
 | 2 | Read API: events, event detail, who doesn't, first publisher, readings, source health | done (16/12/2026) |
 | 3 | Angular front: event list, event page, source health | done (16/12/2026) |
 | 4 | README and CI | done (16/12/2026) |
-| 4b | Demo snapshot and GitHub Pages | postponed by the author (16/12/2026) |
+| 4b | Demo snapshot and GitHub Pages (F19) | built (18/12/2026), to be published |
 | 4c | Outlets, feeds and categories: 98 outlets, 183 feeds, category filter | done (17/12/2026) |
 | 5 | V2: bubble page and missed big stories | done (17/12/2026) |
 | 6 | V2: filters by country / language / media type | done (17/12/2026) |

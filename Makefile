@@ -4,7 +4,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint format psql sources export-sources models reset-db
+.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo models reset-db
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
@@ -27,6 +27,11 @@ test-front:  ## Angular tests (Vitest)
 build-front: ## Production build of the front (checks budgets, 4 kB of style per component)
 	$(EXEC) web npx ng build
 
+# GitHub Pages has no router: each page gets its own copy of index.html, and 404.html answers for the events.
+build-demo:  ## Build the online demo in web/dist/demo/browser (data in web/demo, see export-demo)
+	$(EXEC) web sh -c "npx ng build -c production,demo && cd dist/demo/browser && \
+		for page in later bubble sources 404; do cp index.html \$$page.html; done"
+
 lint:        ## Check style and docstrings
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."
 
@@ -42,6 +47,9 @@ sources:     ## Load or update outlets, feeds and categories from db/seeds/feeds
 export-sources: ## Rewrite db/seeds/feeds.csv from the database (after changes made in the interface)
 	$(COMPOSE) exec -T api python -m app.commands.export_feeds > db/seeds/feeds.csv.tmp
 	mv db/seeds/feeds.csv.tmp db/seeds/feeds.csv
+
+export-demo: ## Refresh the online demo's data in web/demo (a copy of the database, seen by a made-up reader)
+	$(COMPOSE) run --rm --no-deps -T -v "$(CURDIR)/web/demo:/demo" api python -m app.commands.export_demo /demo
 
 models:      ## Download the embedding model into the Ollama volume
 	$(EXEC) ollama ollama pull bge-m3

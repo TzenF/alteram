@@ -24,6 +24,8 @@ change the layout instead.
 - **Sources** keeps its categories in display order, never by size: a change must not move what is being edited.
   Failing feeds are in white on ink, with the reason in words (`feedProblem`). A whole cut between its parts
   (outlets of My bubble, countries of Sources) is `shared/share-blocks`.
+- **The online demo** says what it is in one plain sentence on a pale strip under the menu, and on My bubble that the
+  readings are made up.
 - **Buttons inside a block** ("Read later") are plain underlined text in the block's colour (`m.text-button`); what
   the reader kept is marked in yellow (`m.marked`), their colour. The title's link covers the block (`m.block-link`)
   and the buttons sit above it (`m.above-link`): never a button inside a link.

@@ -13,6 +13,12 @@
     <a routerLink="/sources" routerLinkActive="active" ariaCurrentWhenActive="page">Sources</a>
   </nav>
 </header>
+@if (demo; as d) {
+  <p class="demo" data-testid="demo">
+    Demo: the news as it was on {{ d.takenAt | date: 'd MMMM y' }}, seen by a made-up reader.
+    <a href="https://github.com/TzenF/alteram">How it works and the code, on GitHub</a>
+  </p>
+}
 <main>
   <router-outlet />
 </main>

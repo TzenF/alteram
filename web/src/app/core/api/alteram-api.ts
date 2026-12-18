@@ -18,7 +18,7 @@ import {
 /** Client for the Alteram API: the only place where the front calls HTTP. */
 @Injectable({ providedIn: 'root' })
 export class AlteramApi {
-  private readonly http = inject(HttpClient);
+  protected readonly http = inject(HttpClient);
 
   /** Lists the events active in the last `hours` that match the filters, most covered first. */
   events(filters: EventFilters = {}, hours = 48): Observable<EventSummary[]> {

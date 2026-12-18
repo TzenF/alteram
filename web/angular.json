@@ -54,6 +54,27 @@
               ],
               "outputHashing": "all"
             },
+            "demo": {
+              "baseHref": "/alteram/",
+              "outputPath": "dist/demo",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/demo.providers.ts",
+                  "with": "src/app/demo.providers.demo.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "demo",
+                  "output": "demo"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

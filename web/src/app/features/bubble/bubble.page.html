@@ -18,6 +18,11 @@
             {{ b.reading_count }} {{ b.reading_count === 1 ? 'article' : 'articles' }} read in
             {{ period() }} days.
           </p>
+          @if (sample) {
+            <p class="warning" data-testid="sample-reader">
+              These readings are made up, to show the page. The outlets and stories are real.
+            </p>
+          }
           @if (few()) {
             <p class="warning" data-testid="few-readings">
               Too few to mean much: wait for a few dozen. Every article opened from Alteram counts.

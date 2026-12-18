@@ -48,6 +48,20 @@ def recent_events(
     ).fetchall()
 
 
+def filter_values(conn: psycopg.Connection, event_ids: list[UUID]) -> dict[UUID, list[list[str]]]:
+    """Return, for each event, the country, language and media type of its articles (used by the filters)."""
+    rows = conn.execute(
+        """
+        SELECT a.event_id, json_agg(DISTINCT jsonb_build_array(s.country, a.language, s.media_type)) AS values
+          FROM article a JOIN source s ON s.id = a.source_id
+         WHERE a.event_id = ANY(%(ids)s::uuid[])
+         GROUP BY a.event_id
+        """,
+        {"ids": event_ids},
+    ).fetchall()
+    return {row["event_id"]: row["values"] for row in rows}
+
+
 def event_summary(conn: psycopg.Connection, event_id: UUID) -> dict | None:
     """Return one event's summary, or None if it does not exist."""
     return conn.execute(
