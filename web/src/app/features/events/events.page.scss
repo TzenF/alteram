@@ -75,26 +75,15 @@ app-event-filters {
 }
 
 .tiles {
-  display: grid;
-  gap: t.$space-2;
+  @include m.tiles;
   padding-top: t.$space-2;
-
-  @media (min-width: t.$breakpoint-md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .rest {
   padding: t.$space-12 t.$gutter t.$space-20;
 
   ol {
-    @include m.plain-list;
-    display: grid;
-    gap: t.$space-10 t.$space-8;
-
-    @media (min-width: t.$breakpoint-md) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    @include m.stories;
   }
 }
 

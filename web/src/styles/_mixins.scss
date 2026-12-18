@@ -151,3 +151,36 @@
     }
   }
 }
+
+/// The top of a page: its giant title, with a few facts beside it.
+@mixin page-head {
+  display: grid;
+  gap: t.$space-6 t.$space-12;
+  padding: t.$space-10 t.$gutter t.$space-12;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+/// Coverage tiles, two per row.
+@mixin tiles {
+  display: grid;
+  gap: t.$space-2;
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/// Smaller stories, three per row.
+@mixin stories {
+  @include plain-list;
+  display: grid;
+  gap: t.$space-10 t.$space-8;
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -23,42 +23,67 @@ describe('BubblePage', () => {
 
   const page = (fixture: ReturnType<typeof render>) => fixture.nativeElement as HTMLElement;
 
-  it('shows the diversity, the outlets read, the comparison and the missed stories', () => {
+  const text = (fixture: ReturnType<typeof render>, testid: string) =>
+    page(fixture)
+      .querySelector(`[data-testid="${testid}"]`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+
+  it('cuts the followed outlets between those opened and the others', () => {
     const fixture = render();
     http.expectOne('/api/bubble?days=7').flush(bubble());
     fixture.detectChanges();
-    expect(page(fixture).querySelector('[data-testid="diversity"]')?.textContent).toBe('23');
-    expect(page(fixture).querySelector('[data-testid="outlets-read"]')?.textContent).toBe('3');
-    const labels = Array.from(
-      page(fixture).querySelectorAll('app-share-bars')[0].querySelectorAll('.name'),
-    );
-    expect(labels.map((l) => l.textContent)).toEqual(['World', 'No category', 'Tech']);
-    expect(page(fixture).querySelectorAll('[data-testid="top-outlet"]').length).toBe(2);
-    const missed = page(fixture).querySelector('[data-testid="missed-event"]');
+    expect(text(fixture, 'title')).toBe('You opened 3 of your 5 outlets');
+    const cut = page(fixture).querySelector<HTMLElement>('[data-testid="cut"]')!;
+    expect(cut.style.getPropertyValue('--covered')).toBe('0.6');
+    const names = (testid: string) =>
+      Array.from(cut.querySelectorAll(`[data-testid="${testid}"]`)).map((li) => li.textContent);
+    expect(names('opened')).toEqual(['RFI', 'Libération', 'The Guardian']);
+    expect(names('not-opened')).toEqual(['BBC News', 'Wired']);
+    expect(text(fixture, 'diversity')).toBe('23');
+    expect(text(fixture, 'concentration')).toBe('Two outlets make up 75 % of your reading');
+    const missed = page(fixture).querySelector('[data-testid="coverage-tile"]');
     expect(missed?.textContent).toContain('TikTok fined');
-    expect(missed?.getAttribute('href')).toBe('/events/e9');
+  });
+
+  it('says which topics are read too much and too little', () => {
+    const fixture = render();
+    const share = (key: string, read_share: number, available_share: number) => ({
+      key,
+      read_share,
+      available_share,
+      readings: 0,
+    });
+    const categories = [share('tech', 0.6, 0.1), share('world', 0.4, 0.4), share('music', 0, 0.5)];
+    http.expectOne('/api/bubble?days=7').flush(bubble({ reading_count: 40, categories }));
+    fixture.detectChanges();
+    expect(text(fixture, 'gap-title')).toBe('You read a lot of tech, and no music');
+    expect(text(fixture, 'few-readings')).toBeUndefined();
   });
 
   it('warns while there are few readings, and loads the 30-day period on request', () => {
     const fixture = render('30');
     http.expectOne('/api/bubble?days=30').flush(bubble({ days: 30 }));
     fixture.detectChanges();
-    expect(page(fixture).querySelector('[data-testid="few-readings"]')?.textContent).toContain(
-      'Only 4 readings',
-    );
+    expect(text(fixture, 'reading-count')).toBe('4 articles read in 30 days.');
+    expect(text(fixture, 'few-readings')).toContain('Too few to mean much');
+    expect(text(fixture, 'gap-title')).toBe('What you read, against what is published');
     const current = Array.from(
       page(fixture).querySelectorAll('[data-testid="period-link"]'),
     ).filter((a) => a.getAttribute('aria-current') === 'page');
     expect(current.map((a) => a.textContent?.trim())).toEqual(['Last 30 days']);
   });
 
-  it('shows a dash when nothing was read', () => {
+  it('leaves out what cannot be measured when nothing was read', () => {
     const fixture = render();
     http
       .expectOne('/api/bubble?days=7')
-      .flush(bubble({ reading_count: 0, outlets_read: 0, diversity: null, top_outlets: [] }));
+      .flush(bubble({ reading_count: 0, opened: [], diversity: null, top_outlets: [] }));
     fixture.detectChanges();
-    expect(page(fixture).querySelector('[data-testid="diversity"]')?.textContent).toBe('–');
+    expect(text(fixture, 'title')).toBe('You opened 0 of your 2 outlets');
+    for (const testid of ['diversity', 'concentration', 'gap-title']) {
+      expect(text(fixture, testid)).toBeUndefined();
+    }
   });
 
   it('shows an error when the API does not answer', () => {

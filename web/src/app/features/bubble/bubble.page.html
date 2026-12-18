@@ -1,24 +1,3 @@
-<header class="top">
-  <h1 class="headline">My bubble</h1>
-  <nav class="period" aria-label="Period">
-    <a
-      routerLink="/bubble"
-      [class.active]="period() === 7"
-      [attr.aria-current]="period() === 7 ? 'page' : null"
-      data-testid="period-link"
-      >Last 7 days</a
-    >
-    <a
-      routerLink="/bubble"
-      [queryParams]="{ days: 30 }"
-      [class.active]="period() === 30"
-      [attr.aria-current]="period() === 30 ? 'page' : null"
-      data-testid="period-link"
-      >Last 30 days</a
-    >
-  </nav>
-</header>
-
 @switch (bubble().state) {
   @case ('loading') {
     <p class="notice" data-testid="loading">Measuring your bubble…</p>
@@ -29,96 +8,121 @@
     </p>
   }
   @default {
-    @if (bubble(); as request) {
-      @if (request.state === 'ready') {
-        @let b = request.value;
-        @if (b.reading_count < fewReadings) {
-          <p class="warning" data-testid="few-readings">
-            Only {{ b.reading_count }} {{ b.reading_count === 1 ? 'reading' : 'readings' }} in this
-            period: these figures will mean something after a few dozen. Every article opened from
-            Alteram counts.
+    @if (data(); as b) {
+      <header class="top">
+        <h1 class="headline" data-testid="title">
+          You opened {{ b.opened.length }} of your {{ followed() }} outlets
+        </h1>
+        <div>
+          <p class="count" data-testid="reading-count">
+            {{ b.reading_count }} {{ b.reading_count === 1 ? 'article' : 'articles' }} read in
+            {{ period() }} days.
           </p>
-        }
-
-        <dl class="figures">
-          <div>
-            <dt>diversity, out of 100</dt>
-            <dd data-testid="diversity">{{ b.diversity === null ? '–' : score(b.diversity) }}</dd>
-          </div>
-          <div>
-            <dt>articles read</dt>
-            <dd>{{ b.reading_count }}</dd>
-          </div>
-          <div>
-            <dt>of {{ b.outlets_followed }} outlets read</dt>
-            <dd data-testid="outlets-read">{{ b.outlets_read }}</dd>
-          </div>
-        </dl>
-        <p class="explain">
-          Diversity is 0 when you read a single outlet and 100 when you read every followed outlet
-          equally.
-        </p>
-
-        <div class="columns">
-          <section aria-labelledby="compare-title">
-            <h2 id="compare-title" class="section-title">
-              What you read, against what was published
-            </h2>
-            <p class="legend">
-              <span class="key read"></span> your readings
-              <span class="key available"></span> articles available
+          @if (few()) {
+            <p class="warning" data-testid="few-readings">
+              Too few to mean much: wait for a few dozen. Every article opened from Alteram counts.
             </p>
-            <h3 class="dimension">Categories</h3>
-            <app-share-bars [shares]="b.categories" [label]="categoryLabel" />
-            <h3 class="dimension">Countries</h3>
-            <app-share-bars [shares]="b.countries" [label]="countryLabel" />
-            <h3 class="dimension">Languages</h3>
-            <app-share-bars [shares]="b.languages" [label]="languageLabel" />
-            <h3 class="dimension">Media types</h3>
-            <app-share-bars [shares]="b.media_types" [label]="mediaTypeLabel" />
-          </section>
-
-          <aside>
-            <section aria-labelledby="top-title">
-              <h2 id="top-title" class="section-title">Most read outlets</h2>
-              @if (b.top_outlets.length) {
-                <ol class="top-outlets">
-                  @for (outlet of b.top_outlets; track outlet.name) {
-                    <li data-testid="top-outlet">
-                      <span>{{ outlet.name }}</span>
-                      <span class="share">{{ percent(outlet.share) }}</span>
-                    </li>
-                  }
-                </ol>
-              } @else {
-                <p class="empty">Nothing read in this period.</p>
-              }
-            </section>
-
-            <section aria-labelledby="missed-title">
-              <h2 id="missed-title" class="section-title">Big stories you missed</h2>
-              <p class="legend">
-                Covered by at least 5 outlets, and you opened none of their articles.
-              </p>
-              <ol class="missed">
-                @for (event of b.missed; track event.id) {
-                  <li>
-                    <a [routerLink]="['/events', event.id]" data-testid="missed-event">{{
-                      event.title
-                    }}</a>
-                    <app-coverage-strip
-                      [covered]="event.source_count"
-                      [total]="event.expected_count"
-                    />
-                  </li>
-                } @empty {
-                  <li class="empty">None: you followed every big story.</li>
-                }
-              </ol>
-            </section>
-          </aside>
+          }
+          <nav class="period" aria-label="Period">
+            <a
+              routerLink="/bubble"
+              [class.active]="period() === 7"
+              [attr.aria-current]="period() === 7 ? 'page' : null"
+              data-testid="period-link"
+              >Last 7 days</a
+            >
+            <a
+              routerLink="/bubble"
+              [queryParams]="{ days: 30 }"
+              [class.active]="period() === 30"
+              [attr.aria-current]="period() === 30 ? 'page' : null"
+              data-testid="period-link"
+              >Last 30 days</a
+            >
+          </nav>
         </div>
+      </header>
+
+      <app-outlet-cut [opened]="b.opened" [notOpened]="b.not_opened" />
+
+      @if (concentration(); as main) {
+        <section class="block">
+          <h2 class="section-title" data-testid="concentration">{{ main.title }}</h2>
+          <app-outlet-blocks [concentration]="main" />
+        </section>
       }
+
+      @if (b.diversity !== null) {
+        <section class="block diversity">
+          <p class="score" data-testid="diversity">{{ score(b.diversity) }}</p>
+          <div>
+            <h2>Reading diversity, out of 100</h2>
+            <p>
+              0 means you read a single outlet, 100 means you read all {{ followed() }} equally.
+            </p>
+          </div>
+        </section>
+      }
+
+      @if (b.reading_count) {
+        <section class="block">
+          @if (gap(); as g) {
+            <h2 class="section-title" data-testid="gap-title">
+              You read a lot of {{ topic(g.over.key) }}, and
+              {{ g.under.read_share ? 'little' : 'no' }}
+              {{ topic(g.under.key) }}
+            </h2>
+            <app-topic-blocks [gap]="g" [label]="categoryLabel" />
+          } @else {
+            <h2 class="section-title" data-testid="gap-title">
+              What you read, against what is published
+            </h2>
+          }
+          <p class="legend">
+            Top bar: your reading. Grey bar: what your outlets published. The figure is the gap, in
+            points.
+          </p>
+          <div class="dimensions">
+            <div>
+              <h3>Categories</h3>
+              <app-share-bars [shares]="b.categories" [label]="categoryLabel" [coloured]="true" />
+            </div>
+            <div>
+              <h3>Countries</h3>
+              <app-share-bars [shares]="b.countries" [label]="countryLabel" />
+              <h3>Languages</h3>
+              <app-share-bars [shares]="b.languages" [label]="languageLabel" />
+              <h3>Media types</h3>
+              <app-share-bars [shares]="b.media_types" [label]="mediaTypeLabel" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <section class="missed" aria-labelledby="missed-title">
+        <div class="missed-head">
+          <h2 id="missed-title" class="section-title">Big stories you missed</h2>
+          <p>
+            {{
+              b.missed.length
+                ? 'At least 5 outlets ran them, and you opened none of their articles.'
+                : 'None: you followed every story that at least 5 outlets ran.'
+            }}
+          </p>
+        </div>
+        <div class="tiles">
+          @for (event of b.missed.slice(0, 4); track event.id) {
+            <app-coverage-tile [event]="event" />
+          }
+        </div>
+        @if (b.missed.length > 4) {
+          <ul class="stories">
+            @for (event of b.missed.slice(4); track event.id) {
+              <li><app-coverage-story [event]="event" /></li>
+            }
+          </ul>
+        }
+      </section>
     }
   }
 }

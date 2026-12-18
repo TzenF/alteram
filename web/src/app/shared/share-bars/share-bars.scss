@@ -2,53 +2,47 @@
 @use 'mixins' as m;
 
 ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include m.plain-list;
 }
 
 li {
   display: grid;
-  grid-template-columns: minmax(0, t.$label-width) minmax(0, 1fr) auto;
+  grid-template-columns: t.$label-width minmax(0, 1fr) t.$space-12;
   align-items: center;
   gap: t.$space-4;
   padding: t.$space-2 0;
-  border-bottom: t.$rule solid t.$color-rule;
 }
 
 .name {
-  font-size: t.$text-sm;
+  font-weight: t.$weight-semibold;
+  line-height: t.$leading-snug;
   overflow-wrap: anywhere;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
 }
 
 .bars {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: t.$dot-gap;
 }
 
 .bar {
   display: block;
-  height: t.$dot-size;
-  min-width: t.$rule;
+  height: t.$bar-height;
 }
 
 .read {
-  background: t.$color-accent;
+  background: t.$color-category;
 }
 
 .available {
-  border: t.$dot-border solid t.$color-absent;
+  background: t.$color-rule;
 }
 
-.figures {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-variant-numeric: tabular-nums;
-  font-size: t.$text-sm;
-}
-
-.available-share {
-  @include m.meta;
+.gap {
+  font-size: t.$text-lg;
+  font-weight: t.$weight-heavy;
+  text-align: right;
 }

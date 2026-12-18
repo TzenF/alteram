@@ -1,0 +1,30 @@
+<div
+  class="cut"
+  [class.low]="share() < 0.13"
+  [class.half]="share() > 0.3"
+  [style.--covered]="share()"
+  data-testid="cut"
+>
+  <section class="covered" aria-labelledby="opened-title">
+    <h2 id="opened-title">
+      <b>{{ opened().length }}</b> opened
+    </h2>
+    <ul class="opened">
+      @for (name of opened(); track name) {
+        <li data-testid="opened">{{ name }}</li>
+      }
+    </ul>
+  </section>
+  @if (notOpened().length) {
+    <section class="missing" aria-labelledby="not-opened-title">
+      <h2 id="not-opened-title">
+        <b>{{ notOpened().length }}</b> not opened
+      </h2>
+      <ul class="not-opened">
+        @for (name of notOpened(); track name) {
+          <li data-testid="not-opened">{{ name }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

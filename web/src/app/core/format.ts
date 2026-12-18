@@ -5,11 +5,6 @@ export function languageName(code: string): string {
   return LANGUAGES[code] ?? code.toUpperCase();
 }
 
-/** Joins language codes into readable names: "English, French". */
-export function languageList(codes: string[]): string {
-  return codes.map(languageName).join(', ');
-}
-
 /** Formats a delay in minutes after the first publisher: "first", "+45 min", "+2 h 05". */
 export function formatDelay(minutes: number): string {
   if (minutes <= 0) {
@@ -64,4 +59,13 @@ export function countryInSentence(code: string): string {
   return ['AE', 'CZ', 'GB', 'NL', 'PH', 'US'].includes(code)
     ? `the ${countryName(code)}`
     : countryName(code);
+}
+
+/** Formats a gap between two shares in whole points, with its sign: "+19", "−8", "0". */
+export function signedPoints(gap: number): string {
+  const points = Math.round(gap * 100);
+  if (points === 0) {
+    return '0';
+  }
+  return points > 0 ? `+${points}` : `−${-points}`;
 }

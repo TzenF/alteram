@@ -11,14 +11,7 @@
 }
 
 .top {
-  display: grid;
-  gap: t.$space-6 t.$space-12;
-  padding: t.$space-10 t.$gutter t.$space-12;
-
-  @media (min-width: t.$breakpoint-lg) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-    align-items: end;
-  }
+  @include m.page-head;
 }
 
 .headline {

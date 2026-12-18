@@ -1,0 +1,8 @@
+<ul>
+  @for (block of blocks(); track block.name) {
+    <li [class.main]="block.main" [style.--covered]="block.share" data-testid="outlet-block">
+      <p class="share">{{ percent(block.share) }}</p>
+      <p class="name">{{ block.name }}</p>
+    </li>
+  }
+</ul>

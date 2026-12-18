@@ -11,7 +11,7 @@ from app.adapters import bubble as bubble_repo
 from app.adapters import events as event_repo
 from app.api.deps import get_conn
 from app.api.schemas import Bubble, EventSummary, OutletReadingOut, ShareOut
-from app.domain.bubble import compare, diversity, top_outlets
+from app.domain.bubble import compare, diversity, split_outlets, top_outlets
 
 router = APIRouter(prefix="/api/bubble", tags=["bubble"])
 
@@ -30,6 +30,7 @@ def get_bubble(
     available = bubble_repo.available_profile(conn, since)
     per_outlet = {name: int(n) for name, n in read.get("outlet", {}).items()}
     followed = bubble_repo.followed_outlets(conn)
+    opened, not_opened = split_outlets(per_outlet, followed)
 
     def shares(dimension: str) -> list[ShareOut]:
         """Compare readings and available articles along one dimension."""
@@ -39,9 +40,9 @@ def get_bubble(
     return Bubble(
         days=days,
         reading_count=sum(per_outlet.values()),
-        outlets_read=len(per_outlet),
-        outlets_followed=followed,
-        diversity=diversity(list(per_outlet.values()), followed),
+        opened=opened,
+        not_opened=not_opened,
+        diversity=diversity(list(per_outlet.values()), len(followed)),
         top_outlets=[OutletReadingOut(**asdict(o)) for o in top_outlets(per_outlet)],
         categories=shares("category"),
         countries=shares("country"),

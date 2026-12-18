@@ -1,0 +1,61 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+// On a phone, two blocks per row with a band at the true share; then one row cut at the true shares.
+ul {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: t.$breakpoint-md) {
+    display: flex;
+  }
+}
+
+li {
+  --category: #{t.$color-rule-strong};
+  --category-tint: #{t.$color-pale};
+  @include m.band(t.$space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: t.$space-8;
+  min-width: 0;
+
+  @media (min-width: t.$breakpoint-md) {
+    flex: var(--covered) 1 0;
+    min-height: t.$tile-height;
+    padding-top: 0;
+    background: t.$color-pale;
+  }
+}
+
+// An odd last block fills its row on a phone.
+li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.main {
+  --category: #{t.$color-mark};
+
+  @media (min-width: t.$breakpoint-md) {
+    background: t.$color-mark;
+  }
+}
+
+p {
+  margin: 0;
+  padding: t.$space-4 t.$space-1 t.$space-4 t.$space-4;
+}
+
+.share {
+  @include m.giant(t.$headline-md);
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: t.$weight-bold;
+  line-height: t.$leading-snug;
+  overflow-wrap: break-word;
+}

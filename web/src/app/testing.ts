@@ -111,8 +111,8 @@ export function bubble(overrides: Partial<Bubble> = {}): Bubble {
   return {
     days: 7,
     reading_count: 4,
-    outlets_read: 3,
-    outlets_followed: 98,
+    opened: ['RFI', 'Libération', 'The Guardian'],
+    not_opened: ['BBC News', 'Wired'],
     diversity: 0.2268,
     top_outlets: [
       { name: 'RFI', readings: 2, share: 0.5 },

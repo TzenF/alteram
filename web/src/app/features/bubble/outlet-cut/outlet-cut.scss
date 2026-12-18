@@ -1,0 +1,58 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+// The outlets, cut between those opened (yellow) and the others.
+.cut {
+  --category: #{t.$color-mark};
+  --category-tint: #{t.$color-pale};
+  @include m.cut;
+
+  > .covered {
+    color: t.$color-ink;
+  }
+
+  @media (min-width: t.$breakpoint-lg) {
+    > .covered {
+      padding-right: t.$space-3;
+    }
+
+    &.low {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+  }
+
+  h2 {
+    @include m.headline(t.$headline-sm);
+    margin-bottom: t.$space-4;
+  }
+
+  b {
+    @include m.giant(t.$figure-lg);
+    display: block;
+    margin-bottom: t.$space-2;
+  }
+}
+
+.opened {
+  @include m.plain-list;
+  columns: 2;
+  font-weight: t.$weight-semibold;
+
+  @media (min-width: t.$breakpoint-lg) {
+    columns: auto;
+  }
+
+  li {
+    padding-bottom: t.$space-1;
+    line-height: t.$leading-snug;
+    break-inside: avoid;
+  }
+}
+
+.half .opened {
+  columns: 2;
+}
+
+.not-opened {
+  @include m.names;
+}

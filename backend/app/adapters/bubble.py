@@ -58,12 +58,13 @@ def available_profile(conn: psycopg.Connection, since: timedelta) -> Profile:
     return _profile(conn, _AVAILABLE, since)
 
 
-def followed_outlets(conn: psycopg.Connection) -> int:
-    """Return how many active outlets have at least one active feed."""
-    row = conn.execute(
+def followed_outlets(conn: psycopg.Connection) -> list[str]:
+    """Return the names of the active outlets with at least one active feed, in alphabetical order."""
+    rows = conn.execute(
         """
-        SELECT count(*) AS n FROM source s
+        SELECT s.name FROM source s
          WHERE s.active AND EXISTS (SELECT 1 FROM feed f WHERE f.source_id = s.id AND f.active)
+         ORDER BY lower(s.name)
         """
-    ).fetchone()
-    return row["n"]
+    ).fetchall()
+    return [row["name"] for row in rows]

@@ -53,7 +53,8 @@ differs the most, `contrasting_headlines`), `GET /api/articles/{id}/open` (logs 
 then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
 feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),
-`GET /api/bubble?days=` (V2: reading diversity, shares against what was available, missed big stories). Bubble
+`GET /api/bubble?days=` (V2: outlets opened and not opened, reading
+diversity, shares against what was available, missed big stories). Bubble
 counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
@@ -118,8 +119,8 @@ committed; the front built in demo mode reads it instead of calling the API. No 
 
 - Host ports differ from Mixin's so both can run: front `4201`, database `5433`, API `8001`, Ollama `11434`.
 - Front: `web/src/app/core/api/alteram-api.ts` is the only HTTP client; `core/loaded.ts` turns a request into
-  loading / error / ready; one folder per page in `features/`, lazy-loaded in `app.routes.ts`; the coverage strip
-  is `shared/coverage-strip`. Test data builders: `src/app/testing.ts`.
+  loading / error / ready; one folder per page in `features/`, lazy-loaded in `app.routes.ts`; a story drawn at
+  its true coverage is `shared/coverage-tile` (large) or `shared/coverage-story` (small). Test data builders: `src/app/testing.ts`.
 - **Tests run on a separate database** (`alteram_test`), created and migrated by `tests/conftest.py`, emptied
   before each test. The dev database is never touched by tests.
 - Migrations run only on an empty volume. A new migration is idempotent and applied by hand:

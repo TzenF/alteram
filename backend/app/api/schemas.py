@@ -109,8 +109,8 @@ class Bubble(BaseModel):
 
     days: int
     reading_count: int
-    outlets_read: int
-    outlets_followed: int
+    opened: list[str]
+    not_opened: list[str]
     diversity: float | None
     top_outlets: list[OutletReadingOut]
     categories: list[ShareOut]

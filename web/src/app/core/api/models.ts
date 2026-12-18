@@ -103,8 +103,10 @@ export interface OutletReading {
 export interface Bubble {
   days: number;
   reading_count: number;
-  outlets_read: number;
-  outlets_followed: number;
+  /** Followed outlets opened in the period, the most read first. */
+  opened: string[];
+  /** The other followed outlets, in alphabetical order. */
+  not_opened: string[];
   /** Entropy of readings per outlet over ln(followed outlets): 0 = one outlet, 1 = all read equally. */
   diversity: number | null;
   top_outlets: OutletReading[];

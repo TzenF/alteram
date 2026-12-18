@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_conn
-from app.domain.bubble import compare, diversity, top_outlets
+from app.domain.bubble import compare, diversity, split_outlets, top_outlets
 from app.main import app
 from app.services.pipeline import cluster_pending, embed_pending
 from tests.factories import add_article, add_source, fake_embed
@@ -32,6 +32,11 @@ def test_shares_compare_readings_with_what_was_available():
 def test_top_outlets_are_ranked_with_their_share():
     top = top_outlets({"RFI": 2, "BBC": 1, "Le Monde": 1}, limit=2)
     assert [(o.name, o.readings, o.share) for o in top] == [("RFI", 2, 0.5), ("BBC", 1, 0.25)]
+
+
+def test_outlets_are_split_between_opened_and_not_opened():
+    readings = {"RFI": 1, "BBC": 3, "Unfollowed": 5}
+    assert split_outlets(readings, ["BBC", "DW", "RFI"]) == (["BBC", "RFI"], ["DW"])
 
 
 @pytest.fixture
@@ -62,7 +67,8 @@ def reader(conn: psycopg.Connection) -> psycopg.Connection:
 
 def test_bubble_shows_diversity_shares_and_top_outlets(client, reader):
     bubble = client.get("/api/bubble", params={"days": 7}).json()
-    assert (bubble["reading_count"], bubble["outlets_read"], bubble["outlets_followed"]) == (2, 1, 6)
+    assert (bubble["reading_count"], bubble["opened"]) == (2, ["verge"])
+    assert bubble["not_opened"] == ["bbc", "dw", "lemonde", "nyt", "rfi"]
     assert bubble["diversity"] == 0
     assert bubble["top_outlets"] == [{"name": "verge", "readings": 2, "share": 1.0}]
     categories = {c["key"]: c for c in bubble["categories"]}

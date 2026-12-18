@@ -52,3 +52,10 @@ def top_outlets(readings_per_outlet: dict[str, int], limit: int = 5) -> list[Out
     total = sum(readings_per_outlet.values())
     ranked = sorted(readings_per_outlet.items(), key=lambda item: (-item[1], item[0]))[:limit]
     return [OutletReading(name=name, readings=n, share=n / total) for name, n in ranked]
+
+
+def split_outlets(readings_per_outlet: dict[str, int], followed: list[str]) -> tuple[list[str], list[str]]:
+    """Split the followed outlets into those opened, most read first, and those not opened."""
+    opened = [name for name in followed if readings_per_outlet.get(name)]
+    not_opened = [name for name in followed if not readings_per_outlet.get(name)]
+    return sorted(opened, key=lambda name: -readings_per_outlet[name]), not_opened

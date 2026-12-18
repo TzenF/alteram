@@ -1,0 +1,9 @@
+<div class="gap">
+  @for (share of [gap().over, gap().under]; track share.key) {
+    <div [class.under]="$last" [attr.data-category]="share.key" data-testid="topic">
+      <p class="figure">{{ percent(share.read_share) }}</p>
+      <h3>{{ label()(share.key) }} in your reading</h3>
+      <p>It is {{ percent(share.available_share) }} of what your outlets publish.</p>
+    </div>
+  }
+</div>

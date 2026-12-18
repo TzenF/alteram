@@ -1,164 +1,127 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
-:host {
-  @include m.page;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: t.$space-4;
-  padding: t.$space-10 0 t.$space-6;
-}
-
-.headline {
-  @include m.headline(t.$headline-lg);
-  line-height: t.$leading-tight;
-}
-
-.period {
-  display: flex;
-  gap: t.$space-5;
-  font-size: t.$text-sm;
-
-  a {
-    color: t.$color-muted;
-    padding: t.$space-2 0;
-    border-bottom: t.$rule-active solid transparent;
-  }
-
-  .active {
-    color: t.$color-ink;
-    font-weight: t.$weight-semibold;
-    border-bottom-color: t.$color-accent;
-  }
-}
-
 .notice {
-  padding: t.$space-10 0;
-  color: t.$color-muted;
+  margin: 0;
+  padding: t.$space-10 t.$gutter;
 
   &.error {
     color: t.$color-error;
   }
 }
 
+.top {
+  @include m.page-head;
+}
+
+.headline {
+  @include m.giant(t.$headline-lg);
+  text-wrap: balance;
+}
+
+.count,
 .warning {
-  max-width: t.$text-max-width;
-  margin: 0 0 t.$space-6;
-  padding-left: t.$space-4;
-  border-left: t.$rule-thick solid t.$color-accent;
-  color: t.$color-ink-soft;
+  margin: 0 0 t.$space-3;
 }
 
-.figures {
+.count {
+  font-size: t.$text-lg;
+}
+
+.period {
   display: flex;
-  flex-wrap: wrap;
-  gap: t.$space-5 t.$space-12;
-  margin: 0;
-  padding: t.$space-6 0;
-  border-top: t.$rule solid t.$color-rule;
+  gap: t.$space-2;
 
-  div {
+  a {
+    @include m.control;
     display: flex;
-    flex-direction: column-reverse;
+    align-items: center;
+    padding: 0 t.$space-3;
   }
 
-  dd {
-    @include m.headline(t.$headline-md);
-    line-height: 1;
-    margin: 0;
-  }
-
-  dt {
-    @include m.meta;
+  .active {
+    color: t.$color-paper;
+    background: t.$color-ink;
   }
 }
 
-.explain {
-  @include m.meta;
-  margin: 0 0 t.$space-8;
-}
-
-.columns {
-  @include m.main-side;
-  border-top: t.$rule solid t.$color-rule;
-  padding-top: t.$space-8;
+.block {
+  padding: t.$space-12 t.$gutter;
 }
 
 .section-title {
-  font-size: t.$text-sm;
-  font-weight: t.$weight-semibold;
-  margin: 0 0 t.$space-2;
+  @include m.headline(t.$headline-md);
+  margin-bottom: t.$space-8;
+  text-wrap: balance;
 }
 
-.dimension {
-  @include m.meta;
-  font-weight: t.$weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: t.$tracking-caps;
-  margin: t.$space-6 0 t.$space-1;
+.block + .diversity {
+  padding-top: 0;
+}
+
+.diversity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$space-5 t.$space-10;
+  align-items: flex-end;
+
+  h2 {
+    @include m.headline;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .score {
+    @include m.giant(t.$figure-xl);
+  }
+}
+
+app-topic-blocks {
+  display: block;
+  margin-bottom: t.$space-8;
 }
 
 .legend {
-  @include m.meta;
-  margin: 0 0 t.$space-2;
+  margin: 0 0 t.$space-6;
 }
 
-.key {
-  display: inline-block;
-  width: t.$dot-size;
-  height: t.$dot-size;
-  vertical-align: middle;
+.dimensions {
+  display: grid;
+  gap: t.$space-8 t.$space-12;
 
-  &.read {
-    background: t.$color-accent;
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  &.available {
-    margin-left: t.$space-3;
-    border: t.$dot-border solid t.$color-absent;
-  }
-}
-
-aside section + section {
-  margin-top: t.$space-10;
-}
-
-.top-outlets,
-.missed {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.top-outlets li {
-  display: flex;
-  justify-content: space-between;
-  padding: t.$space-2 0;
-  border-bottom: t.$rule solid t.$color-rule;
-}
-
-.share {
-  font-variant-numeric: tabular-nums;
-  color: t.$color-muted;
-}
-
-.missed li {
-  padding: t.$space-3 0;
-  border-bottom: t.$rule solid t.$color-rule;
-
-  a {
-    display: block;
-    font-size: t.$text-lg;
-    line-height: t.$leading-snug;
+  h3 {
+    @include m.headline(t.$text-xl);
     margin-bottom: t.$space-2;
   }
+
+  app-share-bars + h3 {
+    margin-top: t.$space-8;
+  }
 }
 
-.empty {
-  @include m.meta;
+.missed-head {
+  padding: 0 t.$gutter t.$space-8;
+
+  .section-title {
+    margin-bottom: t.$space-2;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.tiles {
+  @include m.tiles;
+}
+
+.stories {
+  @include m.stories;
+  padding: t.$space-10 t.$gutter t.$space-20;
 }

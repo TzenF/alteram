@@ -1,15 +1,21 @@
 <ul>
-  @for (share of shares(); track share.key) {
-    <li data-testid="share-row">
+  @for (share of rows(); track share.key) {
+    <li [attr.data-category]="coloured() ? share.key : null" data-testid="share-row">
       <span class="name">{{ label()(share.key) }}</span>
-      <span class="bars" aria-hidden="true">
+      <span
+        class="bars"
+        role="img"
+        [attr.aria-label]="
+          percent(share.read_share) +
+          ' of your reading, ' +
+          percent(share.available_share) +
+          ' of what is published'
+        "
+      >
         <span class="bar read" [style.width.%]="width(share.read_share)"></span>
         <span class="bar available" [style.width.%]="width(share.available_share)"></span>
       </span>
-      <span class="figures">
-        <strong data-testid="read-share">{{ percent(share.read_share) }}</strong>
-        <span class="available-share">{{ percent(share.available_share) }}</span>
-      </span>
+      <span class="gap" data-testid="gap-points">{{ signedPoints(share.gap) }}</span>
     </li>
   }
 </ul>
