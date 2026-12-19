@@ -10,8 +10,9 @@ import {
 import { AlteramApi } from '../../../core/api/alteram-api';
 import { FeedHealth } from '../../../core/api/models';
 import { Categories } from '../../../core/categories';
-import { DEMO, NOW } from '../../../core/demo';
+import { NOW } from '../../../core/demo';
 import { timeAgo } from '../../../core/format';
+import { Session } from '../../../core/session';
 import { CategoryPicker } from '../../../shared/category-picker/category-picker';
 
 /** One feed of an outlet: what it brings, its other categories, and the actions to change it. */
@@ -27,8 +28,10 @@ export class FeedRow {
   private readonly categories = inject(Categories);
   private readonly now = inject(NOW);
 
-  /** The online demo cannot change a feed. */
-  protected readonly readOnly = inject(DEMO) !== null;
+  private readonly session = inject(Session);
+
+  /** Only the owner can change a feed: every reader shares them. */
+  protected readonly isOwner = computed(() => this.session.me()?.is_owner ?? false);
 
   readonly feed = input.required<FeedHealth>();
 

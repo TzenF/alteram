@@ -34,7 +34,7 @@
       <button type="button" (click)="editing.set(false)" data-testid="cancel-edit">Cancel</button>
     </div>
   </div>
-} @else if (!readOnly) {
+} @else if (isOwner()) {
   <div class="actions">
     <button
       type="button"

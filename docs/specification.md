@@ -25,9 +25,13 @@ The name comes from *audi alteram partem*, "hear the other side".
 | Profile | Need | Access |
 |---|---|---|
 | Reader (the author, first user) | follow the news across many outlets, see blind spots, see her own bubble | full local version |
+| Other reader | the same, with their own readings and bubble; the list of sources is the owner's | an account on the owner's local version |
 | Portfolio visitor | understand the idea and browse real events | online demo, frozen copy, no account |
 
-Single user in V1: no accounts, no login.
+Single user until V3; accounts since (F24). Not planned: e-mails, sign-in through another site, a profile page, changing
+a password or deleting an account in the interface, a list of sources per reader. Before the full application is ever put
+online, it would need at least HTTPS, the deletion of an account, a limit on sign-ups, and `POST /api/feeds/check` closed
+(it fetches any address).
 
 ## 3. Use cases
 
@@ -114,7 +118,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F21 | Visual redesign: give Alteram its own identity (today: a clean but generic editorial look), via mockups first, then `docs/design.md` and the components | V3, done (18/12/2026) |
 | F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) and is marked read; what was read stays listed 30 days | V3, done (18/12/2026) |
 | F23 | Recommendations from the bubble: suggest events and outlets the reader under-reads (countries, languages, media types, categories where reading share ≪ available share, § 5), each with the reason shown ("you read 2 % of German outlets, 11 % available") | V3 |
-| F24 | Accounts: several readers, each with their own readings, saved items and bubble; sign-in. Ends "single user, no login": evaluated 18/12/2026: feasible locally without a new dependency, but invisible to a portfolio visitor and useless without a second reader, so after the demo | V3 |
+| F24 | Accounts: several readers, each with their own readings, saved items and bubble. Visitors see a welcome page (three questions answered by the story of the moment) and can create an account with a name and a password, without e-mail. The first account is the owner: it takes over the readings made before, and is the only one that changes the sources, which everyone shares. Sign-in lasts 90 days from the last visit | V3, done (18/12/2026) |
 
 ## 5. Indicators
 
@@ -189,7 +193,7 @@ Under 20 readings in the period, the page says its figures do not mean much yet.
 | Reddit | free access now gated and announced as closing |
 | Google News as a foundation | no official API, opaque links; acceptable only to discover outlets |
 | Full article text, paywalled content | copyright; excerpts are enough for grouping |
-| User accounts | single user until V3 (F24); would cost as much as in Mixin for no V1 benefit |
+| Sign-in through Google or GitHub, e-mails | an outside service for a local application; a name and a password are enough |
 | Political leaning scores from third parties | Alteram's angle is the author's own source grid, not imported ratings |
 
 ## 9. Positioning
@@ -238,8 +242,11 @@ erDiagram
     EVENT |o--o{ ARTICLE : groups
     ARTICLE ||--o{ ARTICLE_EMBEDDING : "has, one per model"
     ARTICLE ||--o{ READING : "is opened in"
-    EVENT ||--o| SAVED_ITEM : "is kept as"
-    ARTICLE ||--o| SAVED_ITEM : "is kept as"
+    EVENT ||--o{ SAVED_ITEM : "is kept as"
+    ARTICLE ||--o{ SAVED_ITEM : "is kept as"
+    READER ||--o{ READING : logs
+    READER ||--o{ SAVED_ITEM : keeps
+    READER ||--o{ READER_SESSION : "is signed in with"
     ARTICLE |o--o{ ARTICLE : "duplicate of"
 
     SOURCE {
@@ -282,6 +289,16 @@ erDiagram
         vector centroid
         timestamptz first_seen_at
         timestamptz last_seen_at
+    }
+    READER {
+        uuid id
+        text name
+        text password_hash
+        bool is_owner
+    }
+    READER_SESSION {
+        bytea token_hash
+        timestamptz expires_at
     }
     READING {
         uuid id
@@ -327,7 +344,7 @@ stateDiagram-v2
 | 9 | V3: visual redesign (F21) | done (18/12/2026) |
 | 10 | V3: read later (F22) | done (18/12/2026) |
 | 10b | V3: recommendations (F23) | — |
-| 11 | V3: accounts (F24) | — |
+| 11 | V3: accounts and welcome page (F24) | done (18/12/2026) |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 

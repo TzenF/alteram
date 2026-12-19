@@ -33,6 +33,7 @@ $headline-xl: clamp(2.625rem, 1.1rem + 6.5vw, 5.25rem); // 42 to 84px: the lead 
 $figure: clamp(2.25rem, 1.8rem + 2.1vw, 3.5rem); // 36 to 56px: the number in a tile
 $figure-lg: clamp(5rem, 3.5rem + 6vw, 7.5rem); // 80 to 120px: a figure that opens a block
 $figure-xl: clamp(8rem, 6rem + 8vw, 12rem); // 128 to 192px: the one figure of a section
+$question: clamp(3.5rem, 1.9rem + 7.9vw, 8.25rem); // 56 to 132px: the questions of the welcome page
 $masthead: 1.75rem; // 28px: "Alteram"
 
 $weight-medium: 500;
@@ -66,12 +67,15 @@ $rule-active: 2px; // underline of the active tab
 $underline-offset: 4px;
 $gutter: clamp(1.25rem, 0.3rem + 3.9vw, 3rem); // 20 to 48px: side margin of every block
 $text-max-width: 38.75rem; // 620px
+$form-width: 28.75rem; // 460px: fields of the sign-in form
+$page-height: 42rem; // 672px: a short page still fills the screen
 $label-width: 8rem; // label column of a bar chart
 $bar-height: 0.75rem; // 12px: coverage bar
 $tile-height: 15.5rem; // 248px
 $tile-height-lg: 26rem; // 416px: a story that opens a page
 $dot-gap: 3px;
 $control-height: 2.75rem; // 44px: touch target
+$control-height-lg: 3.5rem; // 56px: the main action of a page
 $breakpoint-md: 48rem; // 768px
 $breakpoint-lg: 64rem; // 1024px
 

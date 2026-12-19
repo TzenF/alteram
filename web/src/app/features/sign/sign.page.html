@@ -1,0 +1,72 @@
+<form method="post" (submit)="submit($event)" data-testid="sign-form">
+  <h1>{{ title() }}</h1>
+
+  <label for="username">Name</label>
+  <input
+    id="username"
+    name="username"
+    required
+    maxlength="40"
+    autocomplete="username"
+    autocapitalize="none"
+    spellcheck="false"
+    data-testid="name"
+  />
+
+  <label for="password">Password</label>
+  <div class="password">
+    <input
+      id="password"
+      name="password"
+      required
+      maxlength="200"
+      [type]="passwordShown() ? 'text' : 'password'"
+      [attr.minlength]="creates() ? 12 : null"
+      [attr.autocomplete]="creates() ? 'new-password' : 'current-password'"
+      [attr.aria-describedby]="creates() ? 'password-hint' : null"
+      data-testid="password"
+    />
+    <button
+      type="button"
+      class="show"
+      [attr.aria-pressed]="passwordShown()"
+      aria-label="Show the password"
+      (click)="passwordShown.set(!passwordShown())"
+      data-testid="show-password"
+    >
+      {{ passwordShown() ? 'Hide' : 'Show' }}
+    </button>
+  </div>
+  @if (creates()) {
+    <p id="password-hint" class="hint">
+      At least 12 characters. Alteram has no e-mail address for you, so it cannot send you a new
+      one: keep it in a password manager.
+    </p>
+  }
+
+  <p class="error" role="alert" data-testid="error">{{ error() }}</p>
+
+  <button type="submit" class="button" [disabled]="sending()" data-testid="submit">
+    @if (creates()) {
+      {{ sending() ? 'Creating…' : 'Create the account' }}
+    } @else {
+      {{ sending() ? 'Signing in…' : 'Sign in' }}
+    }
+  </button>
+
+  <p class="other">
+    @if (creates()) {
+      Already have one? <a routerLink="/sign-in" queryParamsHandling="preserve">Sign in</a>
+    } @else {
+      No account yet? <a routerLink="/sign-up" queryParamsHandling="preserve">Create one</a>
+    }
+  </p>
+</form>
+
+<aside>
+  <h2>Yellow is you</h2>
+  <p>
+    In Alteram, yellow marks what is yours: the articles you open, the stories you keep for later.
+  </p>
+  <p>Every reader has their own. Other readers do not see yours.</p>
+</aside>

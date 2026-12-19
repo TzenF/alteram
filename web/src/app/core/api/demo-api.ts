@@ -15,6 +15,7 @@ import {
   SavedEvent,
   SavedItems,
   SavedKind,
+  Welcome,
 } from './models';
 
 /** How many stories the real API lists at most. */
@@ -56,6 +57,16 @@ export class DemoApi extends AlteramApi {
     fromEvent<MouseEvent>(inject(DOCUMENT), 'click')
       .pipe(takeUntilDestroyed())
       .subscribe((click) => this.markOpened(click.target));
+  }
+
+  /** Nobody is signed in at first: the demo opens on the welcome page (see Session). */
+  override me(): Observable<null> {
+    return of(null);
+  }
+
+  /** Loads the welcome page as it was. */
+  override welcome(): Observable<Welcome> {
+    return this.file('welcome');
   }
 
   /** Lists the events of the copy that match the filters. */

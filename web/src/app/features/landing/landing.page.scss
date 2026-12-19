@@ -1,0 +1,135 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+section {
+  padding: t.$space-10 t.$gutter t.$space-12;
+}
+
+h1,
+.question {
+  @include m.giant(t.$question);
+  text-wrap: balance;
+}
+
+p {
+  max-width: t.$text-max-width;
+  margin: 0;
+  font-size: t.$text-lg;
+}
+
+.covers {
+  color: t.$color-paper;
+  background: t.$color-category;
+
+  .button {
+    @include m.solid-button(t.$color-paper, t.$color-ink);
+  }
+}
+
+.absent {
+  background: t.$color-category-tint;
+}
+
+.you {
+  background: t.$color-mark;
+
+  .button {
+    @include m.solid-button;
+  }
+}
+
+// An answer and its action, under a question.
+.answer {
+  display: grid;
+  gap: t.$space-6 t.$space-12;
+  margin-top: t.$space-8;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+
+  > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  p + .button {
+    margin-top: t.$space-5;
+  }
+}
+
+.story {
+  @include m.headline(t.$headline-md);
+  max-width: none;
+  text-wrap: balance;
+}
+
+.names {
+  @include m.names;
+  margin: t.$space-8 0 t.$space-5;
+}
+
+.absent > .question + p {
+  margin-top: t.$space-8;
+}
+
+.block {
+  padding-block: t.$space-12;
+}
+
+.title {
+  @include m.headline(t.$headline-md);
+  text-wrap: balance;
+}
+
+.steps {
+  display: grid;
+  gap: t.$space-10;
+  margin-top: t.$space-8;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  h3 {
+    @include m.headline;
+    margin-bottom: t.$space-4;
+    text-wrap: balance;
+  }
+
+  p {
+    color: t.$color-ink-soft;
+  }
+}
+
+.steps .sample {
+  margin-bottom: t.$space-4;
+  font-weight: t.$weight-bold;
+  line-height: t.$leading-snug;
+  color: t.$color-category;
+
+  span {
+    @include m.meta;
+    display: block;
+    font-weight: t.$weight-medium;
+  }
+}
+
+.bar {
+  @include m.band(t.$space-12);
+  margin-bottom: t.$space-4;
+}
+
+.about {
+  display: grid;
+  gap: t.$space-6 t.$space-12;
+  padding-top: 0;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  p + p {
+    margin-top: t.$space-4;
+  }
+}

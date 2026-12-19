@@ -77,6 +77,20 @@ describe('AlteramApi', () => {
     expect(http.expectOne('/api/saved/articles/a1').request.method).toBe('DELETE');
   });
 
+  it('signs up, in and out, and tells who is signed in', () => {
+    const account = { name: 'Ada', password: 'a long password' };
+    api.signUp(account.name, account.password).subscribe();
+    expect(http.expectOne('/api/auth/sign-up').request.body).toEqual(account);
+    api.signIn(account.name, account.password).subscribe();
+    expect(http.expectOne('/api/auth/sign-in').request.body).toEqual(account);
+    api.signOut().subscribe();
+    expect(http.expectOne('/api/auth/sign-out').request.method).toBe('POST');
+    api.me().subscribe();
+    http.expectOne('/api/auth/me').flush(null);
+    api.welcome().subscribe();
+    http.expectOne('/api/welcome').flush({});
+  });
+
   it('builds the link that logs a reading', () => {
     expect(api.openArticleUrl('a1')).toBe('/api/articles/a1/open');
   });

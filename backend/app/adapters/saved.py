@@ -15,45 +15,50 @@ _TARGETS: dict[SavedKind, tuple[str, str]] = {
 }
 
 
-def save_item(conn: psycopg.Connection, kind: SavedKind, target_id: UUID) -> bool:
+def save_item(conn: psycopg.Connection, reader_id: UUID, kind: SavedKind, target_id: UUID) -> bool:
     """Save an event or an article, to read again if it was read; return False if it does not exist."""
     table, column = _TARGETS[kind]
     cursor = conn.execute(
         f"""
-        INSERT INTO saved_item ({column})
-        SELECT id FROM {table} WHERE id = %(id)s::uuid
-        ON CONFLICT ({column}) DO UPDATE
+        INSERT INTO saved_item (reader_id, {column})
+        SELECT %(reader)s, id FROM {table} WHERE id = %(id)s::uuid
+        ON CONFLICT ({column}, reader_id) DO UPDATE
            SET read_at = NULL,
                saved_at = CASE WHEN saved_item.read_at IS NULL THEN saved_item.saved_at ELSE now() END
         """,
-        {"id": target_id},
+        {"reader": reader_id, "id": target_id},
     )
     conn.commit()
     return cursor.rowcount == 1
 
 
-def mark_item(conn: psycopg.Connection, kind: SavedKind, target_id: UUID, read: bool) -> bool:
+def mark_item(
+    conn: psycopg.Connection, reader_id: UUID, kind: SavedKind, target_id: UUID, read: bool
+) -> bool:
     """Mark a saved item as read or still to read; return False if it is not saved."""
     _, column = _TARGETS[kind]
     cursor = conn.execute(
         f"""
         UPDATE saved_item SET read_at = CASE WHEN %(read)s THEN coalesce(read_at, now()) END
-         WHERE {column} = %(id)s::uuid
+         WHERE reader_id = %(reader)s AND {column} = %(id)s::uuid
         """,
-        {"id": target_id, "read": read},
+        {"reader": reader_id, "id": target_id, "read": read},
     )
     conn.commit()
     return cursor.rowcount == 1
 
 
-def remove_item(conn: psycopg.Connection, kind: SavedKind, target_id: UUID) -> None:
+def remove_item(conn: psycopg.Connection, reader_id: UUID, kind: SavedKind, target_id: UUID) -> None:
     """Forget a saved item, if it is saved."""
     _, column = _TARGETS[kind]
-    conn.execute(f"DELETE FROM saved_item WHERE {column} = %(id)s::uuid", {"id": target_id})
+    conn.execute(
+        f"DELETE FROM saved_item WHERE reader_id = %(reader)s AND {column} = %(id)s::uuid",
+        {"reader": reader_id, "id": target_id},
+    )
     conn.commit()
 
 
-def saved_articles(conn: psycopg.Connection, read_since: timedelta) -> list[dict]:
+def saved_articles(conn: psycopg.Connection, reader_id: UUID, read_since: timedelta) -> list[dict]:
     """Return the articles to read and those read recently, with their event's coverage, last saved first."""
     return conn.execute(
         """
@@ -66,8 +71,9 @@ def saved_articles(conn: psycopg.Connection, read_since: timedelta) -> list[dict
           JOIN source s ON s.id = a.source_id
           LEFT JOIN LATERAL (SELECT source_count, expected_count
                                FROM event_overview WHERE id = a.event_id) e ON true
-         WHERE i.read_at IS NULL OR i.read_at >= now() - %(read_since)s
+         WHERE i.reader_id = %(reader)s
+           AND (i.read_at IS NULL OR i.read_at >= now() - %(read_since)s)
          ORDER BY i.saved_at DESC, a.id
         """,
-        {"read_since": read_since},
+        {"reader": reader_id, "read_since": read_since},
     ).fetchall()

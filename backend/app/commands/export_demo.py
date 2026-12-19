@@ -21,6 +21,7 @@ from app.api.events import get_event, list_events
 from app.api.saved import list_saved
 from app.api.schemas import EventDetail, EventSummary
 from app.api.sources import list_categories, list_feeds
+from app.api.welcome import get_welcome
 
 # What the sample reader opened: many articles from a few outlets, so that the bubble has something to show.
 SAMPLE_READINGS = {
@@ -71,19 +72,24 @@ def build(conn: psycopg.Connection) -> dict[str, Any]:
     articles = [get_event(conn, id).sources[-1].articles[0].id for id in _at(listed, SAVED_ARTICLES)]
     sample_reader.add_saved(conn, _at(listed, SAVED_EVENTS), _at(listed, READ_EVENTS), articles)
 
-    bubbles = {days: get_bubble(conn, days) for days in (7, 30)}
+    bubbles = {days: get_bubble(conn, sample_reader.SAMPLE_READER, days) for days in (7, 30)}
     missed = [event.id for bubble in bubbles.values() for event in bubble.missed]
     details: dict[UUID, EventDetail] = {
         id: get_event(conn, id) for id in dict.fromkeys([*(e.id for e in listed), *missed])
     }
     urls = {a.id: a.url for d in details.values() for s in d.sources for a in s.articles}
+    saved = list_saved(conn, sample_reader.SAMPLE_READER)
     files = {
         "meta.json": {"taken_at": datetime.now(UTC).replace(microsecond=0)},
         "categories.json": categories,
         "sources.json": list_feeds(conn),
+        "welcome.json": get_welcome(conn),
         "events.json": listed,
         "filters.json": event_repo.filter_values(conn, [event.id for event in listed]),
-        "saved.json": {"items": list_saved(conn), "urls": {id: urls[id] for id in articles}},
+        "saved.json": {
+            "items": saved,
+            "urls": {id: urls[id] for id in articles},
+        },
         **{f"bubble-{days}.json": bubble for days, bubble in bubbles.items()},
         **{f"events/{id}.json": detail for id, detail in details.items()},
     }

@@ -4,7 +4,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo models reset-db
+.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo reset-password models reset-db
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
@@ -50,6 +50,9 @@ export-sources: ## Rewrite db/seeds/feeds.csv from the database (after changes m
 
 export-demo: ## Refresh the online demo's data in web/demo (a copy of the database, seen by a made-up reader)
 	$(COMPOSE) run --rm --no-deps -T -v "$(CURDIR)/web/demo:/demo" api python -m app.commands.export_demo /demo
+
+reset-password: ## Change a forgotten password (asks for the name, then the new password)
+	$(COMPOSE) exec api python -m app.commands.reset_password
 
 models:      ## Download the embedding model into the Ollama volume
 	$(EXEC) ollama ollama pull bge-m3

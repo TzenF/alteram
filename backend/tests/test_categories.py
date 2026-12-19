@@ -1,24 +1,12 @@
-from collections.abc import Iterator
-
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters import articles as article_repo
 from app.adapters import sources as source_repo
-from app.api.deps import get_conn
 from app.domain.article import ParsedArticle
-from app.main import app
 from app.services.pipeline import cluster_pending, embed_pending
 from tests.factories import NOW, add_article, add_source, fake_embed, feed
-
-
-@pytest.fixture
-def client(conn: psycopg.Connection) -> Iterator[TestClient]:
-    """Give an API client that reads the test database."""
-    app.dependency_overrides[get_conn] = lambda: conn
-    yield TestClient(app)
-    app.dependency_overrides.clear()
 
 
 @pytest.fixture

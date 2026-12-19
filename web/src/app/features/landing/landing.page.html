@@ -1,0 +1,124 @@
+<ng-template #action>
+  @if (demo) {
+    <button type="button" class="button" (click)="openDemo()" data-testid="open-demo">
+      See the demo
+    </button>
+  } @else {
+    <a class="button" routerLink="/sign-up" data-testid="sign-up">Create an account</a>
+  }
+</ng-template>
+
+@let w = welcome();
+@let s = story();
+<div [attr.data-category]="s ? (s.main_category ?? 'none') : null">
+  <section class="covers">
+    <h1>Who covers it?</h1>
+    <div class="answer">
+      @if (s) {
+        <p class="story" data-testid="story">{{ s.title | headline }}</p>
+      }
+      <div>
+        @if (w.state === 'error') {
+          <p data-testid="error">The news could not be loaded. Is the API running?</p>
+        } @else if (s) {
+          <p data-testid="covered">
+            {{ s.source_count }} of the {{ s.expected }} outlets that follow this topic ran the
+            story. Alteram counts them for every story.
+          </p>
+        } @else {
+          <p>For every story, Alteram counts the outlets that ran it.</p>
+        }
+        <ng-container [ngTemplateOutlet]="action" />
+      </div>
+    </div>
+  </section>
+
+  <section class="absent">
+    <h2 class="question">Who doesn’t?</h2>
+    @if (s && s.names.length) {
+      <ul class="names" data-testid="missing">
+        @for (name of s.names; track name) {
+          <li>{{ name }}</li>
+        }
+      </ul>
+      <p>
+        @if (s.names.length === 1) {
+          This outlet follows the same topic and had nothing in its feed.
+        } @else {
+          These {{ s.names.length }} follow the same topic and had nothing in their feeds.
+        }
+        It is not an accusation: a feed shows only part of what an outlet publishes.
+      </p>
+    } @else if (s) {
+      <p>This time, nobody: every outlet that follows the topic ran the story.</p>
+    } @else {
+      <p>Alteram names the outlets that follow the same topic and had nothing in their feeds.</p>
+    }
+  </section>
+
+  <section class="you">
+    <h2 class="question">And you?</h2>
+    <div class="answer">
+      <p>
+        Alteram remembers the articles you open. My bubble then shows the outlets, countries and
+        topics you never read.
+      </p>
+      <div><ng-container [ngTemplateOutlet]="action" /></div>
+    </div>
+  </section>
+
+  @if (w.state === 'ready') {
+    <section class="block">
+      <h2 class="title">How Alteram knows</h2>
+      <div class="steps">
+        <div>
+          <h3>It reads {{ w.value.outlet_count }} outlets, every 15 minutes</h3>
+          <p data-testid="size">
+            They are in {{ w.value.country_count }} countries and published
+            {{ w.value.article_count | number }} articles in the last 24 hours. Alteram reads their
+            public feeds: titles, links and short excerpts.
+          </p>
+        </div>
+        <div>
+          <h3>It puts the same story together</h3>
+          @for (headline of s?.headlines; track headline.source_name) {
+            <p class="sample" [attr.lang]="headline.language">
+              {{ headline.title | headline }}
+              <span>{{ headline.source_name }}</span>
+            </p>
+          }
+          <p>
+            @if (twoLanguages()) {
+              Two languages, one story.
+            }
+            Articles are compared by meaning, not by keywords.
+          </p>
+        </div>
+        <div>
+          <h3>It counts who is missing</h3>
+          @if (s) {
+            <div class="bar" [style.--covered]="s.share" aria-hidden="true"></div>
+          }
+          <p>
+            It compares with the outlets that usually follow the topic, and says when a feed is not
+            answering.
+          </p>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="block about">
+    <h2 class="title">A personal project, named after “audi alteram partem”</h2>
+    <div>
+      <p>
+        Latin for “hear the other side”. Alteram never says who is right: it shows who talks, who
+        does not, and what you read yourself.
+      </p>
+      <p>
+        Designed and built end to end by one person, with Python, PostgreSQL and Angular. The
+        language model that compares the articles is open and runs locally.
+      </p>
+    </div>
+  </section>
+</div>

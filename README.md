@@ -27,6 +27,8 @@ It is a personal project: I built it to read the news beyond my usual sources, a
   outlets with no article in their feed.
 - My bubble: which outlets you open, what you read against what is published, and the big stories you missed.
 - Read later: keep a story or an article from any page; opening a saved article counts as a reading.
+- Accounts: each reader has their own readings, saved items and bubble. Visitors get a page that explains Alteram with
+  the most covered story of the moment.
 - Source page: which feeds answer, which fail, and how much each one brings in.
 
 ## How it works
@@ -67,13 +69,15 @@ make sources   # load outlets, feeds and categories from db/seeds/feeds.csv
 make export-sources  # write the feeds changed in the interface back to feeds.csv
 ```
 
-Then open http://localhost:4201. The worker fills the database within a few minutes; the API documentation is at
+Then open http://localhost:4201 and create an account: the first one is the owner, the only one that can change the
+sources. The worker fills the database within a few minutes; the API documentation is at
 http://127.0.0.1:8001/docs.
 
 ```bash
 make test      # backend (pytest, on a separate test database) and front (Vitest)
 make lint      # ruff, docstrings included
 make down      # stop everything, data is kept
+make reset-password  # change a forgotten password (Alteram sends no e-mail)
 make export-demo  # refresh the online demo's data from the local database
 ```
 
@@ -91,7 +95,7 @@ Vitest; CI on GitHub Actions.
 
 ## Status
 
-V1 and V2 are done, V3 is under way: new design and read later done; recommendations and accounts to come.
+V1 and V2 are done, V3 is under way: new design, read later and accounts done; recommendations to come.
 
 ## Licence
 

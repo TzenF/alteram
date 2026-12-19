@@ -184,3 +184,19 @@ def feed_health(conn: psycopg.Connection) -> list[dict]:
 def categories(conn: psycopg.Connection) -> list[dict]:
     """Return every category in display order."""
     return conn.execute("SELECT slug, label FROM category ORDER BY position").fetchall()
+
+
+def radar_size(conn: psycopg.Connection) -> dict:
+    """Count the followed outlets, their countries, and their articles of the last 24 hours."""
+    return conn.execute(
+        """
+        WITH followed AS (
+            SELECT s.id, s.country FROM source s
+             WHERE s.active AND EXISTS (SELECT 1 FROM feed f WHERE f.source_id = s.id AND f.active)
+        )
+        SELECT count(*) AS outlet_count, count(DISTINCT country) AS country_count,
+               (SELECT count(*) FROM article a JOIN followed f ON f.id = a.source_id
+                 WHERE a.first_seen_at >= now() - interval '24 hours') AS article_count
+          FROM followed
+        """
+    ).fetchone()

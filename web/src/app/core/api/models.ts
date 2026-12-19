@@ -1,3 +1,31 @@
+/** The reader who is signed in (GET /api/auth/me). */
+export interface Me {
+  name: string;
+  /** The first account, the only one that can change the sources. */
+  is_owner: boolean;
+}
+
+/** What visitors see before signing in (GET /api/welcome). */
+export interface Welcome {
+  /** The most covered story of the moment, or null when there is none. */
+  story: WelcomeStory | null;
+  outlet_count: number;
+  country_count: number;
+  /** Articles published in the last 24 hours. */
+  article_count: number;
+}
+
+/** The story shown to visitors. */
+export interface WelcomeStory {
+  title: string;
+  main_category: string | null;
+  source_count: number;
+  expected_count: number;
+  missing: MissingSource[];
+  /** Two outlets' headlines, in two languages when possible. */
+  headlines: { title: string; source_name: string; language: string }[];
+}
+
 /** An event in a list, with its coverage indicators (GET /api/events). */
 export interface EventSummary {
   id: string;

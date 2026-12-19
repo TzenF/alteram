@@ -1,13 +1,10 @@
 import math
-from collections.abc import Iterator
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_conn
 from app.domain.bubble import compare, diversity, split_outlets, top_outlets
-from app.main import app
 from app.services.pipeline import cluster_pending, embed_pending
 from tests.factories import add_article, add_source, fake_embed
 
@@ -39,16 +36,18 @@ def test_outlets_are_split_between_opened_and_not_opened():
     assert split_outlets(readings, ["BBC", "DW", "RFI"]) == (["BBC", "RFI"], ["DW"])
 
 
-@pytest.fixture
-def client(conn: psycopg.Connection) -> Iterator[TestClient]:
-    """Give an API client that reads the test database."""
-    app.dependency_overrides[get_conn] = lambda: conn
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+def read(conn: psycopg.Connection, title: str) -> None:
+    """Log that the only account opened an article."""
+    query = """
+        INSERT INTO reading (reader_id, article_id)
+        SELECT r.id, a.id FROM reader r, article a WHERE a.title = %s
+    """
+    conn.execute(query, (title,))
+    conn.commit()
 
 
 @pytest.fixture
-def reader(conn: psycopg.Connection) -> psycopg.Connection:
+def reader(conn: psycopg.Connection, client: TestClient) -> psycopg.Connection:
     """Build five outlets, a big Syria story (5 outlets), a tech story, and two readings of the tech story."""
     for name in ("bbc", "rfi", "nyt", "lemonde", "dw"):
         add_source(conn, name, language="fr" if name in ("rfi", "lemonde") else "en", categories="world")
@@ -59,9 +58,8 @@ def reader(conn: psycopg.Connection) -> psycopg.Connection:
     add_article(conn, "verge", "iPhone review", hours_ago=1)
     embed_pending(conn, fake_embed)
     cluster_pending(conn)
-    for title in ("The iPhone is here", "iPhone review"):
-        conn.execute("INSERT INTO reading (article_id) SELECT id FROM article WHERE title = %s", (title,))
-    conn.commit()
+    read(conn, "The iPhone is here")
+    read(conn, "iPhone review")
     return conn
 
 
@@ -81,10 +79,7 @@ def test_bubble_shows_diversity_shares_and_top_outlets(client, reader):
 def test_bubble_lists_the_big_stories_the_reader_missed(client, reader):
     missed = client.get("/api/bubble").json()["missed"]
     assert [(e["source_count"], "Syria" in e["title"]) for e in missed] == [(5, True)]
-    reader.execute(
-        "INSERT INTO reading (article_id) SELECT id FROM article WHERE title LIKE 'Syria%' LIMIT 1"
-    )
-    reader.commit()
+    read(reader, "Syria strike, report 0")
     assert client.get("/api/bubble").json()["missed"] == []
 
 

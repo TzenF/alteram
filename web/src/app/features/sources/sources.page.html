@@ -67,8 +67,12 @@
       </section>
     }
 
-    @if (!readOnly) {
+    @if (isOwner()) {
       <app-feed-form [feeds]="feeds()" (added)="reload()" />
+    } @else if (!demo) {
+      <p class="notice" data-testid="shared-list">
+        Every reader shares this list. Only the first account of this Alteram can change it.
+      </p>
     }
   }
 }

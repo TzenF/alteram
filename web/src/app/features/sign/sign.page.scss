@@ -1,0 +1,107 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: grid;
+
+  @media (min-width: t.$breakpoint-lg) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    min-height: t.$page-height;
+  }
+}
+
+form {
+  padding: t.$space-10 t.$gutter t.$space-12;
+}
+
+h1 {
+  @include m.giant(t.$headline-lg);
+  margin-bottom: t.$space-10;
+}
+
+label {
+  display: block;
+  margin: t.$space-5 0 t.$space-2;
+  font-weight: t.$weight-bold;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: t.$control-height-lg;
+  padding: 0 t.$space-4;
+  font: inherit;
+  font-size: t.$text-lg;
+  color: t.$color-ink;
+  background: t.$color-paper;
+  border: t.$rule-active solid t.$color-ink;
+  border-radius: 0;
+}
+
+#username,
+.password,
+.hint {
+  max-width: t.$form-width;
+}
+
+.password {
+  position: relative;
+
+  input {
+    padding-right: t.$space-20;
+  }
+}
+
+.show {
+  @include m.text-button;
+  position: absolute;
+  inset: 0 t.$space-4 0 auto;
+}
+
+.hint {
+  margin: t.$space-2 0 0;
+  font-size: t.$text-sm;
+  color: t.$color-muted;
+}
+
+.error {
+  margin: t.$space-5 0;
+  font-weight: t.$weight-semibold;
+  color: t.$color-error;
+}
+
+.button {
+  @include m.solid-button;
+
+  &:disabled {
+    opacity: t.$opacity-disabled;
+    cursor: default;
+  }
+}
+
+.other {
+  margin: t.$space-5 0 0;
+
+  a {
+    font-weight: t.$weight-bold;
+    text-decoration: underline;
+    text-underline-offset: t.$underline-offset;
+  }
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: t.$space-10 t.$gutter;
+  background: t.$color-mark;
+
+  h2 {
+    @include m.headline(t.$headline-md);
+  }
+
+  p {
+    margin: t.$space-3 0 0;
+    font-size: t.$text-lg;
+  }
+}

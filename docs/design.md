@@ -24,6 +24,9 @@ change the layout instead.
 - **Sources** keeps its categories in display order, never by size: a change must not move what is being edited.
   Failing feeds are in white on ink, with the reason in words (`feedProblem`). A whole cut between its parts
   (outlets of My bubble, countries of Sources) is `shared/share-blocks`.
+- **The welcome page** (mockup Q3, round 9) asks three giant questions (`$question`), each on its own colour: the story of the
+  moment in its category, the missing outlets on its tint, the reader in yellow. Its colour changes with the news.
+- **The reader's name** in the menu is on yellow, like everything that is theirs; the sign-in page says why.
 - **The online demo** says what it is in one plain sentence on a pale strip under the menu, and on My bubble that the
   readings are made up.
 - **Buttons inside a block** ("Read later") are plain underlined text in the block's colour (`m.text-button`); what

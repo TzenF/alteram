@@ -19,6 +19,8 @@ class Settings:
     event_window: timedelta = timedelta(hours=72)
     fetch_interval: timedelta = timedelta(minutes=15)
     user_agent: str = "alteram/0.1 (personal RSS reader)"
+    # Off in development, which has no HTTPS: the browser would not send the cookie back.
+    session_cookie_secure: bool = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
 
 
 settings = Settings()

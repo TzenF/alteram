@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 
 import psycopg
@@ -10,8 +11,11 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 
 from app.adapters.db import connect
-from app.api.deps import get_conn
+from app.adapters.readers import create_reader
+from app.api.deps import SESSION_COOKIE, get_conn
+from app.domain.password import NO_PASSWORD
 from app.main import app
+from app.services import accounts
 from app.services.pipeline import cluster_pending, embed_pending
 from tests.factories import add_article, add_source, fake_embed
 
@@ -37,17 +41,39 @@ def test_database() -> str:
 def conn(test_database: str) -> Iterator[psycopg.Connection]:
     """Give a connection to an empty test database."""
     with connect(test_database) as connection:
-        connection.execute("TRUNCATE source, event, article, article_embedding, reading CASCADE")
+        connection.execute("TRUNCATE source, event, article, article_embedding, reading, reader CASCADE")
         connection.commit()
         yield connection
 
 
 @pytest.fixture
-def client(conn: psycopg.Connection) -> Iterator[TestClient]:
-    """Give an API client that reads the test database."""
+def visitor(conn: psycopg.Connection, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """Give an API client that reads the test database, without being signed in."""
+    monkeypatch.setattr(accounts, "sign_in_limit", accounts.TryLimit(5, timedelta(minutes=15)))
     app.dependency_overrides[get_conn] = lambda: conn
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+def signed_in(conn: psycopg.Connection, name: str) -> TestClient:
+    """Create an account, without hashing a password (slow), and return a client signed in to it."""
+    reader = create_reader(conn, name, NO_PASSWORD)
+    assert reader is not None
+    client = TestClient(app)
+    client.cookies.set(SESSION_COOKIE, accounts._open_session(conn, reader))
+    return client
+
+
+@pytest.fixture
+def client(conn: psycopg.Connection, visitor: TestClient) -> TestClient:
+    """Give an API client signed in as the first account, the owner."""
+    return signed_in(conn, "Owner")
+
+
+@pytest.fixture
+def other(conn: psycopg.Connection, client: TestClient) -> TestClient:
+    """Give an API client signed in as a second account."""
+    return signed_in(conn, "Other")
 
 
 @pytest.fixture

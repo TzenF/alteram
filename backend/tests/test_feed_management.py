@@ -1,13 +1,11 @@
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from datetime import timedelta
 
 import httpx
-import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters import sources as source_repo
-from app.api.deps import get_conn
 from app.api.sources import get_http_client
 from app.main import app
 from tests.factories import add_source
@@ -26,17 +24,15 @@ def network(request: httpx.Request) -> httpx.Response:
 
 
 @pytest.fixture
-def client(conn: psycopg.Connection) -> Iterator[TestClient]:
-    """Give an API client on the test database, with a mocked network."""
+def client(client: TestClient) -> TestClient:
+    """Give the owner's API client, with a mocked network."""
 
     async def mocked() -> AsyncIterator[httpx.AsyncClient]:
         async with httpx.AsyncClient(transport=httpx.MockTransport(network)) as http:
             yield http
 
-    app.dependency_overrides[get_conn] = lambda: conn
     app.dependency_overrides[get_http_client] = mocked
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+    return client
 
 
 def new_feed(**overrides) -> dict:

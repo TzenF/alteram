@@ -11,14 +11,41 @@ import {
   FeedCreate,
   FeedHealth,
   FeedUpdate,
+  Me,
   SavedItems,
   SavedKind,
+  Welcome,
 } from './models';
 
 /** Client for the Alteram API: the only place where the front calls HTTP. */
 @Injectable({ providedIn: 'root' })
 export class AlteramApi {
   protected readonly http = inject(HttpClient);
+
+  /** Tells who is signed in: null if nobody is. */
+  me(): Observable<Me | null> {
+    return this.http.get<Me | null>('/api/auth/me');
+  }
+
+  /** Creates an account and signs it in. */
+  signUp(name: string, password: string): Observable<Me> {
+    return this.http.post<Me>('/api/auth/sign-up', { name, password });
+  }
+
+  /** Signs in to an account. */
+  signIn(name: string, password: string): Observable<Me> {
+    return this.http.post<Me>('/api/auth/sign-in', { name, password });
+  }
+
+  /** Signs out. */
+  signOut(): Observable<void> {
+    return this.http.post<void>('/api/auth/sign-out', null);
+  }
+
+  /** Loads what visitors see before signing in. */
+  welcome(): Observable<Welcome> {
+    return this.http.get<Welcome>('/api/welcome');
+  }
 
   /** Lists the events active in the last `hours` that match the filters, most covered first. */
   events(filters: EventFilters = {}, hours = 48): Observable<EventSummary[]> {

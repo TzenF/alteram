@@ -56,3 +56,17 @@ def contrasting_headlines(relevance: dict[Any, float], similarity: dict[tuple[An
         left = [a for a in candidates if a not in picked]
         picked.append(min(left, key=lambda a: max(similarity[a, p] for p in picked)))
     return picked
+
+
+def two_headlines(articles: list[dict]) -> list[dict]:
+    """Return an event's first headline, then the first in another language (or else by another outlet)."""
+    if not articles:
+        return []
+    first = articles[0]
+    others = [a for a in articles if a["source_id"] != first["source_id"]]
+    second = next((a for a in others if a["language"] != first["language"]), others[0] if others else None)
+    return [
+        {"title": a["title"], "source_name": a["source_name"], "language": a["language"]}
+        for a in (first, second)
+        if a
+    ]

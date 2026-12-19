@@ -1,3 +1,4 @@
+import { Provider, signal } from '@angular/core';
 import {
   Bubble,
   Category,
@@ -6,7 +7,15 @@ import {
   FeedHealth,
   SavedArticle,
   SavedEvent,
+  Welcome,
 } from './core/api/models';
+import { Session } from './core/session';
+
+/** Signs a reader in for a test: the owner, or another account. */
+export function signedIn(isOwner = true): Provider {
+  const me = signal({ name: 'Ada', is_owner: isOwner });
+  return { provide: Session, useValue: { me, signOut: () => undefined } };
+}
 
 /** Builds an event summary for tests, with sensible defaults. */
 export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummary {
@@ -162,6 +171,27 @@ export function savedArticle(overrides: Partial<SavedArticle> = {}): SavedArticl
     expected_count: 5,
     saved_at: '2026-12-17T09:00:00Z',
     read_at: null,
+    ...overrides,
+  };
+}
+
+/** Builds the welcome page's data for tests: a story that two outlets of four ran. */
+export function welcome(overrides: Partial<Welcome> = {}): Welcome {
+  return {
+    story: {
+      title: 'EU fines TikTok',
+      main_category: 'economy',
+      source_count: 2,
+      expected_count: 4,
+      missing: eventDetail().missing_sources,
+      headlines: [
+        { title: 'TikTok fined by EU', source_name: 'Sky News', language: 'en' },
+        { title: 'TikTok : une amende record', source_name: 'Le Monde', language: 'fr' },
+      ],
+    },
+    outlet_count: 98,
+    country_count: 9,
+    article_count: 3942,
     ...overrides,
   };
 }

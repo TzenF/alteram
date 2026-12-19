@@ -10,12 +10,13 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.adapters import sources as source_repo
 from app.adapters.feeds import fetch_feed
-from app.api.deps import get_conn
+from app.api.deps import Conn, get_owner
 from app.api.schemas import Category, FeedCheck, FeedCheckRequest, FeedCreate, FeedHealth, FeedUpdate
 from app.config import settings
 
 router = APIRouter(prefix="/api", tags=["sources"])
-Conn = Annotated[psycopg.Connection, Depends(get_conn)]
+# The list of sources is shared by every reader: only the owner changes it.
+OWNER_ONLY = [Depends(get_owner)]
 
 
 async def get_http_client() -> AsyncIterator[httpx.AsyncClient]:
@@ -31,7 +32,7 @@ def list_feeds(conn: Conn) -> list[FeedHealth]:
     return [FeedHealth(**row) for row in source_repo.feed_health(conn)]
 
 
-@router.post("/feeds/check")
+@router.post("/feeds/check", dependencies=OWNER_ONLY)
 async def check_feed(
     body: FeedCheckRequest, client: Annotated[httpx.AsyncClient, Depends(get_http_client)]
 ) -> FeedCheck:
@@ -41,7 +42,7 @@ async def check_feed(
     return FeedCheck(ok=result.error is None, entries=len(result.articles), titles=titles, error=result.error)
 
 
-@router.post("/feeds", status_code=201)
+@router.post("/feeds", status_code=201, dependencies=OWNER_ONLY)
 def add_feed(conn: Conn, body: FeedCreate) -> dict[str, UUID]:
     """Add a feed to an outlet (created if new); the worker fetches it at its next round."""
     row = body.model_dump() | {"url": str(body.url), "country": body.country.upper()}
@@ -56,7 +57,7 @@ def add_feed(conn: Conn, body: FeedCreate) -> dict[str, UUID]:
         raise HTTPException(status_code=422, detail="Unknown category") from None
 
 
-@router.patch("/feeds/{feed_id}", status_code=204)
+@router.patch("/feeds/{feed_id}", status_code=204, dependencies=OWNER_ONLY)
 def edit_feed(conn: Conn, feed_id: UUID, body: FeedUpdate) -> Response:
     """Activate or deactivate a feed, or change its language or categories."""
     try:

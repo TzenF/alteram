@@ -18,7 +18,7 @@
 **Later, one at a time:** GDELT, Bluesky (Jetstream), Hacker News, summaries, tone, bubble indicators,
 propagation visualisation.
 
-**Out:** user accounts (single user in V1), X/Twitter (paid API), Reddit (gated, unstable), full article text.
+**Out:** X/Twitter (paid API), Reddit (gated, unstable), full article text.
 
 ## Components
 
@@ -54,13 +54,29 @@ Migration 005 adds `event_main_category`, the one that gives a story its colour:
 API (step 2): `GET /api/events` (recent, most covered first; filters `category`, `country`, `language`, `media_type`), `GET /api/events/{id}` (coverage by source with
 delays, missing sources flagged when their feed is failing, and `headlines`: up to three articles whose meaning
 differs the most, `contrasting_headlines`), `GET /api/articles/{id}/open` (logs a reading,
-then redirects with 307: works with a plain link), `GET /api/sources` (one row per feed: outlet,
+then redirects with 307: works with a plain link; without an account, it goes to the sign-in page first, so that
+the reading is not lost), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
 feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),
 `GET /api/saved`, `PUT` / `PATCH` / `DELETE /api/saved/{events|articles}/{id}` (read later; opening a saved article
 marks it read), `GET /api/bubble?days=` (V2: outlets opened and not opened, reading
 diversity, shares against what was available, missed big stories). Bubble
 counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
+
+**Accounts** (migration 008, 18/12/2026): `POST /api/auth/sign-up`, `sign-in`, `sign-out`, `GET /api/auth/me` (null when
+nobody is signed in; extends the session), and `GET /api/welcome` for visitors.
+- **Closed by default**: `main.py` requires an account on whole routers (`get_reader`, 401); changing the feeds requires the
+  owner (`get_owner`, 403). A test calls every route of the API without an account: a new route left open by mistake fails it.
+- **Every query on `reading` or `saved_item` takes a `reader_id`.** Events, sources and grouping know nothing of readers.
+- Passwords go through `hashlib.scrypt` (N=2^17, r=8, p=1, as OWASP advises; 0.2 s and 128 MB each, two at a time at
+  most): no dependency. 12 characters at least. A forgotten password: `make reset-password`.
+- The cookie `alteram_session` is `HttpOnly` and `SameSite=Lax`; the database keeps only a SHA-256 of its token. Cookies
+  ignore ports: on `localhost` they are shared with other projects, hence the name. `SESSION_COOKIE_SECURE=true` behind HTTPS.
+- Five failed sign-ins on a name: 15 minutes of waiting. The count is in the API's memory, so a restart clears it. An
+  unknown name gets the same answer, in the same time, as a wrong password (but signing up does tell that a name is taken).
+- Front: `core/session.ts` knows the reader before the first page shows; signing in or out reloads the whole page, so
+  nothing of a reader stays in memory. `/` is the welcome page or the events.
+
 Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 
@@ -74,9 +90,10 @@ with the second one (GDELT).
   `duplicate_of` (nullable).
 - `article_embedding`: article, **model name**, vector. Changing model means recomputing, never overwriting.
 - `event`: centroid vector, representative title, first/last seen. Counts are computed in SQL, not stored.
-- `reading`: article, opened at.
-- `saved_item` (migration 007, F22): one event **or** one article kept for later, saved at, read at. Like `reading`, it
-  has no reader column: the accounts (F24) add the same one to both.
+- `reader` (migration 008, F24): name (unique whatever its case), hashed password, owner or not (one at most: the first).
+  `reader_session`: fingerprint of the token, reader, expiry.
+- `reading`: reader, article, opened at. The reader is null only before the first account, which takes those rows over.
+- `saved_item` (migration 007, F22): one event **or** one article kept for later by a reader, saved at, read at.
 
 ## Known pitfalls
 
@@ -113,8 +130,8 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
 
 - **Data**: `make export-demo` (`app/commands/export_demo.py`) calls the API's own route functions and writes their
   answers to `web/demo/` (about 210 files, 1.7 MB): the event list, completed with the top 15 stories of each category,
-  every event's detail, the sources, the bubble and the saved items. Titles and links only, no excerpt. Each refresh
-  adds about 0.4 MB to the repository: refresh it now and then, not every day.
+  every event's detail, the sources, the bubble, the saved items and the welcome page. Titles and links only, no
+  excerpt. Each refresh adds about 0.4 MB to the repository: refresh it now and then, not every day.
 - **The author's readings never leave**: the reader is made up (`SAMPLE_READINGS`). `adapters/sample_reader.py` hides
   `reading` and `saved_item` behind temporary tables of the same name, then makes the transaction read-only, so
   PostgreSQL itself refuses any write to the real tables.
@@ -122,6 +139,8 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
   `DemoApi` (`core/api/demo-api.ts`, the one exception to "always to `/api/…`") in place of `AlteramApi`, stops the
   clock (`NOW`) at the time of the copy, and fills `DEMO`, which components read to hide what needs a server. The
   normal build contains neither the data nor `DemoApi`.
+- **No accounts online**: the demo opens on the welcome page, whose button ("See the demo") enters as the sample reader; a
+  direct link to any page enters too (`readersOnly`).
 - **Publication**: `.github/workflows/pages.yml`, on every push to `main`. GitHub Pages has no router: each page has
   its own copy of `index.html`; a direct link to an event goes through `404.html` (right page, status 404).
 - `make build-demo` builds it locally in `web/dist/demo/browser`, to be served under `/alteram/`.

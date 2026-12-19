@@ -131,7 +131,9 @@ def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
     ).fetchall()
 
 
-def missed_events(conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int) -> list[dict]:
+def missed_events(
+    conn: psycopg.Connection, reader_id: UUID, since: timedelta, min_sources: int, limit: int
+) -> list[dict]:
     """Return recent events with at least `min_sources` outlets of which the reader opened no article."""
     return conn.execute(
         f"""
@@ -139,23 +141,24 @@ def missed_events(conn: psycopg.Connection, since: timedelta, min_sources: int, 
           FROM event_overview e
          WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= %(min_sources)s
            AND NOT EXISTS (SELECT 1 FROM reading r JOIN article a ON a.id = r.article_id
-                            WHERE a.event_id = e.id)
+                            WHERE r.reader_id = %(reader)s AND a.event_id = e.id)
          ORDER BY e.source_count DESC, e.updated_at DESC, e.id
          LIMIT %(limit)s
         """,
-        {"since": since, "min_sources": min_sources, "limit": limit},
+        {"reader": reader_id, "since": since, "min_sources": min_sources, "limit": limit},
     ).fetchall()
 
 
-def saved_events(conn: psycopg.Connection, read_since: timedelta) -> list[dict]:
+def saved_events(conn: psycopg.Connection, reader_id: UUID, read_since: timedelta) -> list[dict]:
     """Return the saved events to read and those read recently, the last saved first."""
     return conn.execute(
         f"""
         SELECT s.*, i.saved_at, i.read_at
           FROM saved_item i
           CROSS JOIN LATERAL (SELECT {_SUMMARY_COLUMNS} FROM event_overview e WHERE e.id = i.event_id) s
-         WHERE i.read_at IS NULL OR i.read_at >= now() - %(read_since)s
+         WHERE i.reader_id = %(reader)s
+           AND (i.read_at IS NULL OR i.read_at >= now() - %(read_since)s)
          ORDER BY i.saved_at DESC, s.id
         """,
-        {"read_since": read_since},
+        {"reader": reader_id, "read_since": read_since},
     ).fetchall()

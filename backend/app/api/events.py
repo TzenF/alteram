@@ -4,16 +4,14 @@ from datetime import timedelta
 from typing import Annotated
 from uuid import UUID
 
-import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from app.adapters import events as event_repo
-from app.api.deps import get_conn
+from app.api.deps import Conn
 from app.api.schemas import EventDetail, EventSummary, MissingSource, SourceCoverageOut
 from app.domain.coverage import contrasting_headlines, coverage_by_source
 
 router = APIRouter(prefix="/api/events", tags=["events"])
-Conn = Annotated[psycopg.Connection, Depends(get_conn)]
 
 
 @router.get("")

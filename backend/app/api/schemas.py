@@ -1,10 +1,13 @@
 """API input and output models."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints
+
+PASSWORD_MIN = 12
+ReaderName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
 
 class EventSummary(BaseModel):
@@ -191,3 +194,51 @@ class FeedCheck(BaseModel):
     entries: int
     titles: list[str]
     error: str | None
+
+
+class Credentials(BaseModel):
+    """What a reader types to sign in."""
+
+    name: ReaderName
+    password: str = Field(max_length=200)
+
+
+class NewAccount(Credentials):
+    """What a reader chooses to create an account."""
+
+    password: str = Field(min_length=PASSWORD_MIN, max_length=200)
+
+
+class Me(BaseModel):
+    """The reader who is signed in."""
+
+    name: str
+    is_owner: bool
+
+
+class WelcomeHeadline(BaseModel):
+    """One outlet's headline on the welcome page's story."""
+
+    title: str
+    source_name: str
+    language: str
+
+
+class WelcomeStory(BaseModel):
+    """The story shown to visitors, with the outlets that had nothing on it."""
+
+    title: str
+    main_category: str | None
+    source_count: int
+    expected_count: int
+    missing: list[MissingSource]
+    headlines: list[WelcomeHeadline]
+
+
+class Welcome(BaseModel):
+    """What visitors see before signing in."""
+
+    story: WelcomeStory | None
+    outlet_count: int
+    country_count: int
+    article_count: int

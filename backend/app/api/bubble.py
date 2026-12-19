@@ -4,12 +4,11 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Annotated
 
-import psycopg
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Query
 
 from app.adapters import bubble as bubble_repo
 from app.adapters import events as event_repo
-from app.api.deps import get_conn
+from app.api.deps import Conn, CurrentReader
 from app.api.schemas import Bubble, EventSummary, OutletReadingOut, ShareOut
 from app.domain.bubble import compare, diversity, split_outlets, top_outlets
 
@@ -21,12 +20,13 @@ BIG_STORY_SOURCES = 5
 
 @router.get("")
 def get_bubble(
-    conn: Annotated[psycopg.Connection, Depends(get_conn)],
+    conn: Conn,
+    reader: CurrentReader,
     days: Annotated[int, Query(ge=1, le=90)] = 7,
 ) -> Bubble:
     """Show the last `days` of reading, compared with what was available, and the big stories missed."""
     since = timedelta(days=days)
-    read = bubble_repo.reading_profile(conn, since)
+    read = bubble_repo.reading_profile(conn, reader.id, since)
     available = bubble_repo.available_profile(conn, since)
     per_outlet = {name: int(n) for name, n in read.get("outlet", {}).items()}
     followed = bubble_repo.followed_outlets(conn)
@@ -37,6 +37,7 @@ def get_bubble(
         pairs = compare(read.get(dimension, {}), available.get(dimension, {}))
         return [ShareOut(**asdict(share)) for share in pairs]
 
+    missed = event_repo.missed_events(conn, reader.id, since, BIG_STORY_SOURCES, limit=10)
     return Bubble(
         days=days,
         reading_count=sum(per_outlet.values()),
@@ -48,5 +49,5 @@ def get_bubble(
         countries=shares("country"),
         languages=shares("language"),
         media_types=shares("media_type"),
-        missed=[EventSummary(**row) for row in event_repo.missed_events(conn, since, BIG_STORY_SOURCES, 10)],
+        missed=[EventSummary(**row) for row in missed],
     )

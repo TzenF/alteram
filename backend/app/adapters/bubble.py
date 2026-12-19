@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from datetime import timedelta
+from uuid import UUID
 
 import psycopg
 
@@ -28,7 +29,7 @@ _PROFILE = """
 _READ = """
     SELECT a.event_id, a.language, s.country::text AS country, s.media_type, s.name AS outlet
       FROM reading r JOIN article a ON a.id = r.article_id JOIN source s ON s.id = a.source_id
-     WHERE r.opened_at >= now() - %(since)s
+     WHERE r.reader_id = %(reader)s AND r.opened_at >= now() - %(since)s
 """
 
 _AVAILABLE = """
@@ -40,22 +41,22 @@ _AVAILABLE = """
 Profile = dict[str, dict[str, float]]
 
 
-def _profile(conn: psycopg.Connection, base: str, since: timedelta) -> Profile:
+def _profile(conn: psycopg.Connection, base: str, values: dict) -> Profile:
     """Return, for each dimension, the weight of each value in the given set of articles."""
     profile: Profile = defaultdict(dict)
-    for row in conn.execute(_PROFILE.format(base=base), {"since": since}).fetchall():
+    for row in conn.execute(_PROFILE.format(base=base), values).fetchall():
         profile[row["dimension"]][row["key"]] = float(row["weight"])
     return profile
 
 
-def reading_profile(conn: psycopg.Connection, since: timedelta) -> Profile:
+def reading_profile(conn: psycopg.Connection, reader_id: UUID, since: timedelta) -> Profile:
     """Return the readings of the period counted along each dimension."""
-    return _profile(conn, _READ, since)
+    return _profile(conn, _READ, {"reader": reader_id, "since": since})
 
 
 def available_profile(conn: psycopg.Connection, since: timedelta) -> Profile:
     """Return the articles of active outlets first seen in the period, counted along each dimension."""
-    return _profile(conn, _AVAILABLE, since)
+    return _profile(conn, _AVAILABLE, {"since": since})
 
 
 def followed_outlets(conn: psycopg.Connection) -> list[str]:

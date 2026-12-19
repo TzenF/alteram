@@ -2,16 +2,15 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FeedHealth } from '../../../core/api/models';
-import { DEMO } from '../../../core/demo';
-import { CATEGORIES, feedHealth } from '../../../testing';
+import { CATEGORIES, feedHealth, signedIn } from '../../../testing';
 import { FeedRow } from './feed-row';
 
 describe('FeedRow', () => {
   let http: HttpTestingController;
 
-  function render(feed: FeedHealth) {
+  function render(feed: FeedHealth, isOwner = true) {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), signedIn(isOwner)],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(FeedRow);
@@ -47,9 +46,8 @@ describe('FeedRow', () => {
     expect(http.expectOne('/api/feeds/f1').request.body).toEqual({ active: true });
   });
 
-  it('cannot be changed in the online demo', () => {
-    TestBed.overrideProvider(DEMO, { useValue: { takenAt: new Date() } });
-    const { get } = render(feedHealth());
+  it('can be changed by the owner only', () => {
+    const { get } = render(feedHealth(), false);
     expect(get('edit-categories')).toBeNull();
     expect(get('toggle-active')).toBeNull();
   });

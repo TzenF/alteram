@@ -3,17 +3,21 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FeedHealth } from '../../core/api/models';
-import { DEMO } from '../../core/demo';
-import { CATEGORIES, feedHealth } from '../../testing';
+import { CATEGORIES, feedHealth, signedIn } from '../../testing';
 import { SourcesPage } from './sources.page';
 
 describe('SourcesPage', () => {
   let http: HttpTestingController;
 
-  function render(feeds: FeedHealth[], category: string | null = null) {
+  function render(feeds: FeedHealth[], category: string | null = null, isOwner = true) {
     TestBed.configureTestingModule({
       imports: [SourcesPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        signedIn(isOwner),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(SourcesPage);
@@ -55,11 +59,16 @@ describe('SourcesPage', () => {
     ]);
   });
 
-  it('has no form to add a feed in the online demo', () => {
-    expect(page(render(feeds)).querySelector('app-feed-form')).toBeTruthy();
+  it('lets only the owner add a feed, and tells the others why', () => {
+    const owner = page(render(feeds));
+    expect(owner.querySelector('app-feed-form')).toBeTruthy();
+    expect(owner.querySelector('[data-testid="shared-list"]')).toBeNull();
     TestBed.resetTestingModule();
-    TestBed.overrideProvider(DEMO, { useValue: { takenAt: new Date() } });
-    expect(page(render(feeds)).querySelector('app-feed-form')).toBeNull();
+    const other = page(render(feeds, null, false));
+    expect(other.querySelector('app-feed-form')).toBeNull();
+    expect(other.querySelector('[data-testid="shared-list"]')?.textContent).toContain(
+      'Only the first account',
+    );
   });
 
   it('lists the first category by default, and an empty one when asked', () => {

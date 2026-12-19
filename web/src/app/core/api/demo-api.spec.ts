@@ -60,6 +60,12 @@ describe('DemoApi', () => {
     return result;
   }
 
+  it('signs nobody in, and shows the welcome page of the copy', () => {
+    api.me().subscribe((me) => expect(me).toBeNull());
+    api.welcome().subscribe();
+    http.expectOne('demo/welcome.json').flush({});
+  });
+
   it('filters the events as the API does: one article must match every outlet filter', () => {
     const ids = (filters: EventFilters) => {
       let result: string[] = [];
