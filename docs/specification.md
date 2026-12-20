@@ -117,7 +117,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 |---|---|---|
 | F21 | Visual redesign: give Alteram its own identity (today: a clean but generic editorial look), via mockups first, then `docs/design.md` and the components | V3, done (18/12/2026) |
 | F22 | "Read later": save an article or an event from any list, a page listing what was saved, mark it read; a saved article opened later counts as a reading (F14) and is marked read; what was read stays listed 30 days | V3, done (18/12/2026) |
-| F23 | Recommendations from the bubble: suggest events and outlets the reader under-reads (countries, languages, media types, categories where reading share ≪ available share, § 5), each with the reason shown ("you read 2 % of German outlets, 11 % available") | V3 |
+| F23 | Recommendations, in My bubble: the stories the reader opened, as told by outlets they never open; then the topics and places they hardly read (§ 5), with the figures ("0 sport articles, instead of about 7") and two stories to start with. A topic can be declined ("Not for me") and taken back. Before there are enough readings, the page says how many are missing instead of concluding. Not planned: e-mails, notifications, learning from clicks, declining a country or an outlet, suggesting new sources | V3, done (19/12/2026) |
 | F24 | Accounts: several readers, each with their own readings, saved items and bubble. Visitors see a welcome page (three questions answered by the story of the moment) and can create an account with a name and a password, without e-mail. The first account is the owner: it takes over the readings made before, and is the only one that changes the sources, which everyone shares. Sign-in lasts 90 days from the last visit | V3, done (18/12/2026) |
 
 ## 5. Indicators
@@ -161,6 +161,26 @@ non-coverage. The interface must say so, and source tags should record what each
 | Missed big stories | events active in the period with ≥ 5 outlets and no reading of any of their articles, 10 at most | what the bubble hides |
 
 Under 20 readings in the period, the page says its figures do not mean much yet.
+
+### Recommendations (V3)
+
+| Indicator | Definition | Why |
+|---|---|---|
+| Other side of a story | for the stories read in the last 7 days, the last one first: an article by an active outlet with no reading in 30 days, each outlet once, 3 stories at most. Both articles must be close to the story (cosine ≥ 0.80 with its centroid) and to each other (≥ 0.65). Another country first, then the headline furthest in meaning from the one read | the same facts seen from elsewhere, from the first reading on |
+| Hardly read | over 30 days, a category or a country of which a reader picking at random would have opened **at least 5** articles and the reader opened **less than a third** of that; 3 at most, the largest gap first. Countries with fewer than 3 outlets are judged together ("elsewhere") | a gap that is not chance |
+| Readings needed | 5 / share of what is published: about 11 for France, 23 for world news, 46 for sport, 120 for science | says when an answer can come, instead of a hasty one |
+
+**"The same story" is right about nine times out of ten.** Checked by eye on 19/12/2026 on 65 pairs from random
+articles: 57 tell the same story, 3 a neighbouring one, 5 something else (a survivor's tribute facing the portrait of
+another survivor). It comes from the grouping, and from preferring the furthest headline. "Furthest" does not mean
+"opposite": the page shows both headlines and announces no opposite opinion.
+
+**Why not a plain gap between shares** (the first idea, "2 % of German outlets read, 11 % available"): a simulated reader who
+picks at random has a gap of 5 points somewhere in 98 % of cases with 20 readings, and in 83 % with 50. And Germany
+is one outlet, 2 % of the articles. With the rule above, the same reader is wrongly told they hardly read something in
+5 % of cases with 30 readings, 3 % with 50, 5 % with 100 and 7 % with 200 (2,000 draws each among 11,782 real articles,
+19/12/2026). The price: small topics (ideas, health) are almost never judged. Languages and media types stay simple
+bars: they repeat the country, or rest on labels that are still rough.
 
 ## 6. Non-functional requirements
 
@@ -343,7 +363,7 @@ stateDiagram-v2
 | 8 | V2: wire copies | dropped (17/12/2026) |
 | 9 | V3: visual redesign (F21) | done (18/12/2026) |
 | 10 | V3: read later (F22) | done (18/12/2026) |
-| 10b | V3: recommendations (F23) | — |
+| 10b | V3: recommendations (F23) | done (19/12/2026) |
 | 11 | V3: accounts and welcome page (F24) | done (18/12/2026) |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).

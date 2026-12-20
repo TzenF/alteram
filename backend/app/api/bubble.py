@@ -35,7 +35,7 @@ def get_bubble(
     def shares(dimension: str) -> list[ShareOut]:
         """Compare readings and available articles along one dimension."""
         pairs = compare(read.get(dimension, {}), available.get(dimension, {}))
-        return [ShareOut(**asdict(share)) for share in pairs]
+        return [ShareOut(**asdict(share), under_read=share.under_read) for share in pairs]
 
     missed = event_repo.missed_events(conn, reader.id, since, BIG_STORY_SOURCES, limit=10)
     return Bubble(

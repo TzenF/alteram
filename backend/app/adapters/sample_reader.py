@@ -17,12 +17,15 @@ def hide_real_reader(conn: psycopg.Connection) -> None:
     # coherent with each other.
     conn.execute("CREATE TEMPORARY TABLE reading (LIKE public.reading INCLUDING DEFAULTS)")
     conn.execute("CREATE TEMPORARY TABLE saved_item (LIKE public.saved_item INCLUDING DEFAULTS)")
+    conn.execute(
+        "CREATE TEMPORARY TABLE declined_category (LIKE public.declined_category INCLUDING DEFAULTS)"
+    )
     conn.commit()
     conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
 
 
-def add_readings(conn: psycopg.Connection, outlets: dict[str, int]) -> None:
-    """Open the given number of articles of each outlet, picked at random but always the same ones."""
+def add_readings(conn: psycopg.Connection, outlets: dict[str, int], ignored: str) -> None:
+    """Open this many articles of each outlet, none of the ignored category, at random but always the same."""
     conn.execute(
         """
         INSERT INTO reading (reader_id, article_id, opened_at)
@@ -31,9 +34,15 @@ def add_readings(conn: psycopg.Connection, outlets: dict[str, int]) -> None:
           JOIN source s ON s.name = w.name
          CROSS JOIN LATERAL (SELECT id, first_seen_at FROM article
                               WHERE source_id = s.id AND first_seen_at >= now() - interval '7 days'
+                                AND NOT coalesce(%(ignored)s = ANY(event_categories(event_id)), false)
                               ORDER BY md5(id::text) LIMIT w.n) a
         """,
-        {"reader": SAMPLE_READER.id, "names": list(outlets), "counts": list(outlets.values())},
+        {
+            "reader": SAMPLE_READER.id,
+            "names": list(outlets),
+            "counts": list(outlets.values()),
+            "ignored": ignored,
+        },
     )
 
 

@@ -1,6 +1,17 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, forkJoin, fromEvent, map, of, shareReplay, tap, throwError } from 'rxjs';
+import {
+  defaultIfEmpty,
+  forkJoin,
+  fromEvent,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { NOW } from '../demo';
 import { AlteramApi } from './alteram-api';
 import {
@@ -11,6 +22,7 @@ import {
   EventSummary,
   FeedCheck,
   FeedHealth,
+  Recommendations,
   SavedArticle,
   SavedEvent,
   SavedItems,
@@ -102,6 +114,33 @@ export class DemoApi extends AlteramApi {
   /** Loads the sample reader's bubble. */
   override bubble(days: number): Observable<Bubble> {
     return this.file<Bubble>(`bubble-${days}`).pipe(tap(({ missed }) => this.remember(missed)));
+  }
+
+  /** Loads the sample reader's recommendations, then their stories, which hold the articles' addresses. */
+  override recommendations(): Observable<Recommendations> {
+    return this.file<Recommendations>('recommendations').pipe(
+      switchMap((found) => {
+        const ids = [
+          ...found.other_sides.map((side) => side.event_id),
+          ...found.blind_spots.flatMap((spot) => spot.stories.map((s) => s.event.id)),
+        ];
+        const stories = [...new Set(ids)].map((id) => this.event(id));
+        return forkJoin(stories).pipe(
+          map(() => found),
+          defaultIfEmpty(found),
+        );
+      }),
+    );
+  }
+
+  /** Refuses to decline a topic. */
+  override declineTopic(): Observable<void> {
+    return readOnly();
+  }
+
+  /** Refuses to accept a topic again. */
+  override acceptTopic(): Observable<void> {
+    return readOnly();
   }
 
   /** Lists what is kept, in memory. */
@@ -223,7 +262,7 @@ function putFirst<T extends { id: string }>(items: T[], item: T | undefined): T[
   return item ? [item, ...items.filter((i) => i.id !== item.id)] : items;
 }
 
-/** Refuses a change: the demo's feeds cannot be edited. */
+/** Refuses a change the demo has no server for. */
 function readOnly(): Observable<never> {
   return throwError(() => new Error('The demo is read-only'));
 }

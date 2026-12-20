@@ -1,0 +1,71 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+.head {
+  @include m.section-head;
+}
+
+ul {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-2;
+}
+
+// Two versions of the same story: two halves, never a proportion.
+li {
+  display: grid;
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: t.$space-1;
+  }
+}
+
+.read,
+.other {
+  display: flex;
+  flex-direction: column;
+  padding: t.$space-5 t.$gutter t.$space-6;
+
+  @media (min-width: t.$breakpoint-md) {
+    min-height: t.$tile-height;
+    padding-block: t.$space-7;
+  }
+}
+
+.read {
+  background: t.$color-mark;
+}
+
+.other {
+  position: relative;
+  color: t.$color-paper;
+  background: t.$color-category;
+
+  @media (min-width: t.$breakpoint-md) {
+    padding-left: t.$space-8;
+  }
+
+  .title {
+    @include m.block-link;
+  }
+}
+
+.lead {
+  margin: 0;
+  font-weight: t.$weight-semibold;
+}
+
+.outlet {
+  @include m.giant(t.$figure);
+}
+
+.title {
+  margin: auto 0 0;
+  padding-top: t.$space-4;
+  font-size: t.$text-xl;
+  font-weight: t.$weight-semibold;
+  line-height: t.$leading-snug;
+  letter-spacing: t.$tracking-tight;
+  text-wrap: pretty;
+}

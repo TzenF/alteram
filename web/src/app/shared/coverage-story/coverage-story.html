@@ -1,19 +1,43 @@
-<a
-  class="story"
-  [routerLink]="['/events', event().id]"
-  [style.--covered]="coverage().share"
-  [attr.data-category]="event().main_category ?? 'none'"
-  data-testid="coverage-story"
->
+<ng-template #story>
   <span class="bar" aria-hidden="true"></span>
-  <h3 class="headline">{{ event().title | headline }}</h3>
+  <h3 class="headline">{{ article()?.title ?? event().title | headline }}</h3>
   <p class="meta">
-    @if (category(); as label) {
+    @if (article(); as a) {
+      <b class="outlet">{{ a.source_name }}</b>
+    } @else if (category(); as label) {
       <b>{{ label }}</b>
     }
     {{ event().source_count }} of {{ coverage().expected }} outlets
   </p>
-</a>
+</ng-template>
+
+@if (articleUrl(); as url) {
+  <a
+    class="story"
+    [href]="url"
+    target="_blank"
+    rel="noopener"
+    [style.--covered]="coverage().share"
+    [attr.data-category]="event().main_category ?? 'none'"
+    data-testid="coverage-story"
+  >
+    <ng-container [ngTemplateOutlet]="story" />
+  </a>
+} @else {
+  <a
+    class="story"
+    [routerLink]="['/events', event().id]"
+    [style.--covered]="coverage().share"
+    [attr.data-category]="event().main_category ?? 'none'"
+    data-testid="coverage-story"
+  >
+    <ng-container [ngTemplateOutlet]="story" />
+  </a>
+}
 <ng-content>
-  <app-save-button kind="events" [id]="event().id" [title]="event().title" />
+  @if (article(); as a) {
+    <app-save-button kind="articles" [id]="a.id" [title]="a.title" />
+  } @else {
+    <app-save-button kind="events" [id]="event().id" [title]="event().title" />
+  }
 </ng-content>

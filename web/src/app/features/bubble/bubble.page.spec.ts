@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DEMO } from '../../core/demo';
-import { CATEGORIES, bubble } from '../../testing';
+import { CATEGORIES, bubble, eventSummary, recommendations, share } from '../../testing';
 import { BubblePage } from './bubble.page';
 
 describe('BubblePage', () => {
@@ -62,13 +62,11 @@ describe('BubblePage', () => {
 
   it('says which topics are read too much and too little', () => {
     const fixture = render();
-    const share = (key: string, read_share: number, available_share: number) => ({
-      key,
-      read_share,
-      available_share,
-      readings: 0,
-    });
-    const categories = [share('tech', 0.6, 0.1), share('world', 0.4, 0.4), share('music', 0, 0.5)];
+    const categories = [
+      share('tech', 0.6, 0.1),
+      share('world', 0.4, 0.4),
+      share('music', 0, 0.5, 0, true),
+    ];
     http.expectOne('/api/bubble?days=7').flush(bubble({ reading_count: 40, categories }));
     fixture.detectChanges();
     expect(text(fixture, 'gap-title')).toBe('You read a lot of tech, and no music');
@@ -98,6 +96,36 @@ describe('BubblePage', () => {
     for (const testid of ['diversity', 'concentration', 'gap-title']) {
       expect(text(fixture, testid)).toBeUndefined();
     }
+  });
+
+  it('suggests a way out before the stories missed, without repeating one', () => {
+    const fixture = render();
+    const missed = [eventSummary({ id: 'e9' }), eventSummary({ id: 'e10' })];
+    http.expectOne('/api/bubble?days=7').flush(bubble({ missed }));
+    fixture.detectChanges();
+    const tiles = () => page(fixture).querySelectorAll('[data-testid="coverage-tile"]').length;
+    expect([tiles(), text(fixture, 'other-side')]).toEqual([2, undefined]);
+    http.expectOne('/api/recommendations').flush(recommendations());
+    fixture.detectChanges();
+    expect(tiles()).toBe(1);
+    expect(text(fixture, 'other-side')).toContain('Fox News');
+    page(fixture).querySelector<HTMLElement>('[data-testid="decline"]')!.click();
+    http.expectOne('/api/recommendations/declined/music').flush(null);
+    const left = recommendations({ blind_spots: [], declined: ['music'] });
+    http.expectOne('/api/recommendations').flush(left);
+    fixture.detectChanges();
+    expect(tiles()).toBe(2);
+    expect(text(fixture, 'declined')).toContain('You said no to music.');
+  });
+
+  it('keeps the rest of the page when the suggestions fail', () => {
+    const fixture = render();
+    http.expectOne('/api/bubble?days=7').flush(bubble());
+    const down = { status: 502, statusText: 'Bad Gateway' };
+    http.expectOne('/api/recommendations').flush('down', down);
+    fixture.detectChanges();
+    expect(text(fixture, 'recommendations-error')).toBe('The suggestions could not be loaded.');
+    expect(text(fixture, 'title')).toBe('You opened 3 of your 5 outlets');
   });
 
   it('shows an error when the API does not answer', () => {

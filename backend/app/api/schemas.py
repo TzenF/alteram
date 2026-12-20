@@ -97,6 +97,7 @@ class ShareOut(BaseModel):
     read_share: float
     available_share: float
     readings: float
+    under_read: bool
 
 
 class OutletReadingOut(BaseModel):
@@ -121,6 +122,64 @@ class Bubble(BaseModel):
     languages: list[ShareOut]
     media_types: list[ShareOut]
     missed: list[EventSummary]
+
+
+class ReadArticle(BaseModel):
+    """What the reader opened on a story."""
+
+    title: str
+    source_name: str
+
+
+class SuggestedArticle(ReadArticle):
+    """An article to open, by an outlet to discover."""
+
+    id: UUID
+
+
+class OtherSide(BaseModel):
+    """A story the reader opened, and how an outlet they never open told it."""
+
+    event_id: UUID
+    main_category: str | None
+    read: ReadArticle
+    other: SuggestedArticle
+
+
+class SuggestedStory(BaseModel):
+    """A story to read; for a place, with the article of one of its outlets."""
+
+    event: EventSummary
+    article: SuggestedArticle | None
+
+
+class BlindSpotOut(BaseModel):
+    """A topic or a place hardly read, and stories to start with."""
+
+    kind: Literal["category", "country"]
+    key: str
+    readings: float
+    expected: float
+    stories: list[SuggestedStory]
+
+
+class ThresholdOut(BaseModel):
+    """How many readings it takes to judge a topic or a place."""
+
+    kind: Literal["category", "country"]
+    key: str
+    readings: int
+
+
+class Recommendations(BaseModel):
+    """What the reader could open to leave their bubble, from their last 30 days."""
+
+    reading_count: int
+    other_sides: list[OtherSide]
+    blind_spots: list[BlindSpotOut]
+    thresholds: list[ThresholdOut]
+    main_countries: list[str]
+    declined: list[str]
 
 
 class SavedEvent(EventSummary):

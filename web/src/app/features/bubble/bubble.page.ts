@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { startWith, switchMap } from 'rxjs';
+import { Subject, startWith, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
-import { Bubble } from '../../core/api/models';
+import { Bubble, Recommendations } from '../../core/api/models';
 import { Categories } from '../../core/categories';
 import { DEMO } from '../../core/demo';
 import { countryName, languageName, mediaTypeName } from '../../core/format';
@@ -12,7 +12,9 @@ import { CoverageStory } from '../../shared/coverage-story/coverage-story';
 import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
 import { ShareBlocks } from '../../shared/share-blocks/share-blocks';
 import { ShareBars } from '../../shared/share-bars/share-bars';
+import { BlindSpots } from './blind-spots/blind-spots';
 import { concentration, topicGap } from './bubble-summary';
+import { OtherSides } from './other-sides/other-sides';
 import { OutletCut } from './outlet-cut/outlet-cut';
 import { TopicBlocks } from './topic-blocks/topic-blocks';
 
@@ -30,6 +32,8 @@ export const FEW_READINGS = 20;
     ShareBlocks,
     OutletCut,
     TopicBlocks,
+    OtherSides,
+    BlindSpots,
   ],
   templateUrl: './bubble.page.html',
   styleUrl: './bubble.page.scss',
@@ -55,6 +59,26 @@ export class BubblePage {
     ),
     { initialValue: LOADING as Loaded<Bubble> },
   );
+
+  /** Asks for the recommendations again, after a topic was declined or accepted. */
+  protected readonly refresh = new Subject<void>();
+
+  /** What to open to leave the bubble; it has its own period, and its failure leaves the rest of the page. */
+  protected readonly recommendations = toSignal(
+    this.refresh.pipe(
+      startWith(undefined),
+      switchMap(() => loaded(this.api.recommendations())),
+    ),
+    { initialValue: LOADING as Loaded<Recommendations> },
+  );
+
+  /** The big stories missed, without those suggested just above. */
+  protected readonly missed = computed(() => {
+    const request = this.recommendations();
+    const spots = request.state === 'ready' ? request.value.blind_spots : [];
+    const suggested = new Set(spots.flatMap((spot) => spot.stories.map((s) => s.event.id)));
+    return (this.data()?.missed ?? []).filter((event) => !suggested.has(event.id));
+  });
 
   /** The bubble once loaded, or null. */
   protected readonly data = computed(() => {

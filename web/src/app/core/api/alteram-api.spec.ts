@@ -91,6 +91,15 @@ describe('AlteramApi', () => {
     http.expectOne('/api/welcome').flush({});
   });
 
+  it('loads the recommendations, declines a topic and accepts it again', () => {
+    api.recommendations().subscribe();
+    http.expectOne('/api/recommendations').flush({});
+    api.declineTopic('film_tv').subscribe();
+    api.acceptTopic('film_tv').subscribe();
+    const changes = http.match('/api/recommendations/declined/film_tv');
+    expect(changes.map((r) => r.request.method)).toEqual(['PUT', 'DELETE']);
+  });
+
   it('builds the link that logs a reading', () => {
     expect(api.openArticleUrl('a1')).toBe('/api/articles/a1/open');
   });

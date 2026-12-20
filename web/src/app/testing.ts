@@ -5,8 +5,10 @@ import {
   EventDetail,
   EventSummary,
   FeedHealth,
+  Recommendations,
   SavedArticle,
   SavedEvent,
+  Share,
   Welcome,
 } from './core/api/models';
 import { Session } from './core/session';
@@ -123,6 +125,17 @@ export function feedHealth(overrides: Partial<FeedHealth> = {}): FeedHealth {
   };
 }
 
+/** Builds one value of a dimension for tests; `under_read` is the API's verdict. */
+export function share(
+  key: string,
+  read_share: number,
+  available_share: number,
+  readings = 0,
+  under_read = false,
+): Share {
+  return { key, read_share, available_share, readings, under_read };
+}
+
 /** Builds a bubble for tests: four readings from three outlets, mostly world news, one missed story. */
 export function bubble(overrides: Partial<Bubble> = {}): Bubble {
   return {
@@ -136,15 +149,13 @@ export function bubble(overrides: Partial<Bubble> = {}): Bubble {
       { name: 'Libération', readings: 1, share: 0.25 },
     ],
     categories: [
-      { key: 'world', read_share: 0.75, available_share: 0.19, readings: 3 },
-      { key: 'none', read_share: 0, available_share: 0.09, readings: 0 },
-      { key: 'tech', read_share: 0.25, available_share: 0.07, readings: 1 },
+      share('world', 0.75, 0.19, 3),
+      share('none', 0, 0.09, 0),
+      share('tech', 0.25, 0.07, 1),
     ],
-    countries: [{ key: 'FR', read_share: 0.75, available_share: 0.4, readings: 3 }],
-    languages: [{ key: 'fr', read_share: 0.75, available_share: 0.4, readings: 3 }],
-    media_types: [
-      { key: 'public_broadcaster', read_share: 0.5, available_share: 0.3, readings: 2 },
-    ],
+    countries: [share('FR', 0.75, 0.4, 3)],
+    languages: [share('fr', 0.75, 0.4, 3)],
+    media_types: [share('public_broadcaster', 0.5, 0.3, 2)],
     missed: [
       eventSummary({ id: 'e9', title: 'TikTok fined', source_count: 18, expected_count: 31 }),
     ],
@@ -192,6 +203,50 @@ export function welcome(overrides: Partial<Welcome> = {}): Welcome {
     outlet_count: 98,
     country_count: 9,
     article_count: 3942,
+    ...overrides,
+  };
+}
+
+/** Builds recommendations for tests: one story told by two outlets, no sport and nothing from small countries. */
+export function recommendations(overrides: Partial<Recommendations> = {}): Recommendations {
+  return {
+    reading_count: 60,
+    other_sides: [
+      {
+        event_id: 'e1',
+        main_category: 'world',
+        read: { title: 'Deux casques bleus tués', source_name: 'RFI' },
+        other: { id: 'a7', title: 'Israeli forces fire by mistake', source_name: 'Fox News' },
+      },
+    ],
+    blind_spots: [
+      {
+        kind: 'category',
+        key: 'music',
+        readings: 1.2,
+        expected: 6.6,
+        stories: [{ event: eventSummary({ id: 'e9', main_category: 'music' }), article: null }],
+      },
+      {
+        kind: 'country',
+        key: 'elsewhere',
+        readings: 0,
+        expected: 5.7,
+        stories: [
+          {
+            event: eventSummary({ id: 'e8' }),
+            article: { id: 'a8', title: 'Syria: UN outraged', source_name: 'DW' },
+          },
+        ],
+      },
+    ],
+    thresholds: [
+      { kind: 'country', key: 'FR', readings: 11 },
+      { kind: 'category', key: 'world', readings: 23 },
+      { kind: 'category', key: 'tech', readings: 85 },
+    ],
+    main_countries: ['FR', 'US', 'GB'],
+    declined: [],
     ...overrides,
   };
 }

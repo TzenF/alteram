@@ -42,11 +42,16 @@ def test_the_real_reader_is_neither_exported_nor_changed(client, world, sample):
     real = world.execute("SELECT id FROM article WHERE title = 'PSG win the cup'").fetchone()["id"]
     client.put(f"/api/saved/articles/{real}")
     client.get(f"/api/articles/{real}/open", follow_redirects=False)
-    tables = "SELECT * FROM public.reading", "SELECT * FROM public.saved_item"
+    client.put("/api/recommendations/declined/sport")
+    tables = [f"SELECT * FROM public.{name}" for name in ("reading", "saved_item", "declined_category")]
     before = [world.execute(query).fetchall() for query in tables]
     files = build(world)
     assert files["bubble-7.json"].opened == ["rfi"]
     assert files["bubble-7.json"].reading_count == 2
+    recommended = files["recommendations.json"]
+    assert (recommended.reading_count, recommended.declined) == (2, [])
+    assert recommended.other_sides[0].read.source_name == "rfi"
+    assert f"events/{recommended.other_sides[0].event_id}.json" in files
     saved = files["saved.json"]["items"]
     assert [e.read_at is None for e in saved.events] == [True, False]
     assert real not in [a.id for a in saved.articles]

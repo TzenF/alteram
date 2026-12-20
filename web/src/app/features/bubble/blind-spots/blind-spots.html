@@ -1,0 +1,80 @@
+@let found = recommendations();
+<section aria-labelledby="blind-spots-title">
+  @if (found.blind_spots.length) {
+    <div class="head">
+      <h2 id="blind-spots-title" class="section-title" data-testid="blind-spots-title">
+        What you hardly read
+      </h2>
+      <p>
+        You opened {{ found.reading_count }} articles in 30 days. Someone picking at random among
+        what your outlets published would have opened more of these.
+      </p>
+    </div>
+    <ul class="spots" [class.alone]="found.blind_spots.length === 1">
+      @for (spot of found.blind_spots; track spot.kind + spot.key) {
+        <li data-testid="blind-spot">
+          <div
+            class="spot"
+            [class.topic]="spot.kind === 'category'"
+            [attr.data-category]="spot.kind === 'category' ? spot.key : null"
+          >
+            <p class="figure">{{ round(spot.readings) }}</p>
+            <h3>{{ title(spot) }}</h3>
+            @if (spot.kind === 'category' && !readOnly) {
+              <button
+                type="button"
+                [attr.aria-label]="'Not for me: ' + topic(spot.key)"
+                (click)="decline(spot.key)"
+                data-testid="decline"
+              >
+                Not for me
+              </button>
+            }
+          </div>
+          <div class="stories">
+            @for (story of spot.stories; track story.event.id) {
+              <app-coverage-story [event]="story.event" [article]="story.article" />
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (progress(); as p) {
+    <div class="head">
+      <h2 id="blind-spots-title" class="section-title" data-testid="blind-spots-title">
+        {{ p.early ? 'Too early to say what you hardly read' : 'Nothing you clearly avoid so far' }}
+      </h2>
+      @if (p.next) {
+        <p data-testid="next">
+          {{ p.early ? 'With so few articles' : 'For the rest' }}, a gap could just be chance.
+          Alteram can judge {{ p.next }}.
+        </p>
+      }
+    </div>
+    @if (p.next) {
+      <div class="progress" [class.low]="p.low" [style.--covered]="p.share" data-testid="progress">
+        <p>
+          <b class="figure">{{ found.reading_count }}</b> read in 30 days
+        </p>
+        <p>
+          <b class="figure">{{ p.left }}</b> more before the {{ p.early ? 'first' : 'next' }} answer
+        </p>
+      </div>
+    }
+  }
+  @if (found.declined.length || failed()) {
+    <div class="declined">
+      @for (slug of found.declined; track slug) {
+        <p data-testid="declined">
+          You said no to {{ topic(slug) }}.
+          <button type="button" (click)="accept(slug)" data-testid="accept">
+            Suggest {{ topic(slug) }} again
+          </button>
+        </p>
+      }
+      @if (failed()) {
+        <p class="error" role="alert" data-testid="error">That did not work. Try again.</p>
+      }
+    </div>
+  }
+</section>

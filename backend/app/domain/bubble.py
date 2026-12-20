@@ -3,6 +3,11 @@
 import math
 from dataclasses import dataclass
 
+# A value is "hardly read" when a reader picking at random would have read at least this many of it, and less
+# than this part of that was read. A plain gap in points would accuse nearly every reader who picks at random.
+MIN_EXPECTED = 5
+MAX_PART_READ = 1 / 3
+
 
 @dataclass(frozen=True)
 class Share:
@@ -12,6 +17,12 @@ class Share:
     read_share: float
     available_share: float
     readings: float
+    expected: float = 0.0  # readings of a reader picking at random among what was available
+
+    @property
+    def under_read(self) -> bool:
+        """Tell whether so few readings can hardly be chance."""
+        return self.expected >= MIN_EXPECTED and self.readings < self.expected * MAX_PART_READ
 
 
 @dataclass(frozen=True)
@@ -41,6 +52,7 @@ def compare(read: dict[str, float], available: dict[str, float]) -> list[Share]:
             read_share=read.get(key, 0) / read_total if read_total else 0.0,
             available_share=available.get(key, 0) / available_total if available_total else 0.0,
             readings=read.get(key, 0),
+            expected=read_total * available.get(key, 0) / available_total if available_total else 0.0,
         )
         for key in read.keys() | available.keys()
     ]

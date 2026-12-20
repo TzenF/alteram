@@ -12,6 +12,7 @@ import {
   FeedHealth,
   FeedUpdate,
   Me,
+  Recommendations,
   SavedItems,
   SavedKind,
   Welcome,
@@ -91,6 +92,21 @@ export class AlteramApi {
   /** Loads the reader's bubble over the last `days`. */
   bubble(days: number): Observable<Bubble> {
     return this.http.get<Bubble>('/api/bubble', { params: { days } });
+  }
+
+  /** Suggests what to open to leave one's bubble. */
+  recommendations(): Observable<Recommendations> {
+    return this.http.get<Recommendations>('/api/recommendations');
+  }
+
+  /** Stops suggesting a topic. */
+  declineTopic(slug: string): Observable<void> {
+    return this.http.put<void>(`/api/recommendations/declined/${encodeURIComponent(slug)}`, null);
+  }
+
+  /** Suggests a topic again. */
+  acceptTopic(slug: string): Observable<void> {
+    return this.http.delete<void>(`/api/recommendations/declined/${encodeURIComponent(slug)}`);
   }
 
   /** Lists what the reader keeps for later, and what they read of it in the last 30 days. */

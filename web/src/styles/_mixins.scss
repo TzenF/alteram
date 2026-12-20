@@ -195,6 +195,23 @@
   }
 }
 
+/// The title of a section whose blocks go from edge to edge, with a sentence under it.
+@mixin section-head {
+  padding: t.$space-12 t.$gutter t.$space-8;
+
+  .section-title {
+    @include headline(t.$headline-md);
+    margin-bottom: t.$space-2;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: t.$text-max-width;
+    margin: 0;
+    text-wrap: pretty;
+  }
+}
+
 /// Coverage tiles, two per row.
 @mixin tiles {
   display: grid;

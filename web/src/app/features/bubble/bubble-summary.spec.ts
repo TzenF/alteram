@@ -1,5 +1,5 @@
-import { OutletReading, Share } from '../../core/api/models';
-import { bubble } from '../../testing';
+import { OutletReading } from '../../core/api/models';
+import { bubble, share } from '../../testing';
 import { concentration, topicGap } from './bubble-summary';
 
 describe('concentration', () => {
@@ -40,28 +40,22 @@ describe('concentration', () => {
 });
 
 describe('topicGap', () => {
-  const share = (key: string, read_share: number, available_share: number): Share => ({
-    key,
-    read_share,
-    available_share,
-    readings: 0,
-  });
-
-  it('finds the largest gap each way, leaving out stories without a category', () => {
+  it('finds what is read the most, and what is hardly read, leaving out stories without a category', () => {
     const gap = topicGap([
       share('world', 0.3, 0.2),
       share('none', 0, 0.2),
       share('tech', 0.4, 0.1),
-      share('sport', 0, 0.1),
+      share('music', 0, 0.05),
+      share('sport', 0, 0.1, 0, true),
     ]);
     expect([gap?.over.key, gap?.under.key]).toEqual(['tech', 'sport']);
   });
 
   it('does not call "a lot" a topic read a little more than it is published', () => {
-    expect(topicGap([share('games', 0.13, 0.05), share('world', 0.14, 0.21)])).toBeNull();
+    expect(topicGap([share('games', 0.13, 0.05), share('world', 0.05, 0.21, 2, true)])).toBeNull();
   });
 
-  it('is null when reading follows what is published', () => {
-    expect(topicGap([share('world', 0.52, 0.5), share('tech', 0.48, 0.5)])).toBeNull();
+  it('is null when a gap may be chance', () => {
+    expect(topicGap([share('world', 0.7, 0.5), share('tech', 0.3, 0.5)])).toBeNull();
   });
 });

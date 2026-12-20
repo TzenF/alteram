@@ -1,0 +1,133 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:host {
+  display: block;
+  padding-bottom: t.$space-12;
+}
+
+.head {
+  @include m.section-head;
+}
+
+.figure {
+  @include m.giant(t.$figure-lg);
+}
+
+button {
+  @include m.text-button;
+}
+
+.spots {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-8 t.$space-1;
+
+  @media (min-width: t.$breakpoint-md) {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  padding: t.$space-6 t.$gutter;
+  background: t.$color-pale;
+
+  &.topic {
+    color: t.$color-paper;
+    background: t.$color-category;
+  }
+
+  h3 {
+    @include m.headline;
+    margin: t.$space-4 0 t.$space-3;
+    text-wrap: balance;
+  }
+
+  button {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
+.stories {
+  display: grid;
+  gap: t.$space-6 t.$space-8;
+  align-content: start;
+  padding: t.$space-6 t.$gutter 0;
+}
+
+// Side by side, the blocks keep one height and the stories start on the same line.
+@media (min-width: t.$breakpoint-md) {
+  .spots > li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    gap: 0;
+  }
+
+  .spots > li:not(:first-child) > * {
+    padding-left: t.$space-6;
+  }
+
+  .spots > li:not(:last-child) > * {
+    padding-right: t.$space-6;
+  }
+
+  // One blind spot: its stories sit beside it.
+  .alone > li {
+    grid-template: none / repeat(2, minmax(0, 1fr));
+    grid-row: auto;
+  }
+
+  .alone > li > .stories {
+    padding-left: t.$space-8;
+  }
+}
+
+// Cut at the readings made, out of those the next answer takes.
+.progress {
+  display: grid;
+  background: linear-gradient(t.$color-mark, t.$color-mark) no-repeat t.$color-pale;
+  background-size: calc(var(--covered) * 100%) 100%;
+  grid-template-columns: calc(var(--covered) * 100%) minmax(0, 1fr);
+
+  p {
+    margin: 0;
+    padding: t.$space-5 t.$space-2 t.$space-6 t.$space-5;
+    font-weight: t.$weight-bold;
+  }
+
+  p:first-child {
+    padding-left: t.$gutter;
+  }
+
+  .figure {
+    display: block;
+    margin-bottom: t.$space-5;
+  }
+
+  &.low {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: t.$space-8;
+    background-size: calc(var(--covered) * 100%) t.$space-8;
+  }
+}
+
+.declined {
+  padding: t.$space-6 t.$gutter 0;
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    margin-left: t.$space-2;
+  }
+
+  .error {
+    color: t.$color-error;
+  }
+}

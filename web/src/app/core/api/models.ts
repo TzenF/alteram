@@ -118,6 +118,8 @@ export interface Share {
   read_share: number;
   available_share: number;
   readings: number;
+  /** So few readings can hardly be chance. */
+  under_read: boolean;
 }
 
 /** How often one outlet was read. */
@@ -143,6 +145,48 @@ export interface Bubble {
   languages: Share[];
   media_types: Share[];
   missed: EventSummary[];
+}
+
+/** An article to open, by an outlet to discover. */
+export interface SuggestedArticle {
+  id: string;
+  title: string;
+  source_name: string;
+}
+
+/** A story the reader opened, and how an outlet they never open told it. */
+export interface OtherSide {
+  event_id: string;
+  main_category: string | null;
+  read: { title: string; source_name: string };
+  other: SuggestedArticle;
+}
+
+/** A topic (category slug) or a place (country code, or "elsewhere" for the small countries together). */
+export interface Subject {
+  kind: 'category' | 'country';
+  key: string;
+}
+
+/** A topic or a place hardly read: the readings counted, those expected at random, and stories to start with. */
+export interface BlindSpot extends Subject {
+  readings: number;
+  expected: number;
+  /** For a place, each story comes with the article of one of its outlets. */
+  stories: { event: EventSummary; article: SuggestedArticle | null }[];
+}
+
+/** What to open to leave one's bubble, from the last 30 days (GET /api/recommendations). */
+export interface Recommendations {
+  reading_count: number;
+  other_sides: OtherSide[];
+  blind_spots: BlindSpot[];
+  /** How many readings it takes to judge each topic and place, the soonest first. */
+  thresholds: (Subject & { readings: number })[];
+  /** The countries judged on their own; the others are "elsewhere". */
+  main_countries: string[];
+  /** Topics the reader does not want to be suggested. */
+  declined: string[];
 }
 
 /** What can be kept for later, as it is named in the API's addresses. */

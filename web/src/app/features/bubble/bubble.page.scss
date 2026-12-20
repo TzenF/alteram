@@ -106,15 +106,8 @@ app-topic-blocks {
 }
 
 .missed-head {
-  padding: 0 t.$gutter t.$space-8;
-
-  .section-title {
-    margin-bottom: t.$space-2;
-  }
-
-  p {
-    margin: 0;
-  }
+  @include m.section-head;
+  padding-top: 0;
 }
 
 .tiles {

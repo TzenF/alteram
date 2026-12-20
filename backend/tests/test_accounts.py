@@ -41,7 +41,7 @@ def test_every_route_needs_an_account_except_the_public_ones(visitor):
     assert len(closed) >= 10
     for method, path in closed:
         url = path.replace("{kind}", "events")
-        for name in ("{event_id}", "{feed_id}", "{target_id}"):
+        for name in ("{event_id}", "{feed_id}", "{target_id}", "{category}"):
             url = url.replace(name, str(uuid4()))
         assert visitor.request(method, url).status_code == 401, f"{method} {path}"
 

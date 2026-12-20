@@ -26,6 +26,8 @@ It is a personal project: I built it to read the news beyond my usual sources, a
 - Event page: the outlets that covered it, in order, with their delay after the first one, and the followed
   outlets with no article in their feed.
 - My bubble: which outlets you open, what you read against what is published, and the big stories you missed.
+- Ways out of the bubble: the stories you read as told by outlets you never open, and the topics or countries you hardly
+  read, judged only once there are enough readings for a gap not to be chance.
 - Read later: keep a story or an article from any page; opening a saved article counts as a reading.
 - Accounts: each reader has their own readings, saved items and bubble. Visitors get a page that explains Alteram with
   the most covered story of the moment.
@@ -95,7 +97,7 @@ Vitest; CI on GitHub Actions.
 
 ## Status
 
-V1 and V2 are done, V3 is under way: new design, read later and accounts done; recommendations to come.
+V1, V2 and V3 are done. Next: living with it, and correcting what daily use shows.
 
 ## Licence
 

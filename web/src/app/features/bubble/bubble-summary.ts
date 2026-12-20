@@ -5,9 +5,8 @@ import { ShareBlock } from '../../shared/share-blocks/share-blocks';
 /** Below this share of the readings, an outlet joins the others: its block would be too thin for its name. */
 const MIN_BLOCK = 0.08;
 
-/** "A lot of" a topic means at least ten points more than what is published; "little", five points less. */
+/** "A lot of" a topic means at least ten points more than what is published. */
 const MIN_OVER = 0.1;
-const MIN_UNDER = 0.05;
 
 /** The outlets that make up most of the reading. */
 export interface Concentration {
@@ -53,8 +52,6 @@ export function topicGap(categories: Share[]): TopicGap | null {
   const gap = (s: Share) => s.read_share - s.available_share;
   const topics = categories.filter((s) => s.key !== 'none').sort((a, b) => gap(b) - gap(a));
   const over = topics[0];
-  const under = topics[topics.length - 1];
-  return topics.length > 1 && gap(over) >= MIN_OVER && gap(under) <= -MIN_UNDER
-    ? { over, under }
-    : null;
+  const under = topics.filter((s) => s.under_read).pop();
+  return under && gap(over) >= MIN_OVER ? { over, under } : null;
 }

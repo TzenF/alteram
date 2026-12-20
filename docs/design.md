@@ -21,6 +21,10 @@ change the layout instead.
   named with `absentName`, which says when a feed is failing.
 - **My bubble** uses yellow (`$color-mark`) for what the reader opened and pale grey for the rest; categories keep
   their colour. Its titles are computed (`bubble-summary.ts`) and draw no conclusion on topics under 20 readings.
+- **Two versions of a story** (mockup R1, round 10, `features/bubble/other-sides`) face each other in two **equal** halves,
+  yellow for what was read, the category for the other: not a cut, since nothing is measured. On a phone they stack, so
+  texts never say "left" or "right". **What is hardly read** (`blind-spots`) is a giant figure on the topic's colour, or on
+  pale grey for a place; how far the next answer is, a yellow cut at its true share.
 - **Sources** keeps its categories in display order, never by size: a change must not move what is being edited.
   Failing feeds are in white on ink, with the reason in words (`feedProblem`). A whole cut between its parts
   (outlets of My bubble, countries of Sources) is `shared/share-blocks`.

@@ -18,6 +18,7 @@ from app.adapters import sample_reader
 from app.adapters.db import connect
 from app.api.bubble import get_bubble
 from app.api.events import get_event, list_events
+from app.api.recommendations import get_recommendations
 from app.api.saved import list_saved
 from app.api.schemas import EventDetail, EventSummary
 from app.api.sources import list_categories, list_feeds
@@ -25,16 +26,19 @@ from app.api.welcome import get_welcome
 
 # What the sample reader opened: many articles from a few outlets, so that the bubble has something to show.
 SAMPLE_READINGS = {
-    "The Guardian": 11,
-    "Le Monde": 8,
-    "BBC News": 6,
-    "Libération": 4,
-    "The Verge": 4,
-    "franceinfo": 2,
-    "Numerama": 2,
-    "Télérama": 2,
-    "RFI": 1,
+    "The Guardian": 15,
+    "Le Monde": 11,
+    "BBC News": 8,
+    "Libération": 6,
+    "The Verge": 5,
+    "Numerama": 4,
+    "franceinfo": 3,
+    "Télérama": 3,
+    "RFI": 2,
 }
+
+# The category they never open: "What you hardly read" then has a topic to show.
+SAMPLE_IGNORES = "sport"
 
 # What the sample reader kept, as ranks in the event list: stories to read, stories read, articles to read.
 SAVED_EVENTS = (3, 8, 16)
@@ -67,15 +71,20 @@ def build(conn: psycopg.Connection) -> dict[str, Any]:
     categories = list_categories(conn)
     listed = _listed_events(conn, [c.slug for c in categories])
 
-    sample_reader.add_readings(conn, SAMPLE_READINGS)
+    sample_reader.add_readings(conn, SAMPLE_READINGS, SAMPLE_IGNORES)
     # The last outlet to publish, rather than the first: the saved articles then come from varied outlets.
     articles = [get_event(conn, id).sources[-1].articles[0].id for id in _at(listed, SAVED_ARTICLES)]
     sample_reader.add_saved(conn, _at(listed, SAVED_EVENTS), _at(listed, READ_EVENTS), articles)
 
     bubbles = {days: get_bubble(conn, sample_reader.SAMPLE_READER, days) for days in (7, 30)}
-    missed = [event.id for bubble in bubbles.values() for event in bubble.missed]
+    recommended = get_recommendations(conn, sample_reader.SAMPLE_READER)
+    shown = [
+        *(event.id for bubble in bubbles.values() for event in bubble.missed),
+        *(side.event_id for side in recommended.other_sides),
+        *(story.event.id for spot in recommended.blind_spots for story in spot.stories),
+    ]
     details: dict[UUID, EventDetail] = {
-        id: get_event(conn, id) for id in dict.fromkeys([*(e.id for e in listed), *missed])
+        id: get_event(conn, id) for id in dict.fromkeys([*(e.id for e in listed), *shown])
     }
     urls = {a.id: a.url for d in details.values() for s in d.sources for a in s.articles}
     saved = list_saved(conn, sample_reader.SAMPLE_READER)
@@ -90,6 +99,7 @@ def build(conn: psycopg.Connection) -> dict[str, Any]:
             "items": saved,
             "urls": {id: urls[id] for id in articles},
         },
+        "recommendations.json": recommended,
         **{f"bubble-{days}.json": bubble for days, bubble in bubbles.items()},
         **{f"events/{id}.json": detail for id, detail in details.items()},
     }

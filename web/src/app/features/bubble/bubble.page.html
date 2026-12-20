@@ -104,6 +104,18 @@
         </section>
       }
 
+      @let out = recommendations();
+      @if (out.state === 'ready') {
+        @if (out.value.other_sides.length) {
+          <app-other-sides [sides]="out.value.other_sides" />
+        }
+        <app-blind-spots [recommendations]="out.value" (changed)="refresh.next()" />
+      } @else if (out.state === 'error') {
+        <p class="notice error" data-testid="recommendations-error">
+          The suggestions could not be loaded.
+        </p>
+      }
+
       <section class="missed" aria-labelledby="missed-title">
         <div class="missed-head">
           <h2 id="missed-title" class="section-title">Big stories you missed</h2>
@@ -116,13 +128,13 @@
           </p>
         </div>
         <div class="tiles">
-          @for (event of b.missed.slice(0, 4); track event.id) {
+          @for (event of missed().slice(0, 4); track event.id) {
             <app-coverage-tile [event]="event" />
           }
         </div>
-        @if (b.missed.length > 4) {
+        @if (missed().length > 4) {
           <ul class="stories">
-            @for (event of b.missed.slice(4); track event.id) {
+            @for (event of missed().slice(4); track event.id) {
               <li><app-coverage-story [event]="event" /></li>
             }
           </ul>
