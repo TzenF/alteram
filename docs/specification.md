@@ -167,8 +167,8 @@ Under 20 readings in the period, the page says its figures do not mean much yet.
 | Indicator | Definition | Why |
 |---|---|---|
 | Other side of a story | for the stories read in the last 7 days, the last one first: an article by an active outlet with no reading in 30 days, each outlet once, 3 stories at most. Both articles must be close to the story (cosine ≥ 0.80 with its centroid) and to each other (≥ 0.65). Another country first, then the headline furthest in meaning from the one read | the same facts seen from elsewhere, from the first reading on |
-| Hardly read | over 30 days, a category or a country of which a reader picking at random would have opened **at least 5** articles and the reader opened **less than a third** of that; 3 at most, the largest gap first. Countries with fewer than 3 outlets are judged together ("elsewhere") | a gap that is not chance |
-| Readings needed | 5 / share of what is published: about 11 for France, 23 for world news, 46 for sport, 120 for science | says when an answer can come, instead of a hasty one |
+| Hardly read | over 30 days, a category or a country of which a reader picking at random would have opened **at least 5** articles and the reader opened **less than a third** of that; 3 at most, the largest gap first. Countries with fewer than 10 outlets are judged together ("elsewhere"): alone, they publish too little to ever be judged | a gap that is not chance |
+| Readings needed | 5 / share of what is published: about 11 for France, 20 for world news, 24 for the US (22/12/2026) | says when an answer can come, instead of a hasty one |
 
 **"The same story" is right about nine times out of ten.** Checked by eye on 19/12/2026 on 65 pairs from random
 articles: 57 tell the same story, 3 a neighbouring one, 5 something else (a survivor's tribute facing the portrait of
@@ -365,6 +365,7 @@ stateDiagram-v2
 | 10 | V3: read later (F22) | done (18/12/2026) |
 | 10b | V3: recommendations (F23) | done (19/12/2026) |
 | 11 | V3: accounts and welcome page (F24) | done (18/12/2026) |
+| 12 | 41 more outlets, 22 more countries: 139 outlets, 224 feeds, 31 countries | done (22/12/2026) |
 
 V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 

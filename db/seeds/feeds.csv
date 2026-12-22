@@ -2,11 +2,16 @@ outlet,feed_url,country,language,media_type,categories
 01net,https://www.01net.com/feed/,FR,fr,online,tech
 20 Minutes,https://www.20minutes.fr/feeds/rss-une.xml,FR,fr,newspaper,general
 404 Media,https://www.404media.co/rss/,US,en,online,tech
+Aeon,https://aeon.co/feed.rss,AU,en,magazine,ideas
 Al Jazeera,https://www.aljazeera.com/xml/rss/all.xml,QA,en,broadcaster,world
 AlloCiné,https://www.allocine.fr/rss/news.xml,FR,fr,online,film_tv
 Alternatives Économiques,https://www.alternatives-economiques.fr/rss.xml,FR,fr,magazine,economy;society
+ANSA,https://www.ansa.it/english/english_rss.xml,IT,en,online,general
 Ars Technica,https://feeds.arstechnica.com/arstechnica/index,US,en,online,tech;science
 Artnet News,https://news.artnet.com/feed,US,en,online,arts
+Balkan Insight,https://balkaninsight.com/feed/,BA,en,online,general
+Bangkok Post,https://www.bangkokpost.com/rss/data/topstories.xml,TH,en,newspaper,general
+Basta!,https://basta.media/spip.php?page=backend,FR,fr,online,society;environment
 BBC News,https://feeds.bbci.co.uk/news/business/rss.xml,GB,en,public_broadcaster,economy
 BBC News,https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml,GB,en,public_broadcaster,music;film_tv;books;arts
 BBC News,https://feeds.bbci.co.uk/news/health/rss.xml,GB,en,public_broadcaster,health
@@ -17,8 +22,10 @@ BBC News,https://feeds.bbci.co.uk/news/world/rss.xml,GB,en,public_broadcaster,wo
 BBC News,https://feeds.bbci.co.uk/sport/rss.xml,GB,en,public_broadcaster,sport
 Billboard,https://www.billboard.com/feed/,US,en,magazine,music
 Bon Pote,https://bonpote.com/feed/,FR,fr,online,environment
+Buenos Aires Times,https://www.batimes.com.ar/feed,AR,en,newspaper,general
 Canard PC,https://www.canardpc.com/feed/,FR,fr,magazine,tech;video_games
 Carbon Brief,https://www.carbonbrief.org/feed/,GB,en,online,environment
+CBC News,https://www.cbc.ca/webfeed/rss/rss-world,CA,en,public_broadcaster,world
 CBS News,https://www.cbsnews.com/latest/rss/world,US,en,broadcaster,world
 Challenges,https://www.challenges.fr/rss.xml,FR,fr,magazine,economy
 Cineuropa,https://cineuropa.org/fr/rss/,BE,fr,online,film_tv
@@ -26,10 +33,13 @@ CNBC,https://www.cnbc.com/id/100003114/device/rss/rss.html,US,en,broadcaster,eco
 CNRS Le journal,https://lejournal.cnrs.fr/rss,FR,fr,online,science
 Connaissance des Arts,https://www.connaissancedesarts.com/feed/,FR,fr,magazine,arts
 Courrier international,https://www.courrierinternational.com/feed/all/rss.xml,FR,fr,magazine,world
+Daily Maverick,https://www.dailymaverick.co.za/dmrss/,ZA,en,online,general
+Dawn,https://www.dawn.com/feeds/world,PK,en,newspaper,world
 Deadline,https://deadline.com/feed/,US,en,online,film_tv
 DW,https://rss.dw.com/rdf/rss-en-all,DE,en,public_broadcaster,general
 DW,https://rss.dw.com/rdf/rss-en-bus,DE,en,public_broadcaster,economy
 Écran Large,https://www.ecranlarge.com/rss,FR,fr,online,film_tv
+El País (English),https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada,ES,en,newspaper,general
 ESPN,https://www.espn.com/espn/rss/news,US,en,broadcaster,sport
 Eurogamer,https://www.eurogamer.net/feed,GB,en,online,video_games
 Financial Times,https://www.ft.com/rss/home,GB,en,newspaper,world;economy
@@ -51,12 +61,19 @@ franceinfo,https://www.francetvinfo.fr/titres.rss,FR,fr,public_broadcaster,gener
 Futura,https://www.futura-sciences.com/rss/actualites.xml,FR,fr,online,tech;science;environment
 Gamekult,https://www.gamekult.com/feed.xml,FR,fr,online,video_games
 Grist,https://grist.org/feed/,US,en,online,environment
+Haaretz,https://www.haaretz.com/srv/haaretz-latest-headlines,IL,en,newspaper,general
+Hespress (FR),https://fr.hespress.com/feed,MA,fr,online,general
+Hong Kong Free Press,https://hongkongfp.com/feed/,HK,en,online,general
 IndieWire,https://www.indiewire.com/feed/,US,en,online,film_tv
 Inside Climate News,https://insideclimatenews.org/feed/,US,en,online,environment
+Jeune Afrique,https://www.jeuneafrique.com/feed/,FR,fr,magazine,general
 jeuxvideo.com,https://www.jeuxvideo.com/rss/rss-news.xml,FR,fr,online,video_games
+KFF Health News,https://kffhealthnews.org/feed/,US,en,online,health
 Konbini,https://www.konbini.com/fr/feed/,FR,fr,online,music;film_tv
 Kotaku,https://kotaku.com/rss,US,en,online,video_games
 La Tribune,https://www.latribune.fr/feed.xml,FR,fr,newspaper,economy
+La Vie des idées,https://laviedesidees.fr/spip.php?page=backend,FR,fr,magazine,society;ideas
+Le Devoir,https://www.ledevoir.com/rss/section/monde.xml,CA,fr,newspaper,world
 Le Figaro,https://www.lefigaro.fr/rss/figaro_actualites.xml,FR,fr,newspaper,general
 Le Figaro,https://www.lefigaro.fr/rss/figaro_cinema.xml,FR,fr,newspaper,film_tv
 Le Figaro,https://www.lefigaro.fr/rss/figaro_culture.xml,FR,fr,newspaper,music;film_tv;books;arts
@@ -87,6 +104,7 @@ Le Monde,https://www.lemonde.fr/societe/rss_full.xml,FR,fr,newspaper,society
 Le Monde,https://www.lemonde.fr/sport/rss_full.xml,FR,fr,newspaper,sport
 Le Parisien,https://feeds.leparisien.fr/leparisien/rss,FR,fr,newspaper,general
 L'Équipe,https://dwh.lequipe.fr/api/edito/rss?path=/,FR,fr,newspaper,sport
+Le Temps,https://www.letemps.ch/monde.rss,CH,fr,newspaper,world
 L'Humanité,https://www.humanite.fr/feed,FR,fr,newspaper,general
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml,FR,fr,newspaper,general
 Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/culture/?outputType=xml,FR,fr,newspaper,music;film_tv;books;arts
@@ -99,10 +117,14 @@ Libération,https://www.liberation.fr/arc/outboundfeeds/rss/category/sports/?out
 Literary Hub,https://lithub.com/feed/,US,en,online,books
 Livres Hebdo,https://www.livreshebdo.fr/rss.xml,FR,fr,magazine,books
 Mediapart,https://www.mediapart.fr/articles/feed,FR,fr,online,general
+Meduza,https://meduza.io/rss/en/all,RU,en,online,general
+MercoPress,https://en.mercopress.com/rss/,UY,en,online,general
+Middle East Eye,https://www.middleeasteye.net/rss,GB,en,online,general
 MIT Technology Review,https://www.technologyreview.com/feed/,US,en,magazine,tech;science
 New Scientist,https://www.newscientist.com/feed/home/,GB,en,magazine,science;health;environment
 Next,https://next.ink/feed/,FR,fr,online,tech
 NME,https://www.nme.com/feed,GB,en,magazine,music;film_tv
+Notes from Poland,https://notesfrompoland.com/feed/,PL,en,online,general
 NPR,https://feeds.npr.org/1001/rss.xml,US,en,public_broadcaster,general
 NPR,https://feeds.npr.org/1004/rss.xml,US,en,public_broadcaster,world
 NPR,https://feeds.npr.org/1006/rss.xml,US,en,public_broadcaster,economy
@@ -116,16 +138,23 @@ NPR,https://feeds.npr.org/1045/rss.xml,US,en,public_broadcaster,film_tv
 NPR,https://feeds.npr.org/1128/rss.xml,US,en,public_broadcaster,health
 Numerama,https://www.numerama.com/feed/,FR,fr,online,tech;science
 Ouest-France,https://www.ouest-france.fr/rss/une,FR,fr,newspaper,general
+Philosophie magazine,https://www.philomag.com/rss.xml,FR,fr,magazine,ideas
 Pitchfork,https://pitchfork.com/feed/feed-news/rss,US,en,online,music
 Politico,https://rss.politico.com/politics-news.xml,US,en,online,politics
 Politico Europe,https://www.politico.eu/feed/,BE,en,online,world;politics
 Polygon,https://www.polygon.com/rss/index.xml,US,en,online,film_tv;video_games
+Premium Times,https://www.premiumtimesng.com/feed,NG,en,online,general
 Publishers Weekly,https://www.publishersweekly.com/pw/feeds/recent/index.xml,US,en,magazine,books
 Quanta Magazine,https://www.quantamagazine.org/feed/,US,en,magazine,science
+Radio-Canada,https://ici.radio-canada.ca/rss/96,CA,fr,public_broadcaster,world
+Rappler,https://www.rappler.com/feed/,PH,en,online,general
 Reporterre,https://reporterre.net/spip.php?page=backend,FR,fr,online,society;environment
 RFI,https://www.rfi.fr/fr/rss,FR,fr,public_broadcaster,world
+RMC Sport,https://rmcsport.bfmtv.com/rss/fil-sport/,FR,fr,broadcaster,sport
 Rock Paper Shotgun,https://www.rockpapershotgun.com/feed,GB,en,online,video_games
 Rolling Stone,https://www.rollingstone.com/feed/,US,en,magazine,music;film_tv
+RTÉ,https://www.rte.ie/feeds/rss/?index=/news/world/,IE,en,public_broadcaster,world
+RTS,https://www.rts.ch/info/monde/?format=rss/news,CH,fr,public_broadcaster,world
 Science News,https://www.sciencenews.org/feed,US,en,magazine,science
 Sciences et Avenir,https://www.sciencesetavenir.fr/rss.xml,FR,fr,magazine,science;health
 Siècle Digital,https://siecledigital.fr/feed/,FR,fr,online,economy;tech
@@ -136,6 +165,7 @@ South China Morning Post,https://www.scmp.com/rss/91/feed,HK,en,newspaper,world
 Space.com,https://www.space.com/feeds/all,US,en,online,science
 STAT,https://www.statnews.com/feed/,US,en,online,health
 Stereogum,https://www.stereogum.com/feed/,US,en,online,music
+StreetPress,https://www.streetpress.com/rss.xml,FR,fr,online,society
 TechCrunch,https://techcrunch.com/feed/,US,en,online,economy;tech
 Télérama,https://www.telerama.fr/rss/une.xml,FR,fr,magazine,music;film_tv;books;arts
 The Art Newspaper,https://www.theartnewspaper.com/rss.xml,GB,en,newspaper,arts
@@ -159,8 +189,15 @@ The Guardian,https://www.theguardian.com/uk-news/rss,GB,en,newspaper,society
 The Guardian,https://www.theguardian.com/us-news/rss,GB,en,newspaper,politics;society
 The Guardian,https://www.theguardian.com/world/rss,GB,en,newspaper,world
 The Hill,https://thehill.com/feed/,US,en,online,politics
+The Hindu,https://www.thehindu.com/news/international/feeder/default.rss,IN,en,newspaper,world
 The Hollywood Reporter,https://www.hollywoodreporter.com/feed/,US,en,magazine,film_tv
 The Independent,https://www.independent.co.uk/news/world/rss,GB,en,newspaper,world
+The Irish Times,https://www.irishtimes.com/arc/outboundfeeds/rss/category/world/,IE,en,newspaper,world
+The Japan Times,https://www.japantimes.co.jp/feed/,JP,en,newspaper,general
+The Korea Herald,https://www.koreaherald.com/rss/newsAll,KR,en,newspaper,general
+The Kyiv Independent,https://kyivindependent.com/news-archive/rss/,UA,en,online,general
+The Moscow Times,https://www.themoscowtimes.com/rss/news,RU,en,online,general
+The New Humanitarian,https://www.thenewhumanitarian.org/rss/all.xml,CH,en,online,general
 The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml,US,en,newspaper,arts
 The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Books/Review.xml,US,en,newspaper,books
 The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Business.xml,US,en,newspaper,economy
@@ -173,9 +210,13 @@ The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Science.xml,US,e
 The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml,US,en,newspaper,tech
 The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/World.xml,US,en,newspaper,world
 The Register,https://www.theregister.com/headlines.atom,GB,en,online,tech
+The Straits Times,https://www.straitstimes.com/news/world/rss.xml,SG,en,newspaper,world
+The Sydney Morning Herald,https://www.smh.com.au/rss/world.xml,AU,en,newspaper,world
 The Times of India,https://timesofindia.indiatimes.com/rssfeeds/296589292.cms,IN,en,newspaper,world
 The Verge,https://www.theverge.com/rss/index.xml,US,en,online,tech;film_tv;video_games
 The Washington Post,https://feeds.washingtonpost.com/rss/world,US,en,newspaper,world
+TSA,https://www.tsa-algerie.com/feed/,DZ,fr,online,general
+Ukrainska Pravda,https://www.pravda.com.ua/eng/rss/,UA,en,online,general
 Usbek & Rica,https://usbeketrica.com/fr/rss,FR,fr,magazine,society;tech;ideas
 Valeurs actuelles,https://www.valeursactuelles.com/feed,FR,fr,magazine,general
 Variety,https://variety.com/feed/,US,en,magazine,music;film_tv

@@ -14,7 +14,7 @@ It is a personal project: I built it to read the news beyond my usual sources, a
 
 ## What it does today
 
-- Follows 98 outlets through 183 RSS feeds (front pages and sections, French and English, 9 countries), fetched
+- Follows 139 outlets through 224 RSS feeds (front pages and sections, French and English, 31 countries), fetched
   every 15 minutes, politely.
 - Sorts feeds into 16 categories, from world news and politics to tech, science, music, film & TV, books, video
   games and sport, so the list can be read by topic.

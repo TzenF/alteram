@@ -110,7 +110,7 @@ with the second one (GDELT).
 - **Mixed feeds blur categories**: a France 24 "eco-tech" feed is economy *or* tech, never both. A plain union
   of feed categories tagged an ECB appointment as tech; hence the weighted vote (17/12/2026). Front-page feeds do
   not vote, so a story seen mostly on front pages is categorised by few feeds.
-- **183 feeds fetched at once**: a few feeds sometimes fail with an empty `ConnectError` that does not recur on
+- **224 feeds fetched at once**: a few feeds sometimes fail with an empty `ConnectError` that does not recur on
   the next round (17/12/2026). If it becomes frequent, cap the concurrent fetches.
 - **Many feeds per outlet** (Le Monde: 14) means as many requests per round to one site, each a conditional GET.
   Acceptable so far; spread the fetches if a site starts answering 429.
@@ -121,10 +121,16 @@ with the second one (GDELT).
   1.2 s was taken during the first-fetch backlog). Only the 30-day bubble grows with the database. **Store each
   event's categories once `/api/bubble?days=30` exceeds 1 s**, not before: they would then have to be refreshed on
   every clustering round and every change of a feed's categories (interface and `make sources`).
+- **An outlet with a `world` feed is expected on every world story.** Only the world section of a large outlet gets
+  `world`; a regional outlet (The Kyiv Independent, Buenos Aires Times) gets `general`: it counts when it runs a story and is
+  not blamed when it does not. Tried on a copy on 22/12/2026: 66 to 98 % of the articles of the world sections join a
+  story told by others, against 0 to 77 % for the regional outlets; articles without a category go from 10 to 12 %.
 - **`expected_sources` costs ~1 ms per event** (4.8 s over all events): fine on the event list, which only computes
   it for events of the last 48 hours with at least two outlets. Never call it over the whole table. The
   recommendations read it only for the stories chosen: with all the candidates, 60 readings took 2 s instead of 0.6 s
-  (19/12/2026; 0.4 s of it is the share of each category over 30 days, as for the 30-day bubble).
+  (19/12/2026; 0.4 s of it is the share of each category over 30 days, as for the 30-day bubble). Its `cats` part must
+  stay `MATERIALIZED` (migration 010): without it, PostgreSQL works the categories out once per feed, and the event
+  list went from 0.4 to 2.6 s with 41 more outlets; with it, 0.2 s.
 - **Ollama in Docker on macOS has no GPU access**: fine for embeddings at this volume; to be measured again before
   adding summaries (options then: accept the latency, run Ollama on the host, or a paid API).
 

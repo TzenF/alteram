@@ -8,6 +8,12 @@ const MIN_BLOCK = 0.08;
 /** "A lot of" a topic means at least ten points more than what is published. */
 const MIN_OVER = 0.1;
 
+/** A country never read and under this share of what is published joins the others: its bar would say nothing. */
+const MIN_COUNTRY = 0.01;
+
+/** The key of the small countries together. */
+export const OTHER_COUNTRIES = 'other';
+
 /** The outlets that make up most of the reading. */
 export interface Concentration {
   /** "Three outlets make up 47 % of your reading". */
@@ -54,4 +60,20 @@ export function topicGap(categories: Share[]): TopicGap | null {
   const over = topics[0];
   const under = topics.filter((s) => s.under_read).pop();
   return under && gap(over) >= MIN_OVER ? { over, under } : null;
+}
+
+/** Adds up the small countries the reader never opened, so that the ones that count stay readable. */
+export function mainCountries(countries: Share[]): Share[] {
+  const small = countries.filter((c) => !c.readings && c.available_share < MIN_COUNTRY);
+  if (small.length < 2) {
+    return countries;
+  }
+  const others: Share = {
+    key: OTHER_COUNTRIES,
+    read_share: 0,
+    available_share: small.reduce((sum, c) => sum + c.available_share, 0),
+    readings: 0,
+    under_read: false,
+  };
+  return [...countries.filter((c) => !small.includes(c)), others];
 }

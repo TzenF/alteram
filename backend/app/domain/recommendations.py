@@ -12,8 +12,9 @@ from app.domain.bubble import MIN_EXPECTED, Share
 MIN_RELEVANCE = 0.80
 MIN_SIMILARITY = 0.65
 
-# A country with fewer outlets than this is judged with the others like it: one outlet is not a country.
-MIN_OUTLETS = 3
+# A country with fewer outlets than this is judged with the others like it: on its own it publishes too little
+# to ever be judged (on 22/12/2026: France 48 outlets, the US 37, the UK 14, then 3 at most).
+MIN_OUTLETS = 10
 ELSEWHERE = "elsewhere"
 
 # Not topics: front pages, and articles without a category.

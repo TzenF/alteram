@@ -55,6 +55,20 @@ Data and reports go to `spikes/clustering/data/` (git-ignored: they contain arti
 - **Weak measure**: 205 pairs (0.50 to 0.85 similarity) and 20 events judged by one reader, not blind, and 0.60 was
   chosen on the same two days. To be read again on later data.
 
+### Read again (22/12/2026)
+
+The 20 events with the most outlets among those active over four days (1,100 headlines), read by the same reader.
+
+- **16 correct**, not 19. Mixed: the AI catch-all again (41 articles, 23 outlets, no story in common); the G20 with the
+  EU summit of the next day; Israeli protests with about 12 articles on Gaza, settlements and the 7 October inquiry, out
+  of 92; Anthropic's biology announcement with its new models and its "constitution" (9 articles of 26).
+- **One story split in two**: Burnham's 10-year plan, and the abolition of the House of Lords it announces (centroids at
+  0.89).
+- **Nothing changed.** The average similarity between articles of an event is 0.59 for the AI catch-all and 0.63 for the
+  G20, but 0.645 for *Avengers*, which is correct: a stricter condition has almost no room. An event falls
+  under 0.60 because the condition is checked when an article joins, not afterwards.
+- **Limit**: some of these events began on the days the thresholds were chosen on.
+
 ## Wire copies, other signals (17/12/2026): dropped
 
 Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to decide F5.

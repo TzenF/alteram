@@ -4,6 +4,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from app.domain import recommendations
 from app.domain.bubble import Share, compare
 from app.domain.recommendations import (
     ELSEWHERE,
@@ -90,7 +91,7 @@ def test_thresholds_say_how_many_readings_it_takes():
 
 
 def test_small_countries_are_judged_together():
-    outlets = {"FR": 42, "GB": 3, "DE": 1, "QA": 1}
+    outlets = {"FR": 42, "GB": 10, "DE": 9, "QA": 1}
     assert group_countries({"FR": 5, "GB": 2, "DE": 1, "QA": 2}, outlets) == {"FR": 5, "GB": 2, ELSEWHERE: 3}
 
 
@@ -126,8 +127,11 @@ def test_the_other_side_of_a_story_read_is_an_outlet_never_opened(client, other,
 
 
 @pytest.fixture
-def one_sided(conn: psycopg.Connection, client: TestClient) -> psycopg.Connection:
+def one_sided(
+    conn: psycopg.Connection, client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> psycopg.Connection:
     """Build a reader of tech only: 12 of 24 articles are sport, from two outlets, in two stories."""
+    monkeypatch.setattr(recommendations, "MIN_OUTLETS", 3)
     for name, country in (("verge", "US"), ("wired", "US"), ("cnet", "US")):
         add_source(conn, name, country=country, categories="tech")
     add_source(conn, "lequipe", language="fr", country="FR", categories="sport")

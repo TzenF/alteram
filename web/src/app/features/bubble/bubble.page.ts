@@ -13,7 +13,7 @@ import { CoverageTile } from '../../shared/coverage-tile/coverage-tile';
 import { ShareBlocks } from '../../shared/share-blocks/share-blocks';
 import { ShareBars } from '../../shared/share-bars/share-bars';
 import { BlindSpots } from './blind-spots/blind-spots';
-import { concentration, topicGap } from './bubble-summary';
+import { OTHER_COUNTRIES, concentration, mainCountries, topicGap } from './bubble-summary';
 import { OtherSides } from './other-sides/other-sides';
 import { OutletCut } from './outlet-cut/outlet-cut';
 import { TopicBlocks } from './topic-blocks/topic-blocks';
@@ -112,7 +112,11 @@ export class BubblePage {
     slug === 'none' ? 'No category' : this.categories.label(slug);
   protected readonly languageLabel = languageName;
   protected readonly mediaTypeLabel = mediaTypeName;
-  protected readonly countryLabel = countryName;
+  protected readonly countryLabel = (code: string): string =>
+    code === OTHER_COUNTRIES ? 'Other countries' : countryName(code);
+
+  /** The countries to compare, the smallest together. */
+  protected readonly mainCountries = mainCountries;
 
   /** Returns the diversity on a 0 to 100 scale. */
   protected score(diversity: number): number {

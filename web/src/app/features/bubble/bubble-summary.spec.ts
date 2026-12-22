@@ -1,6 +1,6 @@
 import { OutletReading } from '../../core/api/models';
 import { bubble, share } from '../../testing';
-import { concentration, topicGap } from './bubble-summary';
+import { concentration, mainCountries, topicGap } from './bubble-summary';
 
 describe('concentration', () => {
   const outlet = (name: string, readings: number, share: number): OutletReading => ({
@@ -57,5 +57,24 @@ describe('topicGap', () => {
 
   it('is null when a gap may be chance', () => {
     expect(topicGap([share('world', 0.7, 0.5), share('tech', 0.3, 0.5)])).toBeNull();
+  });
+});
+
+describe('mainCountries', () => {
+  it('adds up the small countries never read', () => {
+    const shares = [
+      share('FR', 0.9, 0.98, 9),
+      share('JP', 0.1, 0.005, 1),
+      share('KR', 0, 0.006),
+      share('TH', 0, 0.009),
+    ];
+    const kept = mainCountries(shares);
+    expect(kept.map((c) => c.key)).toEqual(['FR', 'JP', 'other']);
+    expect(kept[2].available_share).toBeCloseTo(0.015);
+  });
+
+  it('leaves a single small country under its own name', () => {
+    const shares = [share('FR', 1, 0.995, 3), share('KR', 0, 0.005)];
+    expect(mainCountries(shares)).toEqual(shares);
   });
 });
