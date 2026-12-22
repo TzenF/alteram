@@ -35,16 +35,25 @@ async def fetch_due_feeds(conn: psycopg.Connection, client: httpx.AsyncClient) -
     results = await asyncio.gather(*(fetch_feed(client, f.url, f.etag, f.last_modified) for f in due))
     summary = FetchSummary()
     for feed, result in zip(due, results, strict=True):
-        if result.error:
+        error = result.error
+        added = 0
+        if not error and not result.not_modified:
+            try:
+                with conn.transaction():
+                    added = article_repo.insert_articles(conn, feed, result.articles)
+            except Exception as failure:  # This feed's articles are undone, the next feeds are still stored.
+                log.exception("could not store the articles of %s", feed.url)
+                error = f"{type(failure).__name__}: could not store the articles"
+        if error:
             summary.failed += 1
-            log.warning("fetch failed for %s (%s): %s", feed.name, feed.url, result.error)
+            log.warning("fetch failed for %s (%s): %s", feed.name, feed.url, error)
         elif result.not_modified:
             summary.not_modified += 1
         else:
             summary.fetched += 1
-            summary.new_articles += article_repo.insert_articles(conn, feed, result.articles)
+            summary.new_articles += added
         source_repo.record_fetch(
-            conn, feed.id, etag=result.etag, last_modified=result.last_modified, error=result.error
+            conn, feed.id, etag=result.etag, last_modified=result.last_modified, error=error
         )
         conn.commit()
     return summary

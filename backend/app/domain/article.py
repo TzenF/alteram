@@ -22,16 +22,16 @@ class ParsedArticle:
 
 def canonical_url(url: str) -> str:
     """Return the URL without fragment, tracking parameters or trailing slash, with a lowercase host."""
-    parts = urlsplit(url.strip())
+    parts = urlsplit(url.replace("\x00", "").strip())
     query = [(k, v) for k, v in parse_qsl(parts.query) if not _TRACKING_PARAMS.match(k.lower())]
     path = parts.path.rstrip("/") or "/"
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, urlencode(query), ""))
 
 
 def clean_text(raw: str | None) -> str:
-    """Strip HTML tags and entities and collapse whitespace."""
+    """Strip HTML tags, entities and NUL characters (PostgreSQL refuses them), and collapse whitespace."""
     text = html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"[\s\x00]+", " ", text).strip()
 
 
 def make_excerpt(raw: str | None) -> str:

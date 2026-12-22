@@ -63,6 +63,48 @@ def test_failed_fetch_records_error_and_keeps_validators(conn):
     assert row["etag"] == '"v1"' and "503" in row["last_error"] and row["last_fetched_at"]
 
 
+def test_a_malformed_entry_does_not_stop_the_other_feeds(conn):
+    add_source(conn, "alpha")
+    add_source(conn, "beta")
+    bad = rss("Syria one").replace(b"https://feed.test/0", b"https://[site_url]/0")
+
+    def handler(request):
+        content = bad if request.url.host == "alpha.test" else rss("PSG two")
+        return httpx.Response(200, content=content)
+
+    summary = run_fetch(conn, handler)
+    assert (summary.fetched, summary.failed, summary.new_articles) == (1, 1, 1)
+    # Both are marked as fetched: the broken feed waits for its turn instead of being asked every minute.
+    assert conn.execute("SELECT count(*) AS n FROM feed WHERE last_fetched_at IS NULL").fetchone()["n"] == 0
+
+
+def test_a_feed_that_cannot_be_stored_is_undone_and_does_not_stop_the_next(conn, monkeypatch):
+    add_source(conn, "alpha")
+    add_source(conn, "beta")
+    insert = article_repo.insert_articles
+
+    def insert_or_fail(conn, feed, articles):
+        added = insert(conn, feed, articles)
+        if feed.name == "alpha":
+            conn.execute("SELECT 1 / 0")
+        return added
+
+    monkeypatch.setattr(article_repo, "insert_articles", insert_or_fail)
+
+    def handler(request):
+        name = request.url.host.split(".")[0]
+        content = rss(f"Story of {name}").replace(b"feed.test", f"{name}.test".encode())
+        return httpx.Response(200, content=content, headers={"ETag": '"new"'})
+
+    summary = run_fetch(conn, handler)
+    assert (summary.fetched, summary.failed, summary.new_articles) == (1, 1, 1)
+    assert [row["title"] for row in conn.execute("SELECT title FROM article")] == ["Story of beta"]
+    rows = conn.execute("SELECT s.name, f.* FROM feed f JOIN source s ON s.id = f.source_id").fetchall()
+    alpha, beta = sorted(rows, key=lambda row: row["name"])
+    assert "DivisionByZero" in alpha["last_error"] and alpha["last_fetched_at"] and alpha["etag"] is None
+    assert beta["last_error"] is None and beta["etag"] == '"new"'
+
+
 def test_articles_on_the_same_story_join_one_event_across_languages(conn):
     add_source(conn, "bbc")
     add_source(conn, "rfi", language="fr")

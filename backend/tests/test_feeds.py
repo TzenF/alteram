@@ -1,7 +1,9 @@
 import asyncio
 
 import httpx
+import pytest
 
+from app.adapters import feeds
 from app.adapters.feeds import fetch_feed, parse_feed
 
 RSS = b"""<?xml version="1.0"?>
@@ -56,3 +58,43 @@ def test_fetch_feed_reports_http_errors():
     result = fetch(lambda request: httpx.Response(403))
     assert result.error and "403" in result.error
     assert result.articles == []
+
+
+def item(title: str, link: str, date: str = "Tue, 15 Dec 2026 08:30:00 GMT") -> str:
+    """Build one RSS item."""
+    return f"<item><title>{title}</title><link>{link}</link><pubDate>{date}</pubDate></item>"
+
+
+def channel(*items: str) -> bytes:
+    """Build an RSS document from its items."""
+    return f'<?xml version="1.0"?><rss version="2.0"><channel>{"".join(items)}</channel></rss>'.encode()
+
+
+def test_an_entry_with_a_malformed_link_is_skipped_alone():
+    content = channel(item("Bad", "https://[site_url]/a"), item("Good", "https://example.com/b"))
+    assert [a.title for a in parse_feed(content)] == ["Good"]
+
+
+@pytest.mark.parametrize("date", ["0000-00-00", "0000-00-00T00:00:00Z"])
+def test_an_entry_with_an_impossible_date_is_kept_without_date(date):
+    [article] = parse_feed(channel(item("Undated", "https://example.com/a", date)))
+    assert article.title == "Undated"
+    assert article.published_at is None
+
+
+def test_nul_characters_are_removed(monkeypatch):
+    entry = {"link": "https://example.com/a\x00b", "title": "Two\x00words", "summary": "Sum\x00mary"}
+    monkeypatch.setattr(
+        feeds.feedparser, "parse", lambda content: feeds.feedparser.FeedParserDict(entries=[entry])
+    )
+    [article] = parse_feed(b"")
+    assert "\x00" not in article.url + article.title + article.excerpt
+
+
+def test_fetch_feed_reports_an_unexpected_failure_instead_of_raising(monkeypatch):
+    def broken(content):
+        raise RuntimeError("parser bug")
+
+    monkeypatch.setattr(feeds, "parse_feed", broken)
+    result = fetch(lambda request: httpx.Response(200, content=RSS))
+    assert result.error == "RuntimeError: parser bug"
