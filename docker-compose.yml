@@ -87,6 +87,20 @@ services:
     depends_on:
       ollama: { condition: service_healthy }
 
+  # Measures anyone can repeat (spikes/grouping, spikes/bubble): `make grouping-score`, `make random-reader`.
+  measure:
+    profiles: ["spike"]
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://alteram:alteram@db:5432/alteram
+      PYTHONPATH: /app
+    volumes:
+      - ./spikes:/spikes
+      - ./backend/app:/app/app:ro
+    working_dir: /spikes
+    ports:
+      - "127.0.0.1:${LABEL_PORT:-8002}:8002"   # labelling page, only with `make grouping-label`
+
 volumes:
   db-data:
   ollama-models:

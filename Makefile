@@ -4,7 +4,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo reset-password models reset-db
+.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo reset-password models reset-db measure-test grouping-sample grouping-label grouping-score random-reader
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
@@ -40,6 +40,25 @@ format:      ## Format the backend code
 
 psql:        ## Open a SQL shell on the dev database
 	$(EXEC) db psql -U alteram -d alteram
+
+# Measures (spikes/): what the figures in the documents come from. The database is only read.
+MEASURE := $(COMPOSE) --profile spike run --rm
+
+measure-test: ## Tests and style of the measures
+	$(MEASURE) -T measure sh -c "ruff check --no-cache . && ruff format --no-cache --check . && \
+		cd grouping && python -B -m pytest -q -p no:cacheprovider"
+
+grouping-sample: ## Draw the articles to label (ARGS=--force draws again: old labels no longer match)
+	$(MEASURE) -T measure python -B grouping/sample.py $(ARGS)
+
+grouping-label: ## Label them on http://localhost:8002 (ARGS=--again: a few cards a second time)
+	$(MEASURE) --service-ports measure python -B grouping/label.py $(ARGS)
+
+grouping-score: ## Print the quality of the grouping (ARGS=--final: the period kept for the last check)
+	$(MEASURE) --no-deps -T measure python -B grouping/score.py $(ARGS)
+
+random-reader: ## Print how often "hardly read" is wrong for a reader who picks at random
+	$(MEASURE) -T measure python -B bubble/random_reader.py $(ARGS)
 
 sources:     ## Load or update outlets, feeds and categories from db/seeds/feeds.csv
 	$(COMPOSE) exec -T api python -m app.commands.load_sources < db/seeds/feeds.csv

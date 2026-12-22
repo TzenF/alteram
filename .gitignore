@@ -2,6 +2,7 @@
 .DS_Store
 __pycache__/
 spikes/clustering/data/
+spikes/grouping/data/
 web/node_modules/
 web/dist/
 web/.angular/

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Same story? Alteram</title>
+    <style>
+      :root { --ink: #14171f; --soft: #3c4250; --pale: #ecedef; --mark: #f3d36b; --rule: #d9dbe0; }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.45 'Schibsted Grotesk', system-ui, sans-serif; }
+      header { background: var(--pale); padding: 0.75rem 1.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+      header progress { flex: 1; min-width: 8rem; height: 1.4rem; accent-color: var(--ink); }
+      main { display: grid; grid-template-columns: minmax(18rem, 2fr) 3fr; gap: 2.5rem; padding: 1.5rem; max-width: 80rem; margin: auto; }
+      #article { position: sticky; top: 1.5rem; align-self: start; }
+      h1 { font-size: 1.9rem; line-height: 1.1; margin: 0 0 0.75rem; }
+      p { margin: 0 0 0.5rem; }
+      .meta { color: var(--soft); font-size: 0.9rem; }
+      details { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.75rem; }
+      summary { font-weight: 700; cursor: pointer; }
+      fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 0.9rem 0.75rem; }
+      fieldset.current { box-shadow: inset 4px 0 0 var(--ink); }
+      fieldset.same { background: var(--mark); }
+      legend { float: left; width: 100%; padding: 0; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+      legend + * { clear: both; }
+      .choices { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+      label { display: flex; gap: 0.4rem; align-items: center; min-height: 1.75rem; cursor: pointer; }
+      button { font: inherit; font-weight: 700; color: #fff; background: var(--ink); border: 0; padding: 0.7rem 1.4rem; margin-top: 1rem; cursor: pointer; }
+      button:disabled { background: var(--pale); color: var(--soft); cursor: default; }
+      :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+      a { color: inherit; }
+      @media (max-width: 48rem) { main { grid-template-columns: 1fr; gap: 1rem; } #article { position: static; } }
+    </style>
+  </head>
+  <body>
+    <header><strong id="count"></strong><progress id="progress" aria-label="Cards done"></progress></header>
+    <main id="main" hidden>
+      <section id="article" aria-label="The article">
+        <div id="seed"></div>
+        <details open>
+          <summary>What is the same story?</summary>
+          <p>One fact and what follows from it: what it contains, the reactions, the analyses.</p>
+          <p><strong>Same:</strong> a government's plan, and one measure it announces.</p>
+          <p><strong>Different:</strong> a row between two leaders at a summit, and the summit's results. Two articles on a theme.</p>
+          <p><strong>Can't tell:</strong> a round-up of several stories.</p>
+          <p class="meta">Keys: 1 same, 2 different, 3 can't tell, Backspace to go back up, Enter to save.</p>
+        </details>
+      </section>
+      <form id="form">
+        <div id="others"></div>
+        <button id="save" disabled>Save and go on</button>
+        <p id="error" role="alert"></p>
+      </form>
+    </main>
+    <main id="end" hidden><h1>All cards are done. You can stop the server, then run make grouping-score.</h1></main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const CHOICES = [['same', 'Same story'], ['different', 'Different'], ['unsure', "Can't tell"]];
+      let card = null;
+      let current = 0;
+
+      /** Creates an element with its text and children. */
+      const el = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      };
+
+      /** Lists the lines under a title: outlet, date, excerpt, link. */
+      const details = (a) => [
+        el('p', { className: 'meta' }, `${a.outlet}, ${new Date(a.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. `,
+          el('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer', tabIndex: -1 }, 'Open the article')),
+        el('p', {}, a.excerpt),
+      ];
+
+      const fields = () => [...document.querySelectorAll('fieldset')];
+      const answers = () => fields().map((f) => f.querySelector('input:checked')?.value);
+
+      /** Shows which line the keys act on, and whether the card can be saved. */
+      const refresh = (scroll = false) => {
+        fields().forEach((f, i) => {
+          f.classList.toggle('current', i === current);
+          f.classList.toggle('same', answers()[i] === 'same');
+          if (scroll && i === current) f.scrollIntoView({ block: 'nearest' });
+        });
+        $('save').disabled = answers().includes(undefined);
+      };
+
+      /** Shows the progress and the next card. */
+      const show = (state) => {
+        $('count').textContent = `${state.done} of ${state.total} cards`;
+        Object.assign($('progress'), { max: state.total, value: state.done });
+        $('error').textContent = '';
+        card = state.next;
+        current = 0;
+        $('main').hidden = !card;
+        $('end').hidden = Boolean(card);
+        if (!card) return;
+        $('seed').replaceChildren(el('h1', {}, card.article.title), ...details(card.article));
+        $('others').replaceChildren(...card.others.map((other, i) =>
+          el('fieldset', {}, el('legend', {}, other.title), ...details(other),
+            el('div', { className: 'choices' }, ...CHOICES.map(([value, text]) =>
+              el('label', {}, el('input', { type: 'radio', name: `a${i}`, value, onchange: () => { current = Math.min(i + 1, card.others.length - 1); refresh(); } }), text))))));
+        refresh();
+        scrollTo(0, 0);
+      };
+
+      /** Calls the server and shows its answer, or why it refused. */
+      const call = async (path, options) => {
+        try {
+          const response = await fetch(path, options);
+          if (!response.ok) throw new Error(await response.text());
+          show(await response.json());
+        } catch (error) {
+          $('main').hidden = false;
+          $('error').textContent = `Not saved: ${error.message}. Is the server still running?`;
+        }
+      };
+
+      $('form').onsubmit = (event) => {
+        event.preventDefault();
+        if (!answers().includes(undefined)) call('/save', { method: 'POST', body: JSON.stringify({ card: card.card, answers: answers() }) });
+      };
+
+      document.onkeydown = (event) => {
+        if (!card || event.metaKey || event.ctrlKey || event.altKey) return;
+        const choice = CHOICES[Number(event.key) - 1];
+        if (choice) {
+          fields()[current].querySelector(`input[value=${choice[0]}]`).checked = true;
+          current = Math.min(current + 1, card.others.length - 1);
+          refresh(true);
+        } else if (event.key === 'Backspace') {
+          event.preventDefault();
+          current = Math.max(current - 1, 0);
+          refresh(true);
+        } else if (event.key === 'Enter' && event.target.tagName !== 'BUTTON' && event.target.tagName !== 'SUMMARY' && event.target.tagName !== 'A') {
+          event.preventDefault();
+          $('form').requestSubmit();
+        }
+      };
+      call('/state');
+    </script>
+  </body>
+</html>

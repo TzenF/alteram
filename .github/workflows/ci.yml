@@ -33,6 +33,9 @@ jobs:
       - name: Backend tests
         run: make test-back
 
+      - name: Measures (tests and style)
+        run: make measure-test
+
       - name: Front tests
         run: make test-front
 

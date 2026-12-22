@@ -178,8 +178,8 @@ another survivor). It comes from the grouping, and from preferring the furthest 
 **Why not a plain gap between shares** (the first idea, "2 % of German outlets read, 11 % available"): a simulated reader who
 picks at random has a gap of 5 points somewhere in 98 % of cases with 20 readings, and in 83 % with 50. And Germany
 is one outlet, 2 % of the articles. With the rule above, the same reader is wrongly told they hardly read something in
-5 % of cases with 30 readings, 3 % with 50, 5 % with 100 and 7 % with 200 (2,000 draws each among 11,782 real articles,
-19/12/2026). The price: small topics (ideas, health) are almost never judged. Languages and media types stay simple
+4 % of cases with 30 readings, 4 % with 50, 3 % with 100 and 9 % with 200 (2,000 draws each among 20,989 real articles,
+22/12/2026; anyone can repeat it with `make random-reader`). The price: small topics (ideas, health) are almost never judged. Languages and media types stay simple
 bars: they repeat the country, or rest on labels that are still rough.
 
 ## 6. Non-functional requirements
@@ -372,7 +372,8 @@ V1 is reached at the end of step 4b (the demo is F19, a V1 requirement).
 ## 14. Open questions
 
 - **Event or storyline:** the spike shows threads (a summit, a remark made there, the answers to it) that are
-  sometimes one event, sometimes three. Keep one level for V1; consider events inside storylines later.
+  sometimes one event, sometimes three. **Decided on 22/12/2026: one story is one fact and what follows from it** (what it
+  contains, the reactions, the analyses), not a whole thread. `spikes/grouping/` measures how far the grouping is from that.
 - **Source tags:** which grid for media type and leaning, and who fills it (the author, by hand)? Needed before
   "who doesn't" and the bubble page can be trusted.
 - **What a feed covers:** answered by categories (17/12/2026). Still open: front-page feeds do not vote, so a

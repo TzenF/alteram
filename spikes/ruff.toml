@@ -1,0 +1,9 @@
+# Same rules as the backend, whose folder is /app in the `measure` container (make measure-test).
+extend = "/app/pyproject.toml"
+extend-exclude = ["clustering"]
+
+[lint.isort]
+known-first-party = ["app", "label", "score"]
+
+[lint.extend-per-file-ignores]
+"test_*.py" = ["D103"]

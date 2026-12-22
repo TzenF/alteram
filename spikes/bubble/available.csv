@@ -1,0 +1,427 @@
+place,topics,articles
+FR,,1818
+FR,arts,219
+FR,arts books,5
+FR,arts books economy film_tv music,3
+FR,arts books film_tv music,344
+FR,arts books film_tv music world,3
+FR,arts environment world,1
+FR,arts film_tv music tech video_games,3
+FR,arts music world,2
+FR,arts society,6
+FR,arts world,1
+FR,books,193
+FR,books economy,2
+FR,books economy health society,1
+FR,books economy society world,1
+FR,books environment,4
+FR,books environment politics,3
+FR,books film_tv,3
+FR,books film_tv world,4
+FR,books politics,1
+FR,books science,10
+FR,books society tech,2
+FR,books world,2
+FR,economy,577
+FR,economy environment,7
+FR,economy environment politics,7
+FR,economy environment society,4
+FR,economy environment tech,5
+FR,economy environment tech video_games,2
+FR,economy film_tv,24
+FR,economy film_tv music,1
+FR,economy film_tv world,4
+FR,economy health,17
+FR,economy health politics,1
+FR,economy health politics science society,8
+FR,economy politics,142
+FR,economy politics society,30
+FR,economy politics society world,1
+FR,economy politics world,48
+FR,economy science,2
+FR,economy science tech,4
+FR,economy science tech world,9
+FR,economy society,43
+FR,economy society sport,1
+FR,economy society tech world,10
+FR,economy society world,101
+FR,economy sport,7
+FR,economy sport tech,1
+FR,economy tech,135
+FR,economy tech video_games,5
+FR,economy tech video_games world,2
+FR,economy tech world,76
+FR,economy world,45
+FR,environment,109
+FR,environment health science,4
+FR,environment health science society,5
+FR,environment health society,1
+FR,environment health world,6
+FR,environment ideas science society tech,4
+FR,environment ideas society world,1
+FR,environment politics,11
+FR,environment politics society world,4
+FR,environment science,9
+FR,environment science tech,119
+FR,environment science world,3
+FR,environment society,71
+FR,environment society world,13
+FR,environment sport,3
+FR,environment world,52
+FR,film_tv,541
+FR,film_tv music,55
+FR,film_tv music video_games,1
+FR,film_tv science tech,2
+FR,film_tv science tech video_games,1
+FR,film_tv sport,4
+FR,film_tv sport world,4
+FR,film_tv tech,1
+FR,film_tv video_games,16
+FR,film_tv world,21
+FR,health,94
+FR,health ideas science society,1
+FR,health ideas science society tech,2
+FR,health politics,2
+FR,health politics science society,1
+FR,health politics society,4
+FR,health science,59
+FR,health science society,4
+FR,health science society tech video_games,1
+FR,health science tech,4
+FR,health society,14
+FR,health society world,1
+FR,health sport,5
+FR,health sport world,7
+FR,health world,19
+FR,ideas,30
+FR,ideas politics world,25
+FR,ideas science society,86
+FR,ideas society,53
+FR,ideas society tech,33
+FR,ideas society tech world,5
+FR,music,50
+FR,music politics,2
+FR,music society,1
+FR,music world,6
+FR,politics,280
+FR,politics science,2
+FR,politics society,68
+FR,politics society world,71
+FR,politics sport tech,1
+FR,politics sport world,3
+FR,politics tech,1
+FR,politics world,96
+FR,science,123
+FR,science society,4
+FR,science society tech,1
+FR,science society tech video_games,1
+FR,science sport,3
+FR,science tech,71
+FR,science tech video_games,9
+FR,science tech world,5
+FR,science world,33
+FR,society,142
+FR,society sport,2
+FR,society tech,4
+FR,society tech video_games,7
+FR,society world,56
+FR,sport,1464
+FR,sport tech,2
+FR,sport world,53
+FR,tech,267
+FR,tech video_games,89
+FR,tech video_games world,4
+FR,tech world,20
+FR,video_games,197
+FR,world,1299
+GB,,11
+GB,arts,112
+GB,arts books film_tv music,20
+GB,arts economy tech,1
+GB,arts environment,1
+GB,arts environment world,3
+GB,arts film_tv,2
+GB,arts film_tv music tech video_games,5
+GB,arts music world,1
+GB,arts politics society,1
+GB,arts video_games,1
+GB,arts world,3
+GB,books,37
+GB,books health society,1
+GB,books science,1
+GB,economy,68
+GB,economy environment,3
+GB,economy environment health society,1
+GB,economy environment politics,2
+GB,economy environment politics society,1
+GB,economy environment science,1
+GB,economy environment society,6
+GB,economy environment society world,1
+GB,economy film_tv,1
+GB,economy film_tv world,4
+GB,economy health,1
+GB,economy health society,4
+GB,economy music,1
+GB,economy politics,9
+GB,economy politics society,7
+GB,economy politics society tech world,2
+GB,economy politics society world,11
+GB,economy politics tech,1
+GB,economy politics tech world,1
+GB,economy politics world,5
+GB,economy science tech world,4
+GB,economy society,18
+GB,economy society sport,2
+GB,economy society tech,3
+GB,economy society tech world,4
+GB,economy society world,24
+GB,economy sport,4
+GB,economy tech,11
+GB,economy tech world,48
+GB,economy world,72
+GB,environment,46
+GB,environment health science,33
+GB,environment health science world,1
+GB,environment health society,2
+GB,environment ideas society world,1
+GB,environment politics society,2
+GB,environment politics society world,3
+GB,environment science,41
+GB,environment science tech,4
+GB,environment science world,5
+GB,environment society,2
+GB,environment society world,5
+GB,environment world,6
+GB,film_tv,110
+GB,film_tv music,62
+GB,film_tv music politics,1
+GB,film_tv music politics world,1
+GB,film_tv music video_games,1
+GB,film_tv science tech,1
+GB,film_tv society,1
+GB,film_tv sport world,4
+GB,film_tv tech,2
+GB,film_tv video_games,7
+GB,film_tv world,7
+GB,health,77
+GB,health ideas science society,1
+GB,health politics,6
+GB,health politics science society,1
+GB,health politics society,4
+GB,health politics society world,12
+GB,health politics world,3
+GB,health science,3
+GB,health science society,2
+GB,health society,28
+GB,health society tech,1
+GB,health society world,5
+GB,health world,6
+GB,music,48
+GB,music society,1
+GB,music society world,2
+GB,music world,1
+GB,politics,77
+GB,politics science society,1
+GB,politics science society world,3
+GB,politics society,46
+GB,politics society sport,9
+GB,politics society tech,1
+GB,politics society tech world,3
+GB,politics society world,38
+GB,politics sport,1
+GB,politics sport world,5
+GB,politics tech,2
+GB,politics tech world,13
+GB,politics world,56
+GB,science,33
+GB,science society,1
+GB,science society tech,2
+GB,science tech,9
+GB,science tech video_games,1
+GB,science tech world,1
+GB,science world,14
+GB,society,18
+GB,society world,31
+GB,sport,770
+GB,sport world,25
+GB,tech,134
+GB,tech video_games,14
+GB,tech world,9
+GB,video_games,264
+GB,world,695
+US,,7
+US,arts,80
+US,arts books,15
+US,arts books film_tv,2
+US,arts books film_tv music,1
+US,arts books health,1
+US,arts books music,1
+US,arts books music world,1
+US,arts economy film_tv,2
+US,arts economy music,1
+US,arts environment,1
+US,arts environment world,3
+US,arts film_tv,32
+US,arts film_tv music,2
+US,arts film_tv music tech video_games,2
+US,arts film_tv science tech,2
+US,arts film_tv tech,1
+US,arts health,1
+US,arts music,23
+US,arts music science,2
+US,arts music world,2
+US,arts politics,1
+US,arts science,1
+US,arts tech,1
+US,arts video_games,1
+US,arts world,5
+US,books,193
+US,books economy,1
+US,books film_tv world,2
+US,books music,1
+US,books world,1
+US,economy,164
+US,economy environment film_tv science world,3
+US,economy environment politics,1
+US,economy environment politics tech,1
+US,economy environment politics world,2
+US,economy environment world,1
+US,economy film_tv,6
+US,economy film_tv music,2
+US,economy film_tv tech,2
+US,economy film_tv world,5
+US,economy health,7
+US,economy health politics,7
+US,economy health politics science,2
+US,economy health politics world,1
+US,economy health science,6
+US,economy politics,14
+US,economy politics tech,3
+US,economy politics tech world,2
+US,economy politics world,14
+US,economy science tech,6
+US,economy science tech world,7
+US,economy sport,8
+US,economy tech,67
+US,economy tech world,120
+US,economy world,11
+US,environment,87
+US,environment health science world,1
+US,environment politics,2
+US,environment politics society world,1
+US,environment science,10
+US,environment science tech,1
+US,environment science world,6
+US,environment society world,1
+US,environment tech,3
+US,environment world,6
+US,film_tv,565
+US,film_tv music,233
+US,film_tv music politics,1
+US,film_tv music politics world,4
+US,film_tv music science tech,2
+US,film_tv music sport,19
+US,film_tv music video_games,6
+US,film_tv science tech,1
+US,film_tv science tech video_games,1
+US,film_tv science video_games,2
+US,film_tv sport,2
+US,film_tv sport world,7
+US,film_tv tech video_games,36
+US,film_tv video_games,117
+US,film_tv world,11
+US,health,96
+US,health politics,10
+US,health politics society world,4
+US,health politics world,4
+US,health science,2
+US,health science world,1
+US,health society world,1
+US,health world,7
+US,ideas politics society,102
+US,ideas science society,1
+US,music,265
+US,music science tech,4
+US,music sport,2
+US,music world,1
+US,politics,314
+US,politics science tech,3
+US,politics science world,2
+US,politics society sport,2
+US,politics society world,1
+US,politics sport,2
+US,politics sport tech,4
+US,politics sport world,7
+US,politics tech,5
+US,politics tech world,3
+US,politics world,113
+US,science,131
+US,science tech,165
+US,science tech video_games,1
+US,science tech world,6
+US,science world,20
+US,society world,1
+US,sport,540
+US,sport world,3
+US,tech,79
+US,tech video_games,7
+US,tech world,6
+US,video_games,113
+US,world,553
+elsewhere,,718
+elsewhere,arts,3
+elsewhere,arts books film_tv music,1
+elsewhere,arts music world,1
+elsewhere,books,2
+elsewhere,economy,47
+elsewhere,economy environment film_tv science world,1
+elsewhere,economy environment society world,1
+elsewhere,economy film_tv,1
+elsewhere,economy film_tv world,1
+elsewhere,economy politics,1
+elsewhere,economy politics society,1
+elsewhere,economy politics society tech world,1
+elsewhere,economy politics world,6
+elsewhere,economy science tech world,2
+elsewhere,economy society tech world,1
+elsewhere,economy society world,4
+elsewhere,economy sport,1
+elsewhere,economy tech,3
+elsewhere,economy tech world,31
+elsewhere,economy world,20
+elsewhere,environment,1
+elsewhere,environment politics society world,1
+elsewhere,environment science world,2
+elsewhere,environment world,7
+elsewhere,film_tv,63
+elsewhere,film_tv music,5
+elsewhere,film_tv sport world,1
+elsewhere,film_tv world,9
+elsewhere,health politics,1
+elsewhere,health politics world,1
+elsewhere,health science,1
+elsewhere,health world,12
+elsewhere,ideas,20
+elsewhere,ideas politics world,1
+elsewhere,ideas science society,47
+elsewhere,ideas society tech,3
+elsewhere,music,1
+elsewhere,music science tech,1
+elsewhere,music world,3
+elsewhere,politics,1
+elsewhere,politics science world,1
+elsewhere,politics society world,9
+elsewhere,politics sport world,1
+elsewhere,politics tech world,2
+elsewhere,politics world,90
+elsewhere,science,2
+elsewhere,science society tech,1
+elsewhere,science tech,5
+elsewhere,science tech world,7
+elsewhere,science world,12
+elsewhere,society world,1
+elsewhere,sport,38
+elsewhere,sport world,29
+elsewhere,tech,6
+elsewhere,tech world,9
+elsewhere,world,1948

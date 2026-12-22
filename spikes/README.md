@@ -1,6 +1,8 @@
 # Spikes
 
-> Feasibility tests. History, not maintained code.
+> Feasibility tests. History, not maintained code, except the measures behind the figures in the documents:
+> [`grouping/`](grouping/README.md) (is an event one story?) and `bubble/random_reader.py` (is "hardly read" ever wrong for a
+> reader who picks at random? `make random-reader`).
 
 ## Clustering (16/12/2026): `spikes/clustering/`
 
