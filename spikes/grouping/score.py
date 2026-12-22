@@ -1,4 +1,4 @@
-"""Prints the quality of the grouping from labels.csv: B-cubed precision, recall and F1.
+"""Prints the quality of the grouping from the labels: B-cubed precision, recall and F1.
 
 B-cubed asks the same two questions of one article after another, then averages:
     precision   of the articles in its event, how many tell its story?
@@ -129,10 +129,10 @@ def report(title: str, cards: list[Card]) -> None:
         print(f"  {name:<10}{value:5.0%}   (95 % interval: {low:.0%} to {high:.0%})")
 
 
-def agreement(first: Path, again: Path) -> tuple[int, int]:
-    """Return how many pairs got the same answer both times, and how many were judged twice."""
+def agreement(first: Path, second: Path) -> tuple[int, int]:
+    """Return how many pairs got the same answer from two judges, and how many both judged."""
     answers = []
-    for path in (first, again):
+    for path in (first, second):
         with path.open(newline="", encoding="utf-8") as f:
             answers.append({(row["card"], row["other_id"]): row["answer"] for row in csv.DictReader(f)})
     twice = answers[0].keys() & answers[1].keys()
@@ -141,9 +141,9 @@ def agreement(first: Path, again: Path) -> tuple[int, int]:
 
 def main() -> None:
     """Print every measure drawn from the labels."""
-    labels, again = HERE / "labels.csv", HERE / "labels-again.csv"
+    labels, author = HERE / "labels-assistant.csv", HERE / "labels-author.csv"
     if not labels.exists():
-        raise SystemExit("No labels yet: make grouping-sample, then make grouping-label.")
+        raise SystemExit("No labels yet: labels-assistant.csv is missing.")
     period = "final" if "--final" in sys.argv else "tune"
     cards = [c for c in load_cards(labels) if c.period == period]
     report(f"All articles, period '{period}'", cards)
@@ -157,9 +157,9 @@ def main() -> None:
     print("\nEvents by average similarity between their articles: part telling the story (Lot 2)")
     for card in sorted((c for c in cards if c.members and c.similarity), key=lambda c: c.similarity):
         print(f"  {card.similarity:.3f}   {precision(card):4.0%}   {card.size:>3} articles   {card.id}")
-    if again.exists():
-        same, read = agreement(labels, again)
-        print(f"\nJudged twice: {same} of {read} pairs got the same answer")
+    if author.exists():
+        same, read = agreement(labels, author)
+        print(f"\nChecked by the author: same answer as the assistant for {same} of {read} pairs")
 
 
 if __name__ == "__main__":

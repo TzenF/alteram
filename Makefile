@@ -51,7 +51,7 @@ measure-test: ## Tests and style of the measures
 grouping-sample: ## Draw the articles to label (ARGS=--force draws again: old labels no longer match)
 	$(MEASURE) -T measure python -B grouping/sample.py $(ARGS)
 
-grouping-label: ## Label them on http://localhost:8002 (ARGS=--again: a few cards a second time)
+grouping-label: ## Check the assistant's answers with your own, on http://localhost:8002
 	$(MEASURE) --service-ports measure python -B grouping/label.py $(ARGS)
 
 grouping-score: ## Print the quality of the grouping (ARGS=--final: the period kept for the last check)

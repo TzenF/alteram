@@ -1,12 +1,12 @@
-"""A small local page to label the cards; each answer is written at once to labels.csv.
+"""A small local page to label the cards; each answer is written at once to labels-author.csv.
 
 The page never receives what the application decided: neither the groups nor the similarities.
-Run it: `make grouping-label`, then http://localhost:8002. ARGS=--again asks a few cards a second time.
+The AI assistant already answered all the cards (labels-assistant.csv): the page is where a person checks it.
+Run it: `make grouping-label`, then http://localhost:8002. Any number of cards helps.
 """
 
 import csv
 import json
-import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -17,7 +17,6 @@ COLUMNS = (
     "card period stratum stratum_articles event_size event_similarity article_id article_url article_title "
     "in_event other_event_size similarity other_id other_url other_title answer"
 ).split()
-AGAIN_EVERY = 5
 
 
 def shown(card: dict) -> dict:
@@ -133,10 +132,7 @@ def main() -> None:
     if not cards_file.exists():
         raise SystemExit("No cards yet: make grouping-sample")
     cards = json.loads(cards_file.read_text(encoding="utf-8"))
-    path = HERE / "labels.csv"
-    if "--again" in sys.argv:
-        cards, path = cards[::AGAIN_EVERY], HERE / "labels-again.csv"
-    labels = Labels(path, cards)
+    labels = Labels(HERE / "labels-author.csv", cards)
     print(
         f"http://localhost:8002   {labels.state()['done']} of {len(cards)} cards done. Ctrl+C to stop.",
         flush=True,

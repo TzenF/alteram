@@ -75,8 +75,9 @@ most of the documentation. The commits are co-signed accordingly.
     it, and a second condition was added. It is not solved: at the last reading, 16 of the 20 were right.
   - *One broken link could stop everything.* A review found that a single malformed feed entry would block the whole
     ingestion. It was reproduced in a test, then fixed, before it happened for real.
-- **A known weakness**: the assistant itself judged which articles tell the same story, so the grouping figures still need a
-  human reading ([`spikes/README.md`](spikes/README.md)).
+- **A known weakness**: on 20 articles drawn at random, the grouping scores 86 % (B-cubed F1), but 72 % on the big events of
+  the front page. And the judge was the assistant itself, checked by the author on 2 cards: a first idea, not a proof
+  ([method, intervals and limits](spikes/grouping/README.md)).
 
 ## Run it
 
