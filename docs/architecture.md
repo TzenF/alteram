@@ -114,7 +114,7 @@ with the second one (GDELT).
   the next round (17/12/2026). If it becomes frequent, cap the concurrent fetches.
 - **Feeds contain malformed entries** (`https://[site_url]/a`, date `0000-00-00`, NUL character): a bad link skips its entry,
   a bad date is dropped, and a feed that still fails is recorded as failed and asked again 15 minutes later. One such
-  entry used to stop the whole round, asked again every minute (22/12/2026).
+  entry would have stopped the whole round, asked again every minute (found in a review, 22/12/2026).
 - **Many feeds per outlet** (Le Monde: 14) means as many requests per round to one site, each a conditional GET.
   Acceptable so far; spread the fetches if a site starts answering 429.
 - **The first fetch of a new feed brings its whole backlog** (183 feeds: about 4,000 articles, ~15 min of CPU

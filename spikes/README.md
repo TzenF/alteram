@@ -52,12 +52,12 @@ Data and reports go to `spikes/clustering/data/` (git-ignored: they contain arti
 
 - **Limits**: the AI catch-all shrinks (22 to 9 outlets) but remains; the Israeli event is still mixed; one British plan
   is still split in two. With the articles of a round in another order, the cost in recall is 4 to 6 points, not 1.
-- **Weak measure**: 205 pairs (0.50 to 0.85 similarity) and 20 events judged by one reader, not blind, and 0.60 was
-  chosen on the same two days. To be read again on later data.
+- **Weak measure**: 205 pairs (0.50 to 0.85 similarity) and 20 events judged by the AI assistant that wrote the rule, not
+  blind, and 0.60 was chosen on the same two days. To be read again on later data, by a person.
 
 ### Read again (22/12/2026)
 
-The 20 events with the most outlets among those active over four days (1,100 headlines), read by the same reader.
+The 20 events with the most outlets among those active over four days (1,100 headlines), read by the same AI assistant.
 
 - **16 correct**, not 19. Mixed: the AI catch-all again (41 articles, 23 outlets, no story in common); the G20 with the
   EU summit of the next day; Israeli protests with about 12 articles on Gaza, settlements and the 7 October inquiry, out
@@ -90,5 +90,5 @@ Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to de
 
 - Only the top 15 clusters per threshold were read: **missed merges (recall) were not checked**, nor singletons.
 - One snapshot of 1–2 days: no test of propagation over time or of the 72 h window.
-- No labelled set: judgement by eye only.
+- No labelled set: headlines read by the AI assistant only.
 - Feeds to fix: Le Point (404), Les Echos (410 Gone), The Independent (429 rate limited).

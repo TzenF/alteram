@@ -10,7 +10,8 @@ who doesn't**. It also looks at the reader: how diverse your own reading is, and
 
 ![The event list: each story is a block cut at the share of outlets that ran it](docs/images/events.jpg)
 
-It is a personal project: I built it to read the news beyond my usual sources, and I am its first user.
+It is a personal project: I made it to read the news beyond my usual sources, and I am its first user. I direct it, and
+an AI assistant writes the code: see [How it was built](#how-it-was-built).
 
 ## What it does today
 
@@ -59,6 +60,23 @@ flowchart LR
 - "Who doesn't" is only as good as the feeds: a front-page feed does not list everything an outlet publishes, so
   absence is a hint, not proof. The interface says so.
 - Ingestion runs only while the host is awake.
+
+## How it was built
+
+I direct the project; [Claude Code](https://claude.com/claude-code), an AI coding assistant, writes the code, the tests and
+most of the documentation. The commits are co-signed accordingly.
+
+- **What I decide**: what gets built and in which order, the visual style (chosen among mock-ups, after rejecting others),
+  what is dropped. No commit is made without my agreement.
+- **How the result is checked**: written rules ([`CLAUDE.md`](CLAUDE.md)), tests and lint on every push, measurements on
+  real articles before a rule is chosen, and reviews by a separate agent that did not write the code.
+- **Two mistakes caught that way**:
+  - *Catch-all events.* The first grouping rule put 34 articles about AI in one "story". Reading the 20 largest events showed
+    it, and a second condition was added. It is not solved: at the last reading, 16 of the 20 were right.
+  - *One broken link could stop everything.* A review found that a single malformed feed entry would block the whole
+    ingestion. It was reproduced in a test, then fixed, before it happened for real.
+- **A known weakness**: the assistant itself judged which articles tell the same story, so the grouping figures still need a
+  human reading ([`spikes/README.md`](spikes/README.md)).
 
 ## Run it
 

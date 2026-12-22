@@ -170,7 +170,7 @@ Under 20 readings in the period, the page says its figures do not mean much yet.
 | Hardly read | over 30 days, a category or a country of which a reader picking at random would have opened **at least 5** articles and the reader opened **less than a third** of that; 3 at most, the largest gap first. Countries with fewer than 10 outlets are judged together ("elsewhere"): alone, they publish too little to ever be judged | a gap that is not chance |
 | Readings needed | 5 / share of what is published: about 11 for France, 20 for world news, 24 for the US (22/12/2026) | says when an answer can come, instead of a hasty one |
 
-**"The same story" is right about nine times out of ten.** Checked by eye on 19/12/2026 on 65 pairs from random
+**"The same story" is right about nine times out of ten.** Read by the AI assistant on 19/12/2026 on 65 pairs from random
 articles: 57 tell the same story, 3 a neighbouring one, 5 something else (a survivor's tribute facing the portrait of
 another survivor). It comes from the grouping, and from preferring the furthest headline. "Furthest" does not mean
 "opposite": the page shows both headlines and announces no opposite opinion.

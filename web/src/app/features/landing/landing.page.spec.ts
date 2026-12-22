@@ -54,6 +54,11 @@ describe('LandingPage', () => {
     expect(broken.all('sign-up').length).toBe(2);
   });
 
+  it('says that an AI assistant wrote the code', () => {
+    const { text } = render();
+    expect(text('built')).toContain('directed by one person and written with Claude Code');
+  });
+
   it('opens the online demo instead of proposing an account', () => {
     const { all } = render(true);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
