@@ -19,6 +19,9 @@ change the layout instead.
   or their names go under the cut (lead).
 - Large blocks use `m.cut` (lead story, event page), smaller ones `m.band`; absent outlets use `m.names`, and are
   named with `absentName`, which says when a feed is failing.
+- On the event page, outlets that **ran a close story** stay on the tint, since they are absent from this event, but under
+  their own title and in text size, each with the headline that leads to the other event. The lead of the list only gives
+  their number, and tiles say "absent", which covers both.
 - **My bubble** uses yellow (`$color-mark`) for what the reader opened and pale grey for the rest; categories keep
   their colour. Its titles are computed (`bubble-summary.ts`) and draw no conclusion on topics under 20 readings.
 - **Two versions of a story** (mockup R1, round 10, `features/bubble/other-sides`) face each other in two **equal** halves,

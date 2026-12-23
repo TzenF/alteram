@@ -93,6 +93,26 @@ each, in random order, without their similarity: 15 themes, 43 stories, 10 mixed
   the Christmas films (154 articles), the G20 with Ukraine (57). None of the 40 cards of [`grouping/`](grouping/README.md) falls
   in a theme, so they say nothing about this rule.
 
+### Close stories of absent outlets (23/12/2026)
+
+The grouping sometimes splits a story in two, and each half then listed the other's outlets as having "nothing in their
+feed". For the outlets absent from 150 events of 5 outlets or more, the closest article in another event within 72 h was
+looked up, and 100 were read by the AI assistant without their similarity: 25 in each band of similarity with the event's
+centroid (0.65–0.70, 0.70–0.75, 0.75–0.80, 0.80 and more).
+
+| Similarity at least | Read | Same story | One next to it | Something else |
+|---|---|---|---|---|
+| 0.70 | 75 | 38 | 19 | 18 |
+| **0.75** | **50** | **28** | **14** | **8** |
+| 0.78 | 33 | 22 | 9 | 2 |
+| 0.80 | 25 | 18 | 7 | 0 |
+
+- **In use: 0.75.** It is wrong 8 times in 50; 0.78 is wrong 2 times in 33 but misses more real ones. The page shows the
+  headline, so a wrong link is seen at once, while a false "had nothing" cannot be checked by the reader.
+- On the 40 most covered events of 23/12/2026: 59 of 657 absences become a close story.
+- **Limits**: one judge, the AI assistant; the threshold was chosen on these pairs and not checked on others. Below 0.75,
+  14 of the 50 read also told the same story: those outlets are still said to have had nothing.
+
 ## Wire copies, other signals (17/12/2026): dropped
 
 Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to decide F5.

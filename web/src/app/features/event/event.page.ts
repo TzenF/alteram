@@ -6,7 +6,7 @@ import { AlteramApi } from '../../core/api/alteram-api';
 import { EventDetail, SourceCoverage } from '../../core/api/models';
 import { Categories } from '../../core/categories';
 import { countryCoverage } from '../../core/country-coverage';
-import { absentName, coverage } from '../../core/coverage';
+import { absences, absentName, coverage, whoWasFirst } from '../../core/coverage';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
 import { SaveButton } from '../../shared/save-button/save-button';
@@ -62,5 +62,7 @@ export class EventPage {
   });
 
   protected readonly coverage = coverage;
+  protected readonly absences = absences;
+  protected readonly whoWasFirst = whoWasFirst;
   protected readonly absentName = absentName;
 }

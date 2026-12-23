@@ -25,7 +25,7 @@ describe('format', () => {
   });
 
   it('formats delays after the first publisher', () => {
-    expect(formatDelay(0)).toBe('first');
+    expect(formatDelay(0)).toBe('');
     expect(formatDelay(45)).toBe('+45 min');
     expect(formatDelay(125)).toBe('+2 h 05');
   });

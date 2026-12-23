@@ -40,6 +40,23 @@ def coverage_by_source(articles: list[dict], started_at: datetime) -> list[Sourc
     return list(by_source.values())
 
 
+# Outlets this close to the earliest are first together: feeds are read every 15 minutes, and clocks differ.
+TIE_MINUTES = 15
+# Beyond this lead, the earliest article is more likely an older one that joined the event than a scoop.
+MAX_LEAD_MINUTES = 24 * 60
+
+
+def first_sources(coverage: list[SourceCoverage]) -> list[str]:
+    """Name who was first among sources in order of publication; nobody when alone or far ahead."""
+    if len(coverage) < 2 or coverage[1].delay_minutes > MAX_LEAD_MINUTES:
+        return []
+    return [source.name for source in coverage if source.delay_minutes < TIE_MINUTES]
+
+
+# An absent outlet with an article this close to the event, in another event, "ran a close story". Of 50 such
+# articles read, 28 told the same story, 14 one next to it, 8 something else (spikes/README.md, 23/12/2026).
+CLOSE_STORY = 0.75
+
 # Headlines shown large on an event page, and how close to the event one must be to be shown. Below 0.75, what
 # comes out is off topic ("CBS Evening News"); tried on 14 events on 18/12/2026.
 HEADLINE_COUNT = 3

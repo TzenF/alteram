@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATEGORIES, eventDetail, eventSummary, feedHealth } from '../../testing';
+import { CATEGORIES, closeOutlet, eventDetail, eventSummary, feedHealth } from '../../testing';
 import { EventsPage } from './events.page';
 
 describe('EventsPage', () => {
@@ -21,6 +21,9 @@ describe('EventsPage', () => {
     return fixture;
   }
 
+  const text = (el: HTMLElement, testid: string) =>
+    el.querySelector(`[data-testid="${testid}"]`)?.textContent?.trim();
+
   const page = (fixture: ReturnType<typeof render>) => fixture.nativeElement as HTMLElement;
 
   it('sets the most covered event as the lead and names the outlets that had nothing', () => {
@@ -37,10 +40,14 @@ describe('EventsPage', () => {
     expect(lead.querySelector('h1')?.textContent).toContain('Syria');
     expect(lead.dataset['category']).toBe('tech');
     expect(lead.textContent?.replace(/\s+/g, ' ')).toContain(
-      '3 of your 5 outlets ran it, in 3 countries. Al Jazeera was first.',
+      '3 of your 5 outlets ran it, in 3 countries.',
     );
-    http.expectOne('/api/events/e1').flush(eventDetail());
+    http
+      .expectOne('/api/events/e1')
+      .flush(eventDetail({ missing_sources: [...eventDetail().missing_sources, closeOutlet()] }));
     fixture.detectChanges();
+    expect(lead.textContent).toContain('Al Jazeera was first in your feeds.');
+    expect(text(lead, 'lead-close')).toBe('1 ran a close story.');
     const missing = lead.querySelector('[data-testid="lead-missing"]');
     expect(missing?.querySelector('h2')?.textContent).toContain('2 had nothing in their feed');
     expect(Array.from(missing!.querySelectorAll('li')).map((li) => li.textContent)).toEqual([

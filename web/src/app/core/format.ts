@@ -5,10 +5,10 @@ export function languageName(code: string): string {
   return LANGUAGES[code] ?? code.toUpperCase();
 }
 
-/** Formats a delay in minutes after the first publisher: "first", "+45 min", "+2 h 05". */
+/** Formats a delay in minutes after the earliest article: "+45 min", "+2 h 05", or nothing without delay. */
 export function formatDelay(minutes: number): string {
   if (minutes <= 0) {
-    return 'first';
+    return '';
   }
   if (minutes < 60) {
     return `+${minutes} min`;

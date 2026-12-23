@@ -57,14 +57,12 @@
         </section>
       }
 
-      @if (b.diversity !== null) {
-        <section class="block diversity">
-          <p class="score" data-testid="diversity">{{ score(b.diversity) }}</p>
+      @if (variety(); as v) {
+        <section class="block variety">
+          <p class="score" data-testid="variety">{{ v.count }}</p>
           <div>
-            <h2>Reading diversity, out of 100</h2>
-            <p>
-              0 means you read a single outlet, 100 means you read all {{ followed() }} equally.
-            </p>
+            <h2>{{ v.count === 1 ? 'outlet' : 'outlets' }} in practice</h2>
+            <p data-testid="variety-reason">{{ v.reason }}</p>
           </div>
         </section>
       }

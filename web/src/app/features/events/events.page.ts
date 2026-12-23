@@ -5,7 +5,7 @@ import { AlteramApi } from '../../core/api/alteram-api';
 import { of, startWith, switchMap } from 'rxjs';
 import { EventDetail, EventSummary, FeedHealth } from '../../core/api/models';
 import { Categories } from '../../core/categories';
-import { absentName, coverage } from '../../core/coverage';
+import { absences, absentName, coverage, whoWasFirst } from '../../core/coverage';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded, valueOr } from '../../core/loaded';
 import { CategoryNav } from '../../shared/category-nav/category-nav';
@@ -99,17 +99,26 @@ export class EventsPage {
     { initialValue: LOADING as Loaded<EventDetail> },
   );
 
-  /** Every outlet that had nothing on the lead. */
-  private readonly absent = computed(() => {
+  /** Who was first on the lead, once its detail is loaded. */
+  protected readonly first = computed(() => {
     const detail = this.leadDetail();
-    return detail.state === 'ready' ? detail.value.missing_sources : [];
+    return detail.state === 'ready' ? whoWasFirst(detail.value.first_sources) : '';
   });
 
+  /** The outlets absent from the lead, or null until its detail is loaded. */
+  protected readonly absent = computed(() => {
+    const detail = this.leadDetail();
+    return detail.state === 'ready' ? absences(detail.value.missing_sources) : null;
+  });
+
+  /** Every outlet that had nothing on the lead. */
+  private readonly silent = computed(() => this.absent()?.silent ?? []);
+
   /** The absent outlets to name. */
-  protected readonly named = computed(() => this.absent().slice(0, NAMES));
+  protected readonly named = computed(() => this.silent().slice(0, NAMES));
 
   /** How many absent outlets are not named. */
-  protected readonly unnamed = computed(() => Math.max(this.absent().length - NAMES, 0));
+  protected readonly unnamed = computed(() => Math.max(this.silent().length - NAMES, 0));
 
   /** The next stories, as large tiles. */
   protected readonly tiles = computed(() => this.list().slice(1, 1 + TILES));

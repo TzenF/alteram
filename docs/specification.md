@@ -89,8 +89,8 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 |---|---|---|
 | F7 | List recent events ranked by number of distinct sources, with title (the most representative article, closest to the event's centroid), time span and coverage indicators (§ 5) | V1 |
 | F8 | Event page: articles grouped by source, with country, delay after the first publisher (F10) and link to the original (language and exact time are not shown since the redesign, F21) | V1 |
-| F9 | Event page: **followed sources that did not cover the event** ("who doesn't") | V1 |
-| F10 | Event page: first publisher and each source's delay after it | V1 |
+| F9 | Event page: **followed sources that did not cover the event** ("who doesn't"); those that ran a close story are listed apart, with a link to it | V1, close stories 23/12/2026 |
+| F10 | Event page: who was first in our feeds and each source's delay after it, when it can be known (§ 5) | V1 |
 | F11 | Filter events by country, language or media type: an event stays if one of its articles matches them all (language of the article, country and media type of its outlet); counts stay global; combinable with categories (F20) | V2, done (17/12/2026) |
 | F12 | Propagation view: timeline of an event across sources and countries | Later |
 | F13 | Event summary and tone, generated locally | Later |
@@ -144,8 +144,13 @@ section is arts, music, film & TV and books).
 | Source count | distinct sources with at least one article in the event | how big the story is |
 | Countries / languages | distinct countries and languages of those sources (languages: for the filters only, not displayed since F21) | is it a national or a global story? |
 | Who doesn't | expected outlets (see Categories) with no article in the event | the blind spots, without blaming a music magazine for skipping a summit |
-| First publisher | source of the article with the earliest `article_time` | who broke it |
-| Delay per source | each source's first article time minus the event's first | who follows, who leads |
+| Close story | an outlet absent from the event whose closest article in another event, within 72 h, is at 0.75 or more from the event's centroid: it "ran a close story" and is not counted in "had nothing" | the grouping sometimes splits a story in two; each half then called the other's outlets silent |
+| First in your feeds | source of the article with the earliest `article_time`, with every other one less than 15 minutes behind. Nobody is named when the second is more than 24 h behind | who ran it first, as far as the feeds tell: they are read every 15 minutes, and a lone early article is more often an older one that joined the event |
+| Delay per source | each source's first article time minus the event's first; not shown when nobody is named first | who follows, who leads |
+
+**"Close story" is wrong about one time in six**: of 50 such articles read, 28 told the same story, 14 one next to it, 8
+something else (`spikes/README.md`). The page shows the headline, so that the reader can judge. Counts and the cut
+of the blocks do not change: a close story is still an absence from this event, which is why the small blocks say "absent".
 
 **Limit of "who doesn't":** we only see what a feed contains. A feed of front-page stories ("une") or of one
 section (world news) does not list everything an outlet publishes, so absence from the feed is **not** proof of
@@ -155,7 +160,7 @@ non-coverage. The interface must say so, and source tags should record what each
 
 | Indicator | Definition | Why |
 |---|---|---|
-| Reading diversity | Shannon entropy of readings per outlet divided by ln(number of followed outlets): 0 when one outlet is read, 1 when every followed outlet is read equally; shown out of 100, over 7 or 30 days | one number for "am I in a bubble?"; dividing by the outlets *read* would give 1 to someone reading two outlets equally |
+| Outlets in practice | exponential of the Shannon entropy of readings per outlet, over 7 or 30 days: 1 when one outlet is read, n when n outlets are read equally, less when some are read far more; shown rounded, next to the number opened | one number for "am I in a bubble?", in outlets. It replaced a score out of 100 on 23/12/2026: nobody can say what 62 means, and 100 asked to read 98 outlets equally |
 | Share by category / country / language / media type | share of readings against share of the articles of active outlets first seen in the period; a reading or an article takes its event's categories, split equally ("No category" if none) | what you read vs what exists |
 | Top outlets | the 5 most read outlets and their share | where the bubble comes from |
 | Missed big stories | events active in the period with ≥ 5 outlets and no reading of any of their articles, 10 at most | what the bubble hides |

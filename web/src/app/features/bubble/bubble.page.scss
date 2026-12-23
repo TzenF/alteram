@@ -55,11 +55,11 @@
   text-wrap: balance;
 }
 
-.block + .diversity {
+.block + .variety {
   padding-top: 0;
 }
 
-.diversity {
+.variety {
   display: flex;
   flex-wrap: wrap;
   gap: t.$space-5 t.$space-10;

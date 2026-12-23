@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AlteramApi } from '../../core/api/alteram-api';
 import { Welcome } from '../../core/api/models';
-import { absentName, coverage } from '../../core/coverage';
+import { absences, absentName, coverage } from '../../core/coverage';
 import { DEMO } from '../../core/demo';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
@@ -31,7 +31,11 @@ export class LandingPage {
   protected readonly story = computed(() => {
     const welcome = this.welcome();
     const story = welcome.state === 'ready' ? welcome.value.story : null;
-    return story && { ...story, ...coverage(story), names: story.missing.map(absentName) };
+    if (!story) {
+      return null;
+    }
+    const { silent, close } = absences(story.missing);
+    return { ...story, ...coverage(story), names: silent.map(absentName), close: close.length };
   });
 
   /** Whether the two headlines shown are in two languages. */

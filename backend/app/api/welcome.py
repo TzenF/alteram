@@ -7,7 +7,8 @@ from fastapi import APIRouter
 from app.adapters import events as event_repo
 from app.adapters import sources as source_repo
 from app.api.deps import Conn
-from app.api.schemas import MissingSource, Welcome, WelcomeHeadline, WelcomeStory
+from app.api.events import missing_sources
+from app.api.schemas import Welcome, WelcomeHeadline, WelcomeStory
 from app.domain.coverage import two_headlines
 
 router = APIRouter(prefix="/api/welcome", tags=["welcome"])
@@ -30,7 +31,7 @@ def get_welcome(conn: Conn) -> Welcome:
             main_category=event["main_category"],
             source_count=event["source_count"],
             expected_count=event["expected_count"],
-            missing=[MissingSource(**row) for row in event_repo.missing_sources(conn, event["id"])],
+            missing=missing_sources(conn, event["id"]),
             headlines=[WelcomeHeadline(**h) for h in headlines],
         )
     return Welcome(story=story, **source_repo.radar_size(conn))

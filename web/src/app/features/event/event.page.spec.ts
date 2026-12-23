@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EventDetail } from '../../core/api/models';
-import { CATEGORIES, eventDetail } from '../../testing';
+import { CATEGORIES, closeOutlet, eventDetail } from '../../testing';
 import { EventPage } from './event.page';
 
 describe('EventPage', () => {
@@ -40,9 +40,25 @@ describe('EventPage', () => {
     expect(cut.style.getPropertyValue('--covered')).toBe('0.6');
     expect(cut.dataset['category']).toBe('tech');
     expect(texts(page, 'summary')).toEqual([
-      '3 of your 5 outlets ran it, in 3 countries. Al Jazeera was first.',
+      '3 of your 5 outlets ran it, in 3 countries. Al Jazeera was first in your feeds.',
     ]);
     expect(texts(page, 'missing-source')).toEqual(['Le Monde', 'The Independent (feed failing)']);
+  });
+
+  it('does not call silent an outlet that ran a close story, and links to it', () => {
+    const page = open({ missing_sources: [...eventDetail().missing_sources, closeOutlet('NPR')] });
+    expect(texts(page, 'missing-title')).toEqual(['2 had nothing in their feed']);
+    expect(texts(page, 'close-title')).toEqual(['1 ran a close story']);
+    expect(texts(page, 'close-story')).toEqual(['NPR UN demands an inquiry']);
+    expect(page.querySelector('[data-testid="close-story"] a')?.getAttribute('href')).toBe(
+      '/events/e7',
+    );
+  });
+
+  it('names nobody as first when it cannot be known', () => {
+    const page = open({ first_sources: [] });
+    expect(texts(page, 'summary')[0]).not.toContain('first');
+    expect(texts(page, 'byline')).toEqual(['Al Jazeera, Qatar', 'RFI, France']);
   });
 
   it('sets the contrasting headlines large, in the order picked, and lists the others', () => {

@@ -1,4 +1,4 @@
-"""Pure rules for the reading bubble: diversity, shares compared with what was available, top outlets."""
+"""Pure rules for the reading bubble: variety, shares compared with what was available, top outlets."""
 
 import math
 from dataclasses import dataclass
@@ -34,13 +34,12 @@ class OutletReading:
     share: float
 
 
-def diversity(readings_per_outlet: list[int], followed_outlets: int) -> float | None:
-    """Return the entropy of readings per outlet divided by ln(followed outlets), or None without readings."""
+def equal_outlets(readings_per_outlet: list[int]) -> float | None:
+    """Return how many outlets, read equally, would be as varied; None without readings."""
     total = sum(readings_per_outlet)
-    if total == 0 or followed_outlets < 2:
+    if total == 0:
         return None
-    entropy = -sum(n / total * math.log(n / total) for n in readings_per_outlet if n > 0)
-    return min(entropy / math.log(followed_outlets), 1.0)
+    return math.exp(-sum(n / total * math.log(n / total) for n in readings_per_outlet if n > 0))
 
 
 def compare(read: dict[str, float], available: dict[str, float]) -> list[Share]:

@@ -118,8 +118,21 @@ export class BubblePage {
   /** The countries to compare, the smallest together. */
   protected readonly mainCountries = mainCountries;
 
-  /** Returns the diversity on a 0 to 100 scale. */
-  protected score(diversity: number): number {
-    return Math.round(diversity * 100);
-  }
+  /** How many outlets the reading amounts to, and why; null without readings. */
+  protected readonly variety = computed(() => {
+    const bubble = this.data();
+    if (!bubble?.equal_outlets) {
+      return null;
+    }
+    const count = Math.round(bubble.equal_outlets);
+    const opened = bubble.opened.length;
+    if (opened < 2) {
+      return { count, reason: 'Everything you read comes from the same outlet.' };
+    }
+    const reason =
+      count < opened
+        ? `You opened ${opened}, some far more than others: that is as varied as reading ${count === 1 ? 'a single one' : `${count} equally`}.`
+        : `You opened ${opened} and read them about equally.`;
+    return { count, reason };
+  });
 }

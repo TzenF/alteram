@@ -41,10 +41,21 @@ describe('BubblePage', () => {
       Array.from(cut.querySelectorAll(`[data-testid="${testid}"]`)).map((li) => li.textContent);
     expect(names('opened')).toEqual(['RFI', 'Libération', 'The Guardian']);
     expect(names('not-opened')).toEqual(['BBC News', 'Wired']);
-    expect(text(fixture, 'diversity')).toBe('23');
+    expect(text(fixture, 'variety')).toBe('3');
+    expect(text(fixture, 'variety-reason')).toBe('You opened 3 and read them about equally.');
     expect(text(fixture, 'concentration')).toBe('Two outlets make up 75 % of your reading');
     const missed = page(fixture).querySelector('[data-testid="coverage-tile"]');
     expect(missed?.textContent).toContain('TikTok fined');
+  });
+
+  it('says how few outlets the reading amounts to when some are read far more', () => {
+    const fixture = render();
+    http.expectOne('/api/bubble?days=7').flush(bubble({ equal_outlets: 1.4 }));
+    fixture.detectChanges();
+    expect(text(fixture, 'variety')).toBe('1');
+    expect(text(fixture, 'variety-reason')).toBe(
+      'You opened 3, some far more than others: that is as varied as reading a single one.',
+    );
   });
 
   it('says that the readings are made up in the online demo only', () => {
@@ -90,10 +101,10 @@ describe('BubblePage', () => {
     const fixture = render();
     http
       .expectOne('/api/bubble?days=7')
-      .flush(bubble({ reading_count: 0, opened: [], diversity: null, top_outlets: [] }));
+      .flush(bubble({ reading_count: 0, opened: [], equal_outlets: null, top_outlets: [] }));
     fixture.detectChanges();
     expect(text(fixture, 'title')).toBe('You opened 0 of your 2 outlets');
-    for (const testid of ['diversity', 'concentration', 'gap-title']) {
+    for (const testid of ['variety', 'concentration', 'gap-title']) {
       expect(text(fixture, testid)).toBeUndefined();
     }
   });

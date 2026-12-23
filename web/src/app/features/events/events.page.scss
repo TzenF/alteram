@@ -82,6 +82,10 @@ app-save-button {
   margin-bottom: t.$space-5;
 }
 
+.close {
+  margin: t.$space-5 0 0;
+}
+
 .tiles {
   @include m.tiles;
   padding-top: t.$space-2;

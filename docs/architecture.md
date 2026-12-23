@@ -46,8 +46,12 @@ when an article joins. `is_theme` is true from 5 outlets, when at most 40 % of t
 out of the event list, of "Big stories you missed" and of "Hardly read"; their own page still opens.
 
 Coverage indicators are computed **only in the SQL view `event_summary`** (migration 002): counts, countries,
-languages, time span, first publisher, and the title, which is the article **closest to the centroid** (the most
+languages, time span, and the title, which is the article **closest to the centroid** (the most
 representative one, 16/12/2026). The API reads it; it never recomputes them in Python.
+
+Two indicators need more than the view and are only computed for one event (event page, lead of the list, welcome page),
+23/12/2026: **who was first** (`first_sources`, `domain/coverage.py`; the view still has a `first_source` column, no longer
+read) and the **close story** of each absent outlet (`missing_sources`, `adapters/events.py`: 0.03 s per event, 0.07 s at worst on 40).
 
 Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event_summary` an event's
 `categories` (SQL function `event_categories`, a weighted vote of the feeds that listed it) and its
@@ -64,8 +68,8 @@ the reading is not lost), `GET /api/sources` (one row per feed: outlet,
 categories, fetch state, articles in 24 h), `GET /api/categories`, `POST /api/feeds/check` (tries an address once), `POST /api/feeds` (adds a
 feed, creating its outlet if new), `PATCH /api/feeds/{id}` (active, language, categories),
 `GET /api/saved`, `PUT` / `PATCH` / `DELETE /api/saved/{events|articles}/{id}` (read later; opening a saved article
-marks it read), `GET /api/bubble?days=` (V2: outlets opened and not opened, reading
-diversity, shares against what was available, missed big stories). Bubble
+marks it read), `GET /api/bubble?days=` (V2: outlets opened and not opened, outlets
+in practice, shares against what was available, missed big stories). Bubble
 counts come from SQL (`adapters/bubble.py`), the indicators from pure functions (`domain/bubble.py`).
 `GET /api/recommendations` (F23: other sides of the stories read, blind spots with stories, readings still needed) and
 `PUT` / `DELETE /api/recommendations/declined/{category}`; same split, in `recommendations.py` of each layer.

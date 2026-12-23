@@ -7,7 +7,7 @@ from uuid import UUID
 import psycopg
 
 _SUMMARY_COLUMNS = """
-    id, title, started_at, updated_at, source_count, article_count, countries, languages, first_source,
+    id, title, started_at, updated_at, source_count, article_count, countries, languages,
     categories, event_main_category(id) AS main_category, expected_count
 """
 
@@ -116,19 +116,35 @@ def headline_similarities(
     return {r["id"]: r["score"] for r in relevance}, {(p["a"], p["b"]): p["score"] for p in pairs}
 
 
-def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
-    """Return the outlets expected to cover the event that did not, flagging those with a failing feed."""
+def missing_sources(
+    conn: psycopg.Connection, event_id: UUID, min_similarity: float, window: timedelta
+) -> list[dict]:
+    """Return the outlets expected to cover the event that did not, with any close story they ran."""
     return conn.execute(
         """
         SELECT s.name, s.country::text AS country, s.language, s.media_type,
                EXISTS (SELECT 1 FROM feed f
-                        WHERE f.source_id = s.id AND f.active AND f.last_error IS NOT NULL) AS feed_failing
+                        WHERE f.source_id = s.id AND f.active AND f.last_error IS NOT NULL) AS feed_failing,
+               close.story AS close_story
           FROM expected_sources(%(id)s::uuid) x
           JOIN source s ON s.id = x.source_id
+          JOIN event e ON e.id = %(id)s::uuid
+          LEFT JOIN LATERAL (
+                SELECT json_build_object('event_id', a.event_id, 'title', a.title) AS story
+                  FROM article a
+                  JOIN article_embedding ae ON ae.article_id = a.id AND ae.model = e.model
+                 WHERE a.source_id = s.id AND a.event_id IS NOT NULL
+                   AND article_time(a.published_at, a.first_seen_at)
+                       BETWEEN e.first_seen_at - %(window)s::interval
+                           AND e.last_seen_at + %(window)s::interval
+                   AND 1 - (ae.embedding <=> e.centroid) >= %(min_similarity)s
+                 ORDER BY ae.embedding <=> e.centroid, a.id
+                 LIMIT 1
+          ) close ON true
          WHERE NOT EXISTS (SELECT 1 FROM article a WHERE a.event_id = %(id)s::uuid AND a.source_id = s.id)
          ORDER BY s.country, s.name
         """,
-        {"id": event_id},
+        {"id": event_id, "min_similarity": min_similarity, "window": window},
     ).fetchall()
 
 

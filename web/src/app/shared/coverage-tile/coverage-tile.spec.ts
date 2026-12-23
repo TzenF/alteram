@@ -27,9 +27,7 @@ describe('CoverageTile', () => {
     expect(tile.style.getPropertyValue('--covered')).toBe('0.6');
     expect(tile.dataset['category']).toBe('tech');
     expect(tile.textContent).toContain('3 of 5 outlets');
-    expect(tile.querySelector('[data-testid="tile-missing"]')?.textContent).toContain(
-      '2 had nothing',
-    );
+    expect(tile.querySelector('[data-testid="tile-missing"]')?.textContent).toContain('2 absent');
   });
 
   it('has no absent part when every outlet covered it, and a neutral colour without category', () => {

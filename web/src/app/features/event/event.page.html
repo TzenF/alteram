@@ -16,7 +16,7 @@
           <p class="summary" data-testid="summary">
             {{ ev.source_count }} of your {{ cover.expected }} outlets ran it, in
             {{ ev.countries.length }} {{ ev.countries.length === 1 ? 'country' : 'countries' }}.
-            {{ ev.first_source }} was first.
+            {{ whoWasFirst(ev.first_sources) }}
           </p>
           <app-save-button kind="events" [id]="ev.id" [title]="ev.title" />
           @if (ev.categories.length) {
@@ -51,24 +51,48 @@
           </h2>
           <ul class="contrast">
             @for (source of contrasting(); track source.source_id) {
-              <li><app-outlet-headline [source]="source" [large]="true" /></li>
+              <li>
+                <app-outlet-headline
+                  [source]="source"
+                  [large]="true"
+                  [firstSources]="ev.first_sources"
+                />
+              </li>
             }
           </ul>
         </section>
         @if (cover.missing) {
-          <section class="missing" aria-labelledby="missing-title">
-            <h2 id="missing-title" class="part-title">
-              {{ cover.missing }} had nothing in their feed
-            </h2>
-            <ul
-              class="names"
-              [class.few]="ev.missing_sources.length <= 12"
-              [class.many]="ev.missing_sources.length > 20"
-            >
-              @for (outlet of ev.missing_sources; track outlet.name) {
-                <li data-testid="missing-source">{{ absentName(outlet) }}</li>
-              }
-            </ul>
+          <section class="missing" aria-label="Absent outlets">
+            @let absent = absences(ev.missing_sources);
+            @if (absent.silent.length) {
+              <h2 class="part-title" data-testid="missing-title">
+                {{ absent.silent.length }} had nothing in their feed
+              </h2>
+              <ul
+                class="names"
+                [class.few]="absent.silent.length <= 12"
+                [class.many]="absent.silent.length > 20"
+              >
+                @for (outlet of absent.silent; track outlet.name) {
+                  <li data-testid="missing-source">{{ absentName(outlet) }}</li>
+                }
+              </ul>
+            }
+            @if (absent.close.length) {
+              <h2 class="close-title" data-testid="close-title">
+                {{ absent.close.length }} ran a close story
+              </h2>
+              <ul class="close">
+                @for (outlet of absent.close; track outlet.name) {
+                  <li data-testid="close-story">
+                    <b>{{ outlet.name }}</b>&ngsp;
+                    <a [routerLink]="['/events', outlet.close_story.event_id]">{{
+                      outlet.close_story.title | headline
+                    }}</a>
+                  </li>
+                }
+              </ul>
+            }
             <p class="caveat">
               They follow this kind of story. A feed shows only part of what an outlet publishes, so
               absence is a hint, not proof.
@@ -95,7 +119,9 @@
           </h2>
           <ol class="others">
             @for (source of others(); track source.source_id) {
-              <li data-testid="other-headline"><app-outlet-headline [source]="source" /></li>
+              <li data-testid="other-headline">
+                <app-outlet-headline [source]="source" [firstSources]="ev.first_sources" />
+              </li>
             }
           </ol>
         </section>

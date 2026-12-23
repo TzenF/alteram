@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DEMO } from '../../core/demo';
 import { Session } from '../../core/session';
-import { welcome } from '../../testing';
+import { closeOutlet, welcome } from '../../testing';
 import { LandingPage } from './landing.page';
 
 describe('LandingPage', () => {
@@ -38,6 +38,15 @@ describe('LandingPage', () => {
     expect(page.textContent).toContain('Two languages, one story');
     expect(page.querySelector('[data-category="economy"]')).toBeTruthy();
     expect(all('sign-up').map((a) => a.getAttribute('href'))).toEqual(['/sign-up', '/sign-up']);
+  });
+
+  it('does not name as absent an outlet that ran a close story', () => {
+    const { fixture, request, page, text } = render();
+    const story = welcome().story!;
+    request.flush(welcome({ story: { ...story, missing: [...story.missing, closeOutlet()] } }));
+    fixture.detectChanges();
+    expect(text('missing')).toBe('Le MondeThe Independent (feed failing)');
+    expect(page.textContent).toContain('1 ran a close story.');
   });
 
   it('still says what Alteram does without a story, or when the API does not answer', () => {

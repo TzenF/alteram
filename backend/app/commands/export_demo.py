@@ -65,6 +65,17 @@ def _at(events: list[EventSummary], ranks: tuple[int, ...]) -> list[UUID]:
     return [events[rank].id for rank in ranks if rank < len(events)]
 
 
+def _details(conn: psycopg.Connection, ids: list[UUID]) -> dict[UUID, EventDetail]:
+    """Return these events and those that their close stories lead to, so that no link of the demo is dead."""
+    details: dict[UUID, EventDetail] = {}
+    while ids:
+        for id in ids:
+            details[id] = get_event(conn, id)
+        linked = [m.close_story.event_id for id in ids for m in details[id].missing_sources if m.close_story]
+        ids = [id for id in dict.fromkeys(linked) if id not in details]
+    return details
+
+
 def build(conn: psycopg.Connection) -> dict[str, Any]:
     """Return every file of the demo, by path, without reading or writing the real reader's data."""
     sample_reader.hide_real_reader(conn)
@@ -83,9 +94,7 @@ def build(conn: psycopg.Connection) -> dict[str, Any]:
         *(side.event_id for side in recommended.other_sides),
         *(story.event.id for spot in recommended.blind_spots for story in spot.stories),
     ]
-    details: dict[UUID, EventDetail] = {
-        id: get_event(conn, id) for id in dict.fromkeys([*(e.id for e in listed), *shown])
-    }
+    details = _details(conn, list(dict.fromkeys([*(e.id for e in listed), *shown])))
     urls = {a.id: a.url for d in details.values() for s in d.sources for a in s.articles}
     saved = list_saved(conn, sample_reader.SAMPLE_READER)
     files = {

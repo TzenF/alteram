@@ -47,10 +47,17 @@
         } @else {
           These {{ s.names.length }} follow the same topic and had nothing in their feeds.
         }
+        @if (s.close) {
+          {{ s.close }} ran a close story.
+        }
         It is not an accusation: a feed shows only part of what an outlet publishes.
       </p>
     } @else if (s) {
-      <p>This time, nobody: every outlet that follows the topic ran the story.</p>
+      <p>
+        This time, nobody: every outlet that follows the topic ran the story{{
+          s.close ? ', or a close one' : ''
+        }}.
+      </p>
     } @else {
       <p>Alteram names the outlets that follow the same topic and had nothing in their feeds.</p>
     }

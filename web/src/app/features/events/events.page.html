@@ -39,14 +39,16 @@
                 {{ event.source_count }} of your {{ cover.expected }} outlets ran it, in
                 {{ event.countries.length }}
                 {{ event.countries.length === 1 ? 'country' : 'countries' }}.
-                {{ event.first_source }} was first.
+                {{ first() }}
               </p>
               <app-save-button kind="events" [id]="event.id" [title]="event.title" />
             </div>
           </div>
           @if (cover.missing) {
             <div class="missing" data-testid="lead-missing">
-              <h2 class="missing-title">{{ cover.missing }} had nothing in their feed</h2>
+              @if (absent()?.silent?.length; as silent) {
+                <h2 class="missing-title">{{ silent }} had nothing in their feed</h2>
+              }
               <ul>
                 @for (outlet of named(); track outlet.name) {
                   <li>{{ absentName(outlet) }}</li>
@@ -55,6 +57,9 @@
                   <li>and {{ unnamed() }} more</li>
                 }
               </ul>
+              @if (absent()?.close?.length; as close) {
+                <p class="close" data-testid="lead-close">{{ close }} ran a close story.</p>
+              }
             </div>
           }
         </article>

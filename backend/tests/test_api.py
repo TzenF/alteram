@@ -18,7 +18,6 @@ def test_events_are_ranked_by_number_of_sources(client, world):
     assert syria["article_count"] == 4
     assert syria["countries"] == ["FR", "GB", "US"]
     assert syria["languages"] == ["en", "fr"]
-    assert syria["first_source"] == "bbc"
     assert syria["title"].startswith(("Syria", "Syrie"))
 
 

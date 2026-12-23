@@ -24,8 +24,8 @@ an AI assistant writes the code: see [How it was built](#how-it-was-built).
 - Shows the events of the last 48 hours, most covered first, each as a **block cut at its true coverage**: solid
   for the outlets that ran it, pale for those that follow this kind of story and had nothing. A music magazine is
   not expected to cover a summit.
-- Event page: the outlets that covered it, in order, with their delay after the first one, and the followed
-  outlets with no article in their feed.
+- Event page: the outlets that covered it, in order, with their delay after the first one, the followed
+  outlets with no article in their feed, and those that ran a close story instead.
 - My bubble: which outlets you open, what you read against what is published, and the big stories you missed.
 - Ways out of the bubble: the stories you read as told by outlets you never open, and the topics or countries you hardly
   read, judged only once there are enough readings for a gap not to be chance.

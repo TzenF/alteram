@@ -21,7 +21,6 @@ class EventSummary(BaseModel):
     article_count: int
     countries: list[str]
     languages: list[str]
-    first_source: str
     categories: list[str]
     main_category: str | None
     expected_count: int
@@ -49,6 +48,13 @@ class SourceCoverageOut(BaseModel):
     articles: list[ArticleOut]
 
 
+class CloseStory(BaseModel):
+    """What an outlet absent from an event published closest to it, in another event."""
+
+    event_id: UUID
+    title: str
+
+
 class MissingSource(BaseModel):
     """A followed source with no article in the event."""
 
@@ -57,12 +63,14 @@ class MissingSource(BaseModel):
     language: str
     media_type: str
     feed_failing: bool
+    close_story: CloseStory | None
 
 
 class EventDetail(EventSummary):
     """An event with its coverage by source and the sources that did not cover it."""
 
     sources: list[SourceCoverageOut]
+    first_sources: list[str]
     headlines: list[UUID]
     missing_sources: list[MissingSource]
 
@@ -109,13 +117,13 @@ class OutletReadingOut(BaseModel):
 
 
 class Bubble(BaseModel):
-    """The reader's bubble over a period: diversity, reading compared with what existed, missed stories."""
+    """The reader's bubble over a period: variety, reading compared with what existed, missed stories."""
 
     days: int
     reading_count: int
     opened: list[str]
     not_opened: list[str]
-    diversity: float | None
+    equal_outlets: float | None
     top_outlets: list[OutletReadingOut]
     categories: list[ShareOut]
     countries: list[ShareOut]

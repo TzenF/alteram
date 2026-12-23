@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException, Query
 from app.adapters import events as event_repo
 from app.api.deps import Conn
 from app.api.schemas import EventDetail, EventSummary, MissingSource, SourceCoverageOut
-from app.domain.coverage import contrasting_headlines, coverage_by_source
+from app.config import settings
+from app.domain.coverage import CLOSE_STORY, contrasting_headlines, coverage_by_source, first_sources
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -31,6 +32,12 @@ def list_events(
     return [EventSummary(**row) for row in rows]
 
 
+def missing_sources(conn: Conn, event_id: UUID) -> list[MissingSource]:
+    """Return the outlets absent from an event, each with its close story if it has one."""
+    rows = event_repo.missing_sources(conn, event_id, CLOSE_STORY, settings.event_window)
+    return [MissingSource(**row) for row in rows]
+
+
 @router.get("/{event_id}")
 def get_event(conn: Conn, event_id: UUID) -> EventDetail:
     """Show an event: who covered it, in which order, and which followed sources did not."""
@@ -41,6 +48,7 @@ def get_event(conn: Conn, event_id: UUID) -> EventDetail:
     return EventDetail(
         **summary,
         sources=[SourceCoverageOut.model_validate(c, from_attributes=True) for c in coverage],
+        first_sources=first_sources(coverage),
         headlines=contrasting_headlines(*event_repo.headline_similarities(conn, event_id)),
-        missing_sources=[MissingSource(**row) for row in event_repo.missing_sources(conn, event_id)],
+        missing_sources=missing_sources(conn, event_id),
     )

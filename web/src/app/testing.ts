@@ -5,6 +5,7 @@ import {
   EventDetail,
   EventSummary,
   FeedHealth,
+  MissingSource,
   Recommendations,
   SavedArticle,
   SavedEvent,
@@ -30,7 +31,6 @@ export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummar
     article_count: 4,
     countries: ['FR', 'GB', 'US'],
     languages: ['en', 'fr'],
-    first_source: 'Al Jazeera',
     categories: ['world'],
     main_category: 'world',
     expected_count: 5,
@@ -78,6 +78,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         ],
       },
     ],
+    first_sources: ['Al Jazeera'],
     headlines: ['a1', 'a2'],
     missing_sources: [
       {
@@ -86,6 +87,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         language: 'fr',
         media_type: 'newspaper',
         feed_failing: false,
+        close_story: null,
       },
       {
         name: 'The Independent',
@@ -93,6 +95,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         language: 'en',
         media_type: 'newspaper',
         feed_failing: true,
+        close_story: null,
       },
     ],
     ...overrides,
@@ -143,7 +146,7 @@ export function bubble(overrides: Partial<Bubble> = {}): Bubble {
     reading_count: 4,
     opened: ['RFI', 'Libération', 'The Guardian'],
     not_opened: ['BBC News', 'Wired'],
-    diversity: 0.2268,
+    equal_outlets: 2.83,
     top_outlets: [
       { name: 'RFI', readings: 2, share: 0.5 },
       { name: 'Libération', readings: 1, share: 0.25 },
@@ -248,5 +251,14 @@ export function recommendations(overrides: Partial<Recommendations> = {}): Recom
     main_countries: ['FR', 'US', 'GB'],
     declined: [],
     ...overrides,
+  };
+}
+
+/** Builds an absent outlet that ran a close story, for tests. */
+export function closeOutlet(name = 'NPR'): MissingSource {
+  return {
+    ...eventDetail().missing_sources[0],
+    name,
+    close_story: { event_id: 'e7', title: 'UN demands an inquiry' },
   };
 }

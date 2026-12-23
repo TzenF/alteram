@@ -10,7 +10,7 @@ from app.adapters import bubble as bubble_repo
 from app.adapters import events as event_repo
 from app.api.deps import Conn, CurrentReader
 from app.api.schemas import Bubble, EventSummary, OutletReadingOut, ShareOut
-from app.domain.bubble import compare, diversity, split_outlets, top_outlets
+from app.domain.bubble import compare, equal_outlets, split_outlets, top_outlets
 
 router = APIRouter(prefix="/api/bubble", tags=["bubble"])
 
@@ -43,7 +43,7 @@ def get_bubble(
         reading_count=sum(per_outlet.values()),
         opened=opened,
         not_opened=not_opened,
-        diversity=diversity(list(per_outlet.values()), len(followed)),
+        equal_outlets=equal_outlets(list(per_outlet.values())),
         top_outlets=[OutletReadingOut(**asdict(o)) for o in top_outlets(per_outlet)],
         categories=shares("category"),
         countries=shares("country"),

@@ -12,6 +12,7 @@ describe('OutletHeadline', () => {
     });
     const fixture = TestBed.createComponent(OutletHeadline);
     fixture.componentRef.setInput('source', source);
+    fixture.componentRef.setInput('firstSources', ['Al Jazeera']);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }

@@ -69,6 +69,22 @@
   }
 }
 
+.close-title {
+  @include m.headline;
+  margin: t.$space-8 0 t.$space-4;
+}
+
+.close {
+  @include m.plain-list;
+  display: grid;
+  gap: t.$space-3;
+  max-width: t.$text-max-width;
+
+  a {
+    display: block;
+  }
+}
+
 .caveat {
   max-width: t.$text-max-width;
   margin: t.$space-6 0 0;

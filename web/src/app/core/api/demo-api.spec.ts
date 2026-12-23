@@ -30,6 +30,7 @@ describe('DemoApi', () => {
   const detail: EventDetail = {
     ...eventSummary({ id: 'e1', main_category: 'world' }),
     headlines: [],
+    first_sources: [],
     missing_sources: [],
     sources: [
       {

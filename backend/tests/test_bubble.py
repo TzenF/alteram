@@ -1,22 +1,20 @@
-import math
-
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app.domain.bubble import compare, diversity, split_outlets, top_outlets
+from app.domain.bubble import compare, equal_outlets, split_outlets, top_outlets
 from app.services.pipeline import cluster_pending, embed_pending
 from tests.factories import add_article, add_source, fake_embed
 
 
-def test_diversity_is_zero_for_one_outlet_and_one_when_every_followed_outlet_is_read_equally():
-    assert diversity([5], followed_outlets=10) == 0
-    assert diversity([1] * 10, followed_outlets=10) == pytest.approx(1)
-    assert diversity([1, 1], followed_outlets=4) == pytest.approx(math.log(2) / math.log(4))
+def test_variety_is_the_number_of_outlets_when_they_are_read_equally_and_less_otherwise():
+    assert equal_outlets([5]) == pytest.approx(1)
+    assert equal_outlets([3] * 10) == pytest.approx(10)
+    assert 1 < equal_outlets([8, 1, 1]) < 2
 
 
-def test_diversity_needs_readings():
-    assert diversity([], followed_outlets=10) is None
+def test_variety_needs_readings():
+    assert equal_outlets([]) is None
 
 
 def test_shares_compare_readings_with_what_was_available():
@@ -63,11 +61,11 @@ def reader(conn: psycopg.Connection, client: TestClient) -> psycopg.Connection:
     return conn
 
 
-def test_bubble_shows_diversity_shares_and_top_outlets(client, reader):
+def test_bubble_shows_variety_shares_and_top_outlets(client, reader):
     bubble = client.get("/api/bubble", params={"days": 7}).json()
     assert (bubble["reading_count"], bubble["opened"]) == (2, ["verge"])
     assert bubble["not_opened"] == ["bbc", "dw", "lemonde", "nyt", "rfi"]
-    assert bubble["diversity"] == 0
+    assert bubble["equal_outlets"] == 1
     assert bubble["top_outlets"] == [{"name": "verge", "readings": 2, "share": 1.0}]
     categories = {c["key"]: c for c in bubble["categories"]}
     assert categories["tech"]["read_share"] == 1.0
@@ -83,6 +81,6 @@ def test_bubble_lists_the_big_stories_the_reader_missed(client, reader):
     assert client.get("/api/bubble").json()["missed"] == []
 
 
-def test_bubble_without_readings_has_no_diversity(client, conn):
+def test_bubble_without_readings_has_no_variety(client, conn):
     bubble = client.get("/api/bubble").json()
-    assert (bubble["reading_count"], bubble["diversity"], bubble["top_outlets"]) == (0, None, [])
+    assert (bubble["reading_count"], bubble["equal_outlets"], bubble["top_outlets"]) == (0, None, [])

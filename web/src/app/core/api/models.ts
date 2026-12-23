@@ -36,7 +36,6 @@ export interface EventSummary {
   article_count: number;
   countries: string[];
   languages: string[];
-  first_source: string;
   /** Categories of the feeds that listed its articles (front pages left out). */
   categories: string[];
   /** The one that gives the story its colour; null when only front pages listed it. */
@@ -73,18 +72,27 @@ export interface SourceCoverage {
   articles: Article[];
 }
 
-/** An outlet expected to cover the event, with no article in its feeds. */
+/** What an outlet absent from an event published closest to it, in another event. */
+export interface CloseStory {
+  event_id: string;
+  title: string;
+}
+
+/** An outlet expected to cover the event, with no article in it. */
 export interface MissingSource {
   name: string;
   country: string;
   language: string;
   media_type: string;
   feed_failing: boolean;
+  close_story: CloseStory | null;
 }
 
 /** An event with its coverage by source (GET /api/events/{id}). */
 export interface EventDetail extends EventSummary {
   sources: SourceCoverage[];
+  /** Who published first; empty when it cannot be known. */
+  first_sources: string[];
   /** Ids of up to three articles whose headlines differ the most, the earliest first. */
   headlines: string[];
   missing_sources: MissingSource[];
@@ -137,8 +145,8 @@ export interface Bubble {
   opened: string[];
   /** The other followed outlets, in alphabetical order. */
   not_opened: string[];
-  /** Entropy of readings per outlet over ln(followed outlets): 0 = one outlet, 1 = all read equally. */
-  diversity: number | null;
+  /** How many outlets, read equally, would be as varied; null without readings. */
+  equal_outlets: number | null;
   top_outlets: OutletReading[];
   categories: Share[];
   countries: Share[];

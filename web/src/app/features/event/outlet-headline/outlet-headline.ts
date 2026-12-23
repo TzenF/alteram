@@ -22,13 +22,18 @@ export class OutletHeadline {
   /** Whether the headline is one of those set large. */
   readonly large = input(false);
 
+  /** The outlets named as first; without any, a delay would be counted from nothing the page names. */
+  readonly firstSources = input<string[]>([]);
+
   protected readonly first = computed(() => this.source().articles[0]);
   protected readonly others = computed(() => this.source().articles.slice(1));
 
-  /** The outlet, its country and how long after the first one it published. */
+  /** The outlet, its country, and whether it was first or how long after the earliest it published. */
   protected readonly byline = computed(() => {
     const { name, country, delay_minutes } = this.source();
-    return `${name}, ${countryName(country)}, ${formatDelay(delay_minutes)}`;
+    const first = this.firstSources();
+    const when = first.includes(name) ? 'first' : first.length ? formatDelay(delay_minutes) : '';
+    return [name, countryName(country), when].filter(Boolean).join(', ');
   });
 
   /** Returns the link that logs a reading, then opens the article. */
