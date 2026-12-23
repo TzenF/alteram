@@ -27,10 +27,9 @@ test-front:  ## Angular tests (Vitest)
 build-front: ## Production build of the front (checks budgets, 4 kB of style per component)
 	$(EXEC) web npx ng build
 
-# GitHub Pages has no router: each page gets its own copy of index.html, and 404.html answers for the events.
+# GitHub Pages has no router: each page and each event gets its own copy of index.html (web/tools/demo-pages.mjs).
 build-demo:  ## Build the online demo in web/dist/demo/browser (data in web/demo, see export-demo)
-	$(EXEC) web sh -c "npx ng build -c production,demo && cd dist/demo/browser && \
-		for page in later bubble sources 404; do cp index.html \$$page.html; done"
+	$(EXEC) web sh -c "npx ng build -c production,demo && node tools/demo-pages.mjs dist/demo/browser"
 
 lint:        ## Check style and docstrings
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."

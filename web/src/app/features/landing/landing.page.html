@@ -15,7 +15,9 @@
     <h1>Who covers it?</h1>
     <div class="answer">
       @if (s) {
-        <p class="story" data-testid="story">{{ s.title | headline }}</p>
+        <p class="story" [attr.lang]="s.title_language" data-testid="story">
+          {{ s.title | headline }}
+        </p>
       }
       <div>
         @if (w.state === 'error') {

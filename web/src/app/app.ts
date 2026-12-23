@@ -1,6 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { DEMO } from './core/demo';
 import { Session } from './core/session';
 
@@ -13,6 +22,22 @@ import { Session } from './core/session';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+
+  constructor() {
+    // The link followed is gone with its page: without this, keyboards and screen readers are left nowhere.
+    // Filters only change the query: the reader stays on the one they picked.
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        map((event) => event.urlAfterRedirects.split(/[?#]/)[0]),
+        distinctUntilChanged(),
+        skip(1),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.content().nativeElement.focus({ preventScroll: true }));
+  }
+
   /** The online demo, or null in the real application. */
   protected readonly demo = inject(DEMO);
 

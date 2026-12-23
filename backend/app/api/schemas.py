@@ -15,6 +15,7 @@ class EventSummary(BaseModel):
 
     id: UUID
     title: str
+    title_language: str
     started_at: datetime
     updated_at: datetime
     source_count: int
@@ -31,6 +32,7 @@ class ArticleOut(BaseModel):
 
     id: UUID
     title: str
+    language: str
     url: str
     published_at: datetime
 
@@ -41,7 +43,6 @@ class SourceCoverageOut(BaseModel):
     source_id: UUID
     name: str
     country: str
-    language: str
     media_type: str
     first_published_at: datetime
     delay_minutes: int
@@ -53,6 +54,7 @@ class CloseStory(BaseModel):
 
     event_id: UUID
     title: str
+    language: str
 
 
 class MissingSource(BaseModel):
@@ -136,6 +138,7 @@ class ReadArticle(BaseModel):
     """What the reader opened on a story."""
 
     title: str
+    language: str
     source_name: str
 
 
@@ -202,6 +205,7 @@ class SavedArticle(BaseModel):
 
     id: UUID
     title: str
+    language: str
     event_id: UUID | None
     source_name: str
     country: str
@@ -295,6 +299,7 @@ class WelcomeStory(BaseModel):
     """The story shown to visitors, with the outlets that had nothing on it."""
 
     title: str
+    title_language: str
     main_category: str | None
     source_count: int
     expected_count: int

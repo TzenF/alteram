@@ -13,7 +13,7 @@ def other_outlets(
     return conn.execute(
         """
         WITH mine AS (
-            SELECT DISTINCT ON (a.event_id) a.event_id, a.id AS article_id, a.title, r.opened_at,
+            SELECT DISTINCT ON (a.event_id) a.event_id, a.id AS article_id, a.title, a.language, r.opened_at,
                    s.name AS source_name, s.country
               FROM reading r JOIN article a ON a.id = r.article_id JOIN source s ON s.id = a.source_id
              WHERE r.reader_id = %(reader)s AND r.opened_at >= now() - %(read_since)s
@@ -24,9 +24,10 @@ def other_outlets(
         )
         SELECT * FROM (
             SELECT DISTINCT ON (m.event_id, s.id)
-                   m.event_id, m.main_category, m.opened_at, m.title AS read_title,
+                   m.event_id, m.main_category, m.opened_at,
+                   m.title AS read_title, m.language AS read_language,
                    m.source_name AS read_source, m.country::text AS read_country,
-                   a.id, a.title, s.name AS source_name,
+                   a.id, a.title, a.language, s.name AS source_name,
                    s.country::text AS country, 1 - (ae.embedding <=> e.centroid) AS relevance,
                    1 - (mine_ae.embedding <=> e.centroid) AS read_relevance,
                    1 - (ae.embedding <=> mine_ae.embedding) AS similarity
@@ -78,7 +79,7 @@ def articles_from(
             SELECT DISTINCT a.source_id FROM reading r JOIN article a ON a.id = r.article_id
              WHERE r.reader_id = %(reader)s AND r.opened_at >= now() - %(unopened_since)s
         )
-        SELECT DISTINCT ON (a.event_id) a.event_id, a.id, a.title, s.name AS source_name
+        SELECT DISTINCT ON (a.event_id) a.event_id, a.id, a.title, a.language, s.name AS source_name
           FROM article a
           JOIN source s ON s.id = a.source_id AND s.active
           JOIN event e ON e.id = a.event_id

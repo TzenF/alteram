@@ -44,6 +44,7 @@ def test_an_absent_outlet_with_a_close_article_is_said_to_have_run_a_close_story
     assert lords["missing"]["rfi"] == {
         "event_id": lords["events"]["Plan for ten years"],
         "title": "Plan for ten years",
+        "language": "en",
     }
 
 
@@ -55,7 +56,7 @@ def test_a_far_or_an_old_article_is_not_a_close_story(lords):
 def coverage(*delays: int) -> list[SourceCoverage]:
     """Build the coverage of sources A, B, C… with these delays in minutes."""
     return [
-        SourceCoverage(name, name, "FR", "fr", "newspaper", datetime.now(), delay)
+        SourceCoverage(name, name, "FR", "newspaper", datetime.now(), delay)
         for name, delay in zip("ABCD", delays, strict=False)
     ]
 

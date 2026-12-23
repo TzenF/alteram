@@ -25,6 +25,7 @@ export function eventSummary(overrides: Partial<EventSummary> = {}): EventSummar
   return {
     id: 'e1',
     title: 'Two peacekeepers killed in Syria',
+    title_language: 'en',
     started_at: '2026-12-16T10:00:00Z',
     updated_at: '2026-12-16T14:00:00Z',
     source_count: 3,
@@ -47,7 +48,6 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         source_id: 's1',
         name: 'Al Jazeera',
         country: 'QA',
-        language: 'en',
         media_type: 'broadcaster',
         first_published_at: '2026-12-16T10:00:00Z',
         delay_minutes: 0,
@@ -55,6 +55,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
           {
             id: 'a1',
             title: 'Israeli fire hits UN post',
+            language: 'en',
             url: 'https://aj.test/a1',
             published_at: '2026-12-16T10:00:00Z',
           },
@@ -64,7 +65,6 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
         source_id: 's2',
         name: 'RFI',
         country: 'FR',
-        language: 'fr',
         media_type: 'public_broadcaster',
         first_published_at: '2026-12-16T11:20:00Z',
         delay_minutes: 80,
@@ -72,6 +72,7 @@ export function eventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
           {
             id: 'a2',
             title: 'Deux casques bleus tués',
+            language: 'fr',
             url: 'https://rfi.test/a2',
             published_at: '2026-12-16T11:20:00Z',
           },
@@ -176,6 +177,7 @@ export function savedArticle(overrides: Partial<SavedArticle> = {}): SavedArticl
   return {
     id: 'a2',
     title: 'Deux casques bleus tués',
+    language: 'fr',
     event_id: 'e1',
     source_name: 'RFI',
     country: 'FR',
@@ -194,6 +196,7 @@ export function welcome(overrides: Partial<Welcome> = {}): Welcome {
   return {
     story: {
       title: 'EU fines TikTok',
+      title_language: 'en',
       main_category: 'economy',
       source_count: 2,
       expected_count: 4,
@@ -218,8 +221,13 @@ export function recommendations(overrides: Partial<Recommendations> = {}): Recom
       {
         event_id: 'e1',
         main_category: 'world',
-        read: { title: 'Deux casques bleus tués', source_name: 'RFI' },
-        other: { id: 'a7', title: 'Israeli forces fire by mistake', source_name: 'Fox News' },
+        read: { title: 'Deux casques bleus tués', language: 'fr', source_name: 'RFI' },
+        other: {
+          id: 'a7',
+          title: 'Israeli forces fire by mistake',
+          language: 'en',
+          source_name: 'Fox News',
+        },
       },
     ],
     blind_spots: [
@@ -238,7 +246,7 @@ export function recommendations(overrides: Partial<Recommendations> = {}): Recom
         stories: [
           {
             event: eventSummary({ id: 'e8' }),
-            article: { id: 'a8', title: 'Syria: UN outraged', source_name: 'DW' },
+            article: { id: 'a8', title: 'Syria: UN outraged', language: 'en', source_name: 'DW' },
           },
         ],
       },
@@ -259,6 +267,6 @@ export function closeOutlet(name = 'NPR'): MissingSource {
   return {
     ...eventDetail().missing_sources[0],
     name,
-    close_story: { event_id: 'e7', title: 'UN demands an inquiry' },
+    close_story: { event_id: 'e7', title: 'UN demands an inquiry', language: 'en' },
   };
 }

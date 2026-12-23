@@ -87,13 +87,21 @@
           @for (item of read(); track item.id) {
             <li data-testid="read-item">
               @if (item.kind === 'events') {
-                <a class="read-title" [routerLink]="['/events', item.id]">{{
-                  item.title | headline
-                }}</a>
+                <a
+                  class="read-title"
+                  [routerLink]="['/events', item.id]"
+                  [attr.lang]="item.title_language"
+                  >{{ item.title | headline }}</a
+                >
               } @else {
-                <a class="read-title" [href]="openUrl(item.id)" target="_blank" rel="noopener">{{
-                  item.title | headline
-                }}</a>
+                <a
+                  class="read-title"
+                  [attr.lang]="item.language"
+                  [href]="openUrl(item.id)"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ item.title | headline }}</a
+                >
               }
               <div class="actions">
                 <button

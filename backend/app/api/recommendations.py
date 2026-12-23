@@ -91,8 +91,10 @@ def get_recommendations(conn: Conn, reader: CurrentReader) -> Recommendations:
             OtherSide(
                 event_id=row["event_id"],
                 main_category=row["main_category"],
-                read=ReadArticle(title=row["read_title"], source_name=row["read_source"]),
-                other=SuggestedArticle(id=row["id"], title=row["title"], source_name=row["source_name"]),
+                read=ReadArticle(
+                    title=row["read_title"], language=row["read_language"], source_name=row["read_source"]
+                ),
+                other=SuggestedArticle(**{k: row[k] for k in SuggestedArticle.model_fields}),
             )
             for row in other_sides(repo.other_outlets(conn, reader.id, READ_SINCE, PERIOD), OTHER_SIDES)
         ],

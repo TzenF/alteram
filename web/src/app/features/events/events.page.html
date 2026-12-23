@@ -29,7 +29,11 @@
           data-testid="lead"
         >
           <div class="covered">
-            <h1 class="headline" [class.long]="event.title.length > 80">
+            <h1
+              class="headline"
+              [class.long]="event.title.length > 80"
+              [attr.lang]="event.title_language"
+            >
               <a class="link" [routerLink]="['/events', event.id]" data-testid="lead-link">{{
                 event.title | headline
               }}</a>

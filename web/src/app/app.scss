@@ -1,6 +1,27 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
+// Only seen when reached with the keyboard: it is the first stop of every page.
+.skip {
+  position: absolute;
+  z-index: 1;
+  padding: t.$space-3 t.$gutter;
+  border: 0;
+  background: t.$color-ink;
+  color: t.$color-paper;
+  font: inherit;
+  font-weight: t.$weight-bold;
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
+// It takes the focus when the page changes, but is not a control: no ring.
+main:focus {
+  outline: none;
+}
+
 .masthead {
   display: flex;
   flex-wrap: wrap;

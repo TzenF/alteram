@@ -53,6 +53,10 @@ Two indicators need more than the view and are only computed for one event (even
 23/12/2026: **who was first** (`first_sources`, `domain/coverage.py`; the view still has a `first_source` column, no longer
 read) and the **close story** of each absent outlet (`missing_sources`, `adapters/events.py`: 0.03 s per event, 0.07 s at worst on 40).
 
+**Languages** (migration 012, 23/12/2026): every title the API returns comes with its language (`language` for an article,
+`title_language` for an event, from the SQL function `event_title_language`). It is the language of the feed that listed the
+article, not one detected from the text.
+
 Categories (migration 004, 17/12/2026): the view `event_overview` adds to `event_summary` an event's
 `categories` (SQL function `event_categories`, a weighted vote of the feeds that listed it) and its
 `expected_count` (SQL function `expected_sources`, **the only place where the "who doesn't" rule is written**).
@@ -152,7 +156,7 @@ Like Mixin: a frozen copy of the data, committed, read by the front built in dem
 Ollama online. Address: https://tzenf.github.io/alteram/.
 
 - **Data**: `make export-demo` (`app/commands/export_demo.py`) calls the API's own route functions and writes their
-  answers to `web/demo/` (about 215 files, 1.8 MB): the event list, completed with the top 15 stories of each category,
+  answers to `web/demo/` (about 280 files, 3.3 MB on 23/12/2026): the event list, completed with the top 15 stories of each category,
   every event's detail, the sources, the bubble, the recommendations, the saved items and the welcome page. Titles and links only, no
   excerpt. Each refresh adds about 0.4 MB to the repository: refresh it now and then, not every day.
 - **The author's readings never leave**: the reader is made up (`SAMPLE_READINGS`, and no sport). `adapters/sample_reader.py` hides
@@ -167,6 +171,9 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
 - **Publication**: `.github/workflows/pages.yml`, on every push to `main`. GitHub Pages has no router: each page has
   its own copy of `index.html`; a direct link to an event goes through `404.html` (right page, status 404).
 - `make build-demo` builds it locally in `web/dist/demo/browser`, to be served under `/alteram/`.
+- **Addresses** (23/12/2026): GitHub Pages has no router, so `web/tools/demo-pages.mjs` writes one file per page and per event.
+  Those of the events carry their headline as title and link preview, since what draws a preview does not run the application.
+  The description and the image (`web/public/preview.jpg`, cut from the README's screenshot) are the same everywhere.
 
 ## Technical choices
 

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { EventDetail } from '../../core/api/models';
 import { CATEGORIES, closeOutlet, eventDetail } from '../../testing';
@@ -33,6 +34,14 @@ describe('EventPage', () => {
     Array.from(page.querySelectorAll(`[data-testid="${testid}"]`)).map((el) =>
       el.textContent?.replace(/\s+/g, ' ').trim(),
     );
+
+  it('names the tab after the headline, and says the language of each title', () => {
+    const page = open({ title: 'Deux casques bleus tués', title_language: 'fr' });
+    expect(TestBed.inject(Title).getTitle()).toBe('Deux casques bleus tués – Alteram');
+    expect(page.querySelector('h1')?.getAttribute('lang')).toBe('fr');
+    const links = Array.from(page.querySelectorAll('[data-testid="article-link"]'));
+    expect(links.map((a) => a.getAttribute('lang'))).toEqual(['en', 'fr']);
+  });
 
   it('cuts the event at its true coverage and names who had nothing', () => {
     const page = open({ source_count: 3, expected_count: 5, main_category: 'tech' });

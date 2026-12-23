@@ -1,3 +1,6 @@
+<button type="button" class="skip" (click)="content.focus()" data-testid="skip">
+  Skip to the content
+</button>
 <header class="masthead">
   <a routerLink="/" class="name" data-testid="masthead">Alteram</a>
   @if (session.me(); as me) {
@@ -29,6 +32,6 @@
     <a href="https://github.com/TzenF/alteram">How it works and the code, on GitHub</a>
   </p>
 }
-<main>
+<main #content tabindex="-1">
   <router-outlet />
 </main>

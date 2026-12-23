@@ -39,9 +39,15 @@ describe('CoverageStory', () => {
   });
 
   it('can be told, and opened, by the article of one of its outlets', () => {
-    const story = render('world', { id: 'a8', title: 'UN outraged', source_name: 'DW' });
+    const story = render('world', {
+      id: 'a8',
+      title: 'L’ONU indignée',
+      language: 'fr',
+      source_name: 'DW',
+    });
     expect(story.getAttribute('href')).toBe('/api/articles/a8/open');
-    expect(story.querySelector('h3')?.textContent).toBe('UN outraged');
+    expect(story.querySelector('h3')?.textContent?.trim()).toBe('L’ONU indignée');
+    expect(story.querySelector('h3')?.getAttribute('lang')).toBe('fr');
     expect(story.querySelector('.meta')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'DW 3 of 5 outlets',
     );

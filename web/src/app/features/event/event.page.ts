@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { startWith, switchMap } from 'rxjs';
 import { AlteramApi } from '../../core/api/alteram-api';
@@ -23,6 +24,7 @@ import { OutletHeadline } from './outlet-headline/outlet-headline';
 })
 export class EventPage {
   private readonly api = inject(AlteramApi);
+  private readonly tab = inject(Title);
   protected readonly categories = inject(Categories);
 
   /** The event id, from the route. */
@@ -60,6 +62,16 @@ export class EventPage {
     const event = this.detail();
     return event ? countryCoverage(event) : null;
   });
+
+  constructor() {
+    // The route can only say "Event": tabs, history and bookmarks need the headline.
+    effect(() => {
+      const event = this.detail();
+      if (event) {
+        this.tab.setTitle(`${event.title} – Alteram`);
+      }
+    });
+  }
 
   protected readonly coverage = coverage;
   protected readonly absences = absences;

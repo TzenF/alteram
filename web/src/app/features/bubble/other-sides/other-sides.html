@@ -14,7 +14,7 @@
         <div class="read">
           <p class="lead">You read it in</p>
           <h3 class="outlet">{{ side.read.source_name }}</h3>
-          <p class="title">{{ side.read.title | headline }}</p>
+          <p class="title" [attr.lang]="side.read.language">{{ side.read.title | headline }}</p>
         </div>
         <div class="other">
           <p class="lead">You have not opened</p>
@@ -22,6 +22,7 @@
           <a
             class="title"
             [href]="openUrl(side.other.id)"
+            [attr.lang]="side.other.language"
             target="_blank"
             rel="noopener"
             data-testid="article-link"

@@ -11,7 +11,9 @@
     @if (detail(); as ev) {
       @let cover = coverage(ev);
       <header class="top">
-        <h1 class="headline" data-testid="title">{{ ev.title | headline }}</h1>
+        <h1 class="headline" [attr.lang]="ev.title_language" data-testid="title">
+          {{ ev.title | headline }}
+        </h1>
         <div>
           <p class="summary" data-testid="summary">
             {{ ev.source_count }} of your {{ cover.expected }} outlets ran it, in
@@ -86,9 +88,11 @@
                 @for (outlet of absent.close; track outlet.name) {
                   <li data-testid="close-story">
                     <b>{{ outlet.name }}</b>&ngsp;
-                    <a [routerLink]="['/events', outlet.close_story.event_id]">{{
-                      outlet.close_story.title | headline
-                    }}</a>
+                    <a
+                      [routerLink]="['/events', outlet.close_story.event_id]"
+                      [attr.lang]="outlet.close_story.language"
+                      >{{ outlet.close_story.title | headline }}</a
+                    >
                   </li>
                 }
               </ul>

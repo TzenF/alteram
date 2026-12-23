@@ -12,7 +12,6 @@ class SourceCoverage:
     source_id: Any
     name: str
     country: str
-    language: str
     media_type: str
     first_published_at: datetime
     delay_minutes: int
@@ -30,7 +29,6 @@ def coverage_by_source(articles: list[dict], started_at: datetime) -> list[Sourc
                 source_id=article["source_id"],
                 name=article["source_name"],
                 country=article["country"],
-                language=article["language"],
                 media_type=article["media_type"],
                 first_published_at=article["published_at"],
                 delay_minutes=int(delay.total_seconds() // 60),

@@ -117,7 +117,11 @@ def test_the_other_side_of_a_story_read_is_an_outlet_never_opened(client, other,
     assert client.get(URL).json()["other_sides"] == []
     read(world, client, "Syrie : deux casques bleus tués")
     side = client.get(URL).json()["other_sides"][0]
-    assert side["read"] == {"title": "Syrie : deux casques bleus tués", "source_name": "rfi"}
+    assert side["read"] == {
+        "title": "Syrie : deux casques bleus tués",
+        "language": "fr",
+        "source_name": "rfi",
+    }
     assert side["other"]["source_name"] in ("bbc", "nyt")
     # Opening the suggestion makes its outlet known: the next one takes its place, until none is left.
     read(world, client, side["other"]["title"])

@@ -61,6 +61,10 @@ podcasts, quizzes and live pages, and some are stories the grouping failed to me
 - Patterns come from `web/src/styles/_mixins.scss` (`@use 'mixins' as m;`). A pattern used by two components
   becomes a mixin there, with a `///` comment.
 - Colours are CSS variables (`--color-…` in `styles.scss`), so a theme can change without touching components.
+- **Languages**: the page is in English, so each headline shown carries `[attr.lang]`, or a screen reader reads French with an
+  English voice. A label that quotes a headline ("Read later: …") cannot: an attribute has only one language.
+- **Keyboard**: the first stop of every page is "Skip to the content", and the focus moves to `main` when the page changes
+  (`app.ts`), not when a filter does.
 - Base elements (links, focus ring, reduced motion) are styled once in `styles.scss`; components do not add their
   own `prefers-reduced-motion` rule.
 - **4 kB of style per component at most** (build budget).

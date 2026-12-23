@@ -222,6 +222,7 @@ export class DemoApi extends AlteramApi {
         this.seenArticles.set(article.id, {
           id: article.id,
           title: article.title,
+          language: article.language,
           event_id: event.id,
           source_name: source.name,
           country: source.country,

@@ -28,6 +28,7 @@ def get_welcome(conn: Conn) -> Welcome:
         headlines = two_headlines(event_repo.event_articles(conn, event["id"]))
         story = WelcomeStory(
             title=event["title"],
+            title_language=event["title_language"],
             main_category=event["main_category"],
             source_count=event["source_count"],
             expected_count=event["expected_count"],

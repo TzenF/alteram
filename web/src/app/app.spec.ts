@@ -1,6 +1,6 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { DEMO } from './core/demo';
 import { Session } from './core/session';
@@ -32,6 +32,31 @@ describe('App', () => {
     get('sign-out')!.click();
     expect(signOut).toHaveBeenCalledOnce();
     expect(get('demo')).toBeNull();
+  });
+
+  it('moves the focus to the content when the page changes, not when a filter does', async () => {
+    @Component({ template: '' })
+    class Page {}
+    const { page, get } = await render(
+      signedIn(),
+      provideRouter([
+        { path: '', component: Page },
+        { path: 'later', component: Page },
+      ]),
+    );
+    document.body.append(page);
+    const main = page.querySelector('main');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    expect(document.activeElement).not.toBe(main);
+    get('masthead')!.focus();
+    await router.navigateByUrl('/?category=tech');
+    expect(document.activeElement).toBe(get('masthead'));
+    await router.navigateByUrl('/later');
+    expect(document.activeElement).toBe(main);
+    get('masthead')!.focus();
+    get('skip')!.click();
+    expect(document.activeElement).toBe(main);
   });
 
   it('shows visitors a way in, and no navigation', async () => {

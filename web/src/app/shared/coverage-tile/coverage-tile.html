@@ -6,7 +6,7 @@
   data-testid="coverage-tile"
 >
   <div class="covered">
-    <h2 class="headline">
+    <h2 class="headline" [attr.lang]="event().title_language">
       <a class="link" [routerLink]="['/events', event().id]" data-testid="tile-link">{{
         event().title | headline
       }}</a>

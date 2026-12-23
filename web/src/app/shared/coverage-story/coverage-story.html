@@ -1,6 +1,8 @@
 <ng-template #story>
   <span class="bar" aria-hidden="true"></span>
-  <h3 class="headline">{{ article()?.title ?? event().title | headline }}</h3>
+  <h3 class="headline" [attr.lang]="article()?.language ?? event().title_language">
+    {{ article()?.title ?? event().title | headline }}
+  </h3>
   <p class="meta">
     @if (article(); as a) {
       <b class="outlet">{{ a.source_name }}</b>

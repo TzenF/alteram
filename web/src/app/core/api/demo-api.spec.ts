@@ -37,7 +37,6 @@ describe('DemoApi', () => {
         source_id: 's1',
         name: 'RFI',
         country: 'FR',
-        language: 'fr',
         media_type: 'public_broadcaster',
         first_published_at: '2026-12-18T09:00:00Z',
         delay_minutes: 0,
@@ -45,6 +44,7 @@ describe('DemoApi', () => {
           {
             id: 'a1',
             title: 'Syrie',
+            language: 'fr',
             url: 'https://rfi.test/syrie',
             published_at: '2026-12-18T09:00:00Z',
           },

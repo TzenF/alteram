@@ -8,7 +8,8 @@ import psycopg
 
 _SUMMARY_COLUMNS = """
     id, title, started_at, updated_at, source_count, article_count, countries, languages,
-    categories, event_main_category(id) AS main_category, expected_count
+    categories, event_main_category(id) AS main_category, expected_count,
+    event_title_language(id) AS title_language
 """
 
 
@@ -75,9 +76,9 @@ def event_articles(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
     """Return an event's articles with their source, earliest first."""
     return conn.execute(
         """
-        SELECT a.id, a.title, a.url, article_time(a.published_at, a.first_seen_at) AS published_at,
-               s.id AS source_id, s.name AS source_name, s.country::text AS country, s.language,
-               s.media_type
+        SELECT a.id, a.title, a.url, a.language,
+               article_time(a.published_at, a.first_seen_at) AS published_at,
+               s.id AS source_id, s.name AS source_name, s.country::text AS country, s.media_type
           FROM article a JOIN source s ON s.id = a.source_id
          WHERE a.event_id = %(id)s::uuid
          ORDER BY published_at, a.id
@@ -130,7 +131,8 @@ def missing_sources(
           JOIN source s ON s.id = x.source_id
           JOIN event e ON e.id = %(id)s::uuid
           LEFT JOIN LATERAL (
-                SELECT json_build_object('event_id', a.event_id, 'title', a.title) AS story
+                SELECT json_build_object('event_id', a.event_id, 'title', a.title,
+                                         'language', a.language) AS story
                   FROM article a
                   JOIN article_embedding ae ON ae.article_id = a.id AND ae.model = e.model
                  WHERE a.source_id = s.id AND a.event_id IS NOT NULL

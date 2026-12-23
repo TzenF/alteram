@@ -1,6 +1,7 @@
 <a
   class="title"
   [href]="openUrl(first().id)"
+  [attr.lang]="first().language"
   target="_blank"
   rel="noopener"
   data-testid="article-link"
@@ -18,6 +19,7 @@
         <li>
           <a
             [href]="openUrl(article.id)"
+            [attr.lang]="article.language"
             target="_blank"
             rel="noopener"
             data-testid="article-link"

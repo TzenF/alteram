@@ -18,6 +18,7 @@ export interface Welcome {
 /** The story shown to visitors. */
 export interface WelcomeStory {
   title: string;
+  title_language: string;
   main_category: string | null;
   source_count: number;
   expected_count: number;
@@ -30,6 +31,8 @@ export interface WelcomeStory {
 export interface EventSummary {
   id: string;
   title: string;
+  /** The language of the article the title comes from. */
+  title_language: string;
   started_at: string;
   updated_at: string;
   source_count: number;
@@ -56,6 +59,7 @@ export interface EventFilters {
 export interface Article {
   id: string;
   title: string;
+  language: string;
   url: string;
   published_at: string;
 }
@@ -65,7 +69,6 @@ export interface SourceCoverage {
   source_id: string;
   name: string;
   country: string;
-  language: string;
   media_type: string;
   first_published_at: string;
   delay_minutes: number;
@@ -76,6 +79,7 @@ export interface SourceCoverage {
 export interface CloseStory {
   event_id: string;
   title: string;
+  language: string;
 }
 
 /** An outlet expected to cover the event, with no article in it. */
@@ -159,6 +163,7 @@ export interface Bubble {
 export interface SuggestedArticle {
   id: string;
   title: string;
+  language: string;
   source_name: string;
 }
 
@@ -166,7 +171,7 @@ export interface SuggestedArticle {
 export interface OtherSide {
   event_id: string;
   main_category: string | null;
-  read: { title: string; source_name: string };
+  read: Omit<SuggestedArticle, 'id'>;
   other: SuggestedArticle;
 }
 
@@ -211,6 +216,7 @@ export interface SavedEvent extends EventSummary {
 export interface SavedArticle {
   id: string;
   title: string;
+  language: string;
   event_id: string | null;
   source_name: string;
   country: string;
