@@ -25,7 +25,7 @@ class EventFilter:
 def recent_events(
     conn: psycopg.Connection, since: timedelta, min_sources: int, limit: int, where: EventFilter | None = None
 ) -> list[dict]:
-    """Return recent events with at least `min_sources` sources, matching the filter, by coverage."""
+    """Return recent stories (not themes) with at least `min_sources` sources, by coverage."""
     # Country, language and media type keep an event if one of its articles matches them all (the language is
     # the article's, the country and the media type its outlet's).
     where = where or EventFilter()
@@ -34,6 +34,7 @@ def recent_events(
         SELECT {_SUMMARY_COLUMNS}
           FROM event_overview e
          WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= %(min_sources)s
+           AND NOT is_theme(e.id)
            AND (%(category)s::text IS NULL OR %(category)s = ANY(e.categories))
            AND (%(country)s::text IS NULL AND %(language)s::text IS NULL AND %(media_type)s::text IS NULL
                 OR EXISTS (SELECT 1 FROM article a JOIN source s ON s.id = a.source_id
@@ -134,12 +135,13 @@ def missing_sources(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
 def missed_events(
     conn: psycopg.Connection, reader_id: UUID, since: timedelta, min_sources: int, limit: int
 ) -> list[dict]:
-    """Return recent events with at least `min_sources` outlets of which the reader opened no article."""
+    """Return recent stories (not themes) of `min_sources` outlets or more that the reader did not open."""
     return conn.execute(
         f"""
         SELECT {_SUMMARY_COLUMNS}
           FROM event_overview e
          WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= %(min_sources)s
+           AND NOT is_theme(e.id)
            AND NOT EXISTS (SELECT 1 FROM reading r JOIN article a ON a.id = r.article_id
                             WHERE r.reader_id = %(reader)s AND a.event_id = e.id)
          ORDER BY e.source_count DESC, e.updated_at DESC, e.id

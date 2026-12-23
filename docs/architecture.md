@@ -40,6 +40,11 @@ second one stops loose events from becoming catch-alls; it is the inner product 
 only because embeddings have length 1 and the centroid is never normalised. An embedding model whose vectors are not
 of length 1 would break it.
 
+**A theme is not a story** (migration 011, 22/12/2026): "20 best books of 2026" gathers articles on one subject that tell
+different things. In a story, most articles have a **twin**, an article of the event at 0.75 or more; `mark_twins` marks them
+when an article joins. `is_theme` is true from 5 outlets, when at most 40 % of the articles have one. These events are left
+out of the event list, of "Big stories you missed" and of "Hardly read"; their own page still opens.
+
 Coverage indicators are computed **only in the SQL view `event_summary`** (migration 002): counts, countries,
 languages, time span, first publisher, and the title, which is the article **closest to the centroid** (the most
 representative one, 16/12/2026). The API reads it; it never recomputes them in Python.
@@ -168,6 +173,7 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
 | Ollama in Docker | Free, local, nothing installed on the host | Paid embedding API |
 | `bge-m3` embeddings, threshold 0.70, 72 h window | Best FR+EN grouping in the spike (16/12/2026) | `qwen3-embedding:0.6b` (3× faster, half the cross-language links) |
 | Average similarity ≥ 0.60 on top of the threshold | 19 of the 20 largest events correct instead of 16 (18/12/2026, `spikes/README.md`) | Threshold 0.72 alone (loses good links, FR+EN first) |
+| Themes left out by the share of articles with a twin (22/12/2026) | 12 of 15 themes found for 1 story lost of 43; then 6 of 6 for 2 of 26 on events not seen before (`spikes/README.md`) | Average similarity under 0.60 (1 theme of 15; higher, it hides real stories such as a budget or a 10-year plan) |
 | Angular | Known; one novelty per project | Svelte, React |
 | PostgreSQL as the work queue, one worker | No extra service; grouping is sequential anyway | Redis + arq (arq is maintenance-only, checked 16/12/2026) |
 

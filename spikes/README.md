@@ -72,6 +72,27 @@ The 20 events with the most outlets among those active over four days (1,100 hea
   under 0.60 because the condition is checked when an article joins, not afterwards.
 - **Limit**: some of these events began on the days the thresholds were chosen on.
 
+### Themes shown as stories (22/12/2026)
+
+**Question:** can the lists leave out the events that are a subject ("20 best books of 2026"), not a story?
+
+The 68 loosest events of 5 outlets or more (average similarity under 0.68, of 369) were read by the AI assistant, 10 headlines
+each, in random order, without their similarity: 15 themes, 43 stories, 10 mixed.
+
+| Rule | Themes found | Stories lost |
+|---|---|---|
+| Average similarity under 0.60 (first idea) | 1 of 15 | 0 of 43 |
+| Average similarity under 0.65 | 10 of 15 | 9 of 43 |
+| **At most 40 % of the articles have a twin (similarity ≥ 0.75)** | **12 of 15** | **1 of 43** |
+
+- **Checked on 35 other events**, never read before, flagged and not flagged mixed together: 6 themes of 6 found, 2 stories of
+  26 lost. Both have 4 outlets, and the rule only applies from 5.
+- **In use**: 14 of 369 events are left out. One is wrong (Google's new models, 6 articles).
+- **Limits**: same judge as before, the AI assistant, and it had seen the similarity of the 48 loosest events, with their title,
+  before reading them. The rule finds events that are *all* theme. A real story that swallowed others stays in the lists:
+  the Christmas films (154 articles), the G20 with Ukraine (57). None of the 40 cards of [`grouping/`](grouping/README.md) falls
+  in a theme, so they say nothing about this rule.
+
 ## Wire copies, other signals (17/12/2026): dropped
 
 Measured on 6,906 articles and one fetch of the 183 feeds (5,369 entries), to decide F5.

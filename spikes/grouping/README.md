@@ -1,24 +1,32 @@
 # Quality of the grouping: a measure anyone can repeat
 
-> Status (22/12/2026): first measure, on the period kept for choosing thresholds. **The judge is the AI assistant that also
+> Status (22/12/2026): first measure, on both periods. **The judge is the AI assistant that also
 > wrote the grouping rule**, checked by the author on 2 cards only. A first idea of the quality, not a proof.
 
-## Results (17 to 19 December, 20 cards)
+## Results (20 cards per period)
 
-| | Precision | Recall | F1 | 95 % interval of F1 |
+| 20 to 22 December (last check) | Precision | Recall | F1 | 95 % interval of F1 |
+|---|---|---|---|---|
+| All articles | 97 % | 92 % | 95 % | 90 to 98 % |
+| Events with 5 outlets or more | 92 % | 88 % | **90 %** | 84 to 95 % |
+| Smaller events | 100 % | 94 % | 97 % | 90 to 100 % |
+
+| 17 to 19 December | Precision | Recall | F1 | 95 % interval of F1 |
 |---|---|---|---|---|
 | All articles | 90 % | 83 % | 86 % | 75 to 94 % |
 | Events with 5 outlets or more | 74 % | 69 % | **72 %** | 55 to 85 % |
 | Smaller events | 97 % | 89 % | 93 % | 78 to 100 % |
 
-- **Big events are the weak side.** Three of the 12 cards fall in a catch-all: the Christmas films (154 articles, two cards)
+- **The two periods disagree on big events** (72 % and 90 %) with the same rule: 12 cards are few, and one catch-all changes
+  everything. Quote both.
+- **Big events are the weak side.** From 17 to 19 December, three of the 12 cards fall in a catch-all: the Christmas films (154 articles, two cards)
   and Russia, Ukraine and the G20 (57 articles).
-- **These catch-alls stand apart**: the articles of those events have an average similarity of 0.628 and 0.646; the other events
-  start at 0.692. A limit between the two is worth trying, but it rests on two events.
+- **Average similarity does not tell them apart**, although these cards suggested it (0.628 and 0.646, the others from 0.692):
+  reading 68 events showed real stories in between ([`../README.md`](../README.md), "Themes shown as stories").
 - **Follow-ups are split**: the King's answer to the plan to abolish the Lords is not with the plan itself (61 articles).
 - **Author and assistant** gave the same answer for 10 of 13 pairs. Two of the three gaps are round-ups that the assistant
   left out and the author counted as the same story.
-- The period kept for the last check (20 to 22 December) is judged, but **its scores have not been looked at**.
+- The last check was opened once, after the rule for themes. That rule changes the lists, not the grouping: same scores.
 
 ## What "the same story" means (decided by the author, 22/12/2026)
 

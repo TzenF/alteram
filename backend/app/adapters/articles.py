@@ -99,7 +99,7 @@ def attach_to_event(
     cohesion: float,
     window: timedelta,
 ) -> UUID:
-    """Attach the article to an existing or new event with the SQL grouping rule; return the event id."""
+    """Attach the article to an event, existing or new, and mark its twins there; return the event id."""
     row = conn.execute(
         """
         SELECT attach_to_event(
@@ -108,4 +108,5 @@ def attach_to_event(
         """,
         {"id": article_id, "model": model, "threshold": threshold, "cohesion": cohesion, "window": window},
     ).fetchone()
+    conn.execute("SELECT mark_twins(%(id)s::uuid, %(model)s)", {"id": article_id, "model": model})
     return row["event_id"]

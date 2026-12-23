@@ -72,11 +72,13 @@ most of the documentation. The commits are co-signed accordingly.
   real articles before a rule is chosen, and reviews by a separate agent that did not write the code.
 - **Two mistakes caught that way**:
   - *Catch-all events.* The first grouping rule put 34 articles about AI in one "story". Reading the 20 largest events showed
-    it, and a second condition was added. It is not solved: at the last reading, 16 of the 20 were right.
+    it, and a second condition was added. At the last reading, 16 of the 20 were right. Events that are a subject and not
+    a story are now left out of the lists; a real story that swallowed others still is not caught.
   - *One broken link could stop everything.* A review found that a single malformed feed entry would block the whole
     ingestion. It was reproduced in a test, then fixed, before it happened for real.
-- **A known weakness**: on 20 articles drawn at random, the grouping scores 86 % (B-cubed F1), but 72 % on the big events of
-  the front page. And the judge was the assistant itself, checked by the author on 2 cards: a first idea, not a proof
+- **A known weakness**: on two sets of 20 articles drawn at random, the grouping scores 86 % and 95 % (B-cubed F1), but
+  72 % and 90 % on the big events of the front page. And the judge was the assistant itself, checked by the author on 2
+  cards: a first idea, not a proof
   ([method, intervals and limits](spikes/grouping/README.md)).
 
 ## Run it

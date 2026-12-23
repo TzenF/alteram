@@ -78,7 +78,7 @@ Priority: **V1** = needed for the first usable version; **V2** = next; **Later**
 | F1 | Follow a hand-picked list of outlets (country, media type, optional leaning), each with one or more RSS/Atom feeds (front page or sections); each feed has a language and one or more categories (§ 5) | V1 | done (categories: 17/12/2026) |
 | F2 | Fetch each feed every 15 minutes with a conditional GET; record errors per source without stopping the others | V1 | done |
 | F3 | Store each article once (canonical URL), with title, short excerpt (≤ 300 characters), publication and first-seen dates | V1 | done |
-| F4 | Embed each article (multilingual model) and attach it to an event: similarity ≥ 0.70 with the event's centroid **and** ≥ 0.60 on average with its articles, 72 h window | V1 | done (second condition: 18/12/2026, see `spikes/README.md`) |
+| F4 | Embed each article (multilingual model) and attach it to an event: similarity ≥ 0.70 with the event's centroid **and** ≥ 0.60 on average with its articles, 72 h window | V1 | done (second condition: 18/12/2026; events that are a theme and not a story left out of the lists: 22/12/2026, see `spikes/README.md`) |
 | F5 | Detect wire copies (same agency story republished) so they do not inflate source counts | dropped (17/12/2026): signals too rare and noisy, see `spikes/README.md` |
 | F6 | Add GDELT, then Bluesky, then Hacker News as sources | Later | — |
 | F20 | Give each event categories from the feeds that listed it (weighted vote, § 5), and filter the event list by category | V1 | done (17/12/2026) |

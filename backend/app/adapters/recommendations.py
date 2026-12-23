@@ -55,6 +55,7 @@ def unread_stories(conn: psycopg.Connection, reader_id: UUID, since: timedelta) 
         SELECT e.id, event_main_category(e.id) AS main_category
           FROM event_summary e
          WHERE e.last_seen_at >= now() - %(since)s AND e.source_count >= 2
+           AND NOT is_theme(e.id)
            AND NOT EXISTS (SELECT 1 FROM reading r JOIN article a ON a.id = r.article_id
                             WHERE r.reader_id = %(reader)s AND a.event_id = e.id)
          ORDER BY e.source_count DESC, e.updated_at DESC, e.id
