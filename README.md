@@ -15,7 +15,7 @@ an AI assistant writes the code: see [How it was built](#how-it-was-built).
 
 ## What it does today
 
-- Follows 139 outlets through 224 RSS feeds (front pages and sections, French and English, 31 countries), fetched
+- Follows 138 outlets through 223 RSS feeds (front pages and sections, French and English, 31 countries), fetched
   every 15 minutes, politely.
 - Sorts feeds into 16 categories, from world news and politics to tech, science, music, film & TV, books, video
   games and sport, so the list can be read by topic.
@@ -54,7 +54,7 @@ flowchart LR
 
 ## Limits, on purpose and not
 
-- Only legitimate sources (RSS, open APIs): no scraping. Two outlets were removed because they refuse automated
+- Only legitimate sources (RSS, open APIs): no scraping. Three outlets were removed because they refuse automated
   readers.
 - No full article text is stored: titles, links and short excerpts only.
 - "Who doesn't" is only as good as the feeds: a front-page feed does not list everything an outlet publishes, so

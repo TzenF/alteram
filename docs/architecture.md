@@ -212,6 +212,6 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
   replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it on
   the Sources page. **After a change made on the Sources page, run `make export-sources` before `make sources`**:
   otherwise the older CSV puts the previous categories back (a feed deactivated in the interface stays inactive:
-  `make sources` does not touch `active`). Removed: Le Point (403) and Les Echos (503), which refuse automated readers; checked and left out on
+  `make sources` does not touch `active`). Removed: Le Point (403), Les Echos (503) and Reporterre (403 since 22/12/2026, removed on the 23rd), which refuse automated readers; checked and left out on
   17/12/2026: dead feeds (Inrocks, Première, ActuaLitté, Public Sénat, heise, Korii, RMC Sport, NYT Sports) and
   deal-heavy ones (Les Numériques, Frandroid, Engadget, Journal du Geek). The Independent answers 429 to bursts.

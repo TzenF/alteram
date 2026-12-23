@@ -204,8 +204,8 @@ bars: they repeat the country, or rest on labels that are still rough.
 
 - **Copyright:** never store or republish full article text; titles, links, short excerpts and derived data only.
   The demo snapshot follows the same rule.
-- **Legitimate sources only:** RSS/Atom and open APIs; no scraping behind logins or anti-bot protections (Le Point
-  and Les Echos removed for this reason).
+- **Legitimate sources only:** RSS/Atom and open APIs; no scraping behind logins or anti-bot protections (Le Point,
+  Les Echos and Reporterre removed for this reason).
 - **Host awake:** ingestion only runs while the Mac is on; a feed only keeps its latest items, so a long sleep can
   lose articles. Accepted for V1.
 - **Time:** one person, 15–20 h a week.
