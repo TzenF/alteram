@@ -3,8 +3,10 @@ COMPOSE := docker compose
 # Options for `docker compose exec`; in CI: EXEC_FLAGS="-T".
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
+# Database that `make migrate` updates.
+DB ?= alteram
 
-.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo reset-password models reset-db measure-test grouping-sample grouping-label grouping-score random-reader
+.PHONY: up down logs test test-back test-front build-front build-demo lint format psql sources export-sources export-demo reset-password models reset-db upgrade migrate lint-front check-demo check-demo-data measure-test grouping-sample grouping-label grouping-score random-reader
 
 up:          ## Build and start everything (database, Ollama, API, worker)
 	$(COMPOSE) up --build -d
@@ -36,6 +38,27 @@ lint:        ## Check style and docstrings
 
 format:      ## Format the backend code
 	$(EXEC) api sh -c "ruff check --fix . && ruff format ."
+
+lint-front:  ## Check the style of the front (Prettier)
+	$(EXEC) web npx prettier --check src tools
+
+check-demo:  ## Check the online demo once built: every file and every event its pages lead to is there
+	$(EXEC) web node tools/check-demo.mjs dist/demo/browser
+
+check-demo-data: ## Check that web/demo has the format of today's API (if not: make export-demo)
+	$(COMPOSE) run --rm --no-deps -T -v "$(CURDIR)/web/demo:/demo:ro" api python -m app.commands.check_demo /demo
+
+# Written to a temporary file first: a failed download must not leave the list empty.
+upgrade:     ## Take the latest versions of the backend's packages (backend/constraints.txt), then rebuild and test
+	docker run --rm -v "$(CURDIR)/backend/pyproject.toml:/src/pyproject.toml:ro" python:3.12-slim sh -c "\
+		cp /src/pyproject.toml /tmp && mkdir /tmp/app && pip install -q --root-user-action=ignore '/tmp[dev]' && \
+		pip freeze --exclude alteram" > backend/constraints.txt.tmp
+	{ grep '^#' backend/constraints.txt; cat backend/constraints.txt.tmp; } > backend/constraints.txt.new
+	rm backend/constraints.txt.tmp && mv backend/constraints.txt.new backend/constraints.txt
+
+# One transaction: applied whole or not at all, and nobody sees an older version of a function in between.
+migrate:     ## Apply every migration to the dev database (they can be applied again)
+	cat db/migrations/*.sql | $(COMPOSE) exec -T db psql -q -v ON_ERROR_STOP=1 --single-transaction -U alteram -d $(DB)
 
 psql:        ## Open a SQL shell on the dev database
 	$(EXEC) db psql -U alteram -d alteram

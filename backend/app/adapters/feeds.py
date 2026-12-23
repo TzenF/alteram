@@ -21,6 +21,8 @@ class FetchResult:
     etag: str | None = None
     last_modified: str | None = None
     error: str | None = None
+    # The outlet never answered: the network's fault, or a passing one. A refusal (403, 429) is an answer.
+    unreachable: bool = False
 
 
 def _entry_date(entry: feedparser.FeedParserDict) -> datetime | None:
@@ -58,7 +60,8 @@ def parse_feed(content: bytes) -> list[ParsedArticle]:
 def _failure(error: Exception) -> FetchResult:
     """Return the outcome of a failed fetch, with the error on one short line."""
     first_line = str(error).splitlines()[0] if str(error) else ""
-    return FetchResult(error=f"{type(error).__name__}: {first_line}"[:500])
+    text = f"{type(error).__name__}: {first_line}"[:500]
+    return FetchResult(error=text, unreachable=isinstance(error, httpx.TransportError))
 
 
 async def fetch_feed(

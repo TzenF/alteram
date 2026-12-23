@@ -43,7 +43,8 @@ in French.)
 make up        # build and start everything; front http://localhost:4201, API http://127.0.0.1:8001/docs
 make test      # back (pytest, separate alteram_test database) + front (Vitest); or test-back, test-front
 make build-front  # production build of the front (checks budgets: 4 kB of style per component)
-make lint      # ruff check + format check (docstrings included); make format fixes
+make lint      # ruff check + format check (docstrings included); make format fixes; make lint-front (Prettier)
+make migrate   # apply every migration to the dev database (back it up first)
 make sources   # load/update outlets, feeds and categories from db/seeds/feeds.csv
 make export-sources  # rewrite feeds.csv from the database, after changes made in the interface
 make logs | make down | make psql

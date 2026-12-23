@@ -5,6 +5,7 @@ import psycopg
 import pytest
 
 from app.commands import export_demo
+from app.commands.check_demo import problems
 from app.commands.export_demo import build, write
 
 
@@ -75,3 +76,17 @@ def test_a_new_copy_replaces_the_previous_one(world, sample, tmp_path: Path):
     write(files, tmp_path)
     assert not (tmp_path / "events" / "old.json").exists()
     assert not any("excerpt" in path.read_text() for path in tmp_path.rglob("*.json"))
+
+
+def test_a_copy_older_than_the_api_is_refused(world, sample, tmp_path: Path):
+    write(build(world), tmp_path)
+    assert list(problems(tmp_path)) == []
+    file = next((tmp_path / "events").glob("*.json"))
+    event = json.loads(file.read_text())
+    del event["title_language"]
+    file.write_text(json.dumps(event))
+    (tmp_path / "welcome.json").unlink()
+    assert list(problems(tmp_path)) == [
+        "welcome.json: missing",
+        f"events/{file.name}: title_language: Field required",
+    ]

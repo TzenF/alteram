@@ -10,11 +10,15 @@ import psycopg
 
 from app.adapters import articles as article_repo
 from app.adapters import sources as source_repo
-from app.adapters.feeds import fetch_feed
+from app.adapters.feeds import FetchResult, fetch_feed
 from app.config import settings
 from app.domain.article import embedding_text
 
 log = logging.getLogger(__name__)
+
+# How long the network has to come back before the feeds that did not answer are asked again, once. Most
+# failures come from the host waking up: 15.5 % of the feeds then, 2.5 % otherwise (docs/architecture.md).
+RETRY_PAUSE_SECONDS = 30
 
 Embedder = Callable[[list[str]], list[list[float]]]
 
@@ -29,10 +33,28 @@ class FetchSummary:
     new_articles: int = 0
 
 
+async def _fetch_all(client: httpx.AsyncClient, feeds: list[source_repo.Feed]) -> list[FetchResult]:
+    """Fetch these feeds together."""
+    return await asyncio.gather(*(fetch_feed(client, f.url, f.etag, f.last_modified) for f in feeds))
+
+
+async def _fetch_twice(client: httpx.AsyncClient, feeds: list[source_repo.Feed]) -> list[FetchResult]:
+    """Fetch these feeds, then once more those that did not answer."""
+    results = await _fetch_all(client, feeds)
+    silent = [i for i, result in enumerate(results) if result.unreachable]
+    if silent:
+        await asyncio.sleep(RETRY_PAUSE_SECONDS)
+        for i, result in zip(silent, await _fetch_all(client, [feeds[i] for i in silent]), strict=True):
+            results[i] = result
+        back = sum(not results[i].unreachable for i in silent)
+        log.info("second try: %d of %d feeds answered", back, len(silent))
+    return results
+
+
 async def fetch_due_feeds(conn: psycopg.Connection, client: httpx.AsyncClient) -> FetchSummary:
     """Fetch every due feed concurrently, store new articles and each feed's fetch state."""
     due = source_repo.due_feeds(conn, settings.fetch_interval)
-    results = await asyncio.gather(*(fetch_feed(client, f.url, f.etag, f.last_modified) for f in due))
+    results = await _fetch_twice(client, due)
     summary = FetchSummary()
     for feed, result in zip(due, results, strict=True):
         error = result.error

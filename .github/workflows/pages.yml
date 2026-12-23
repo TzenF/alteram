@@ -24,11 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The copy is committed by hand: one older than the API would be published with broken pages.
+      - name: Check the demo's data
+        run: make check-demo-data
+
       - name: Start the front's container
         run: docker compose up -d --build --no-deps web
 
       - name: Build the demo
-        run: make build-demo
+        run: make build-demo check-demo
 
       - uses: actions/upload-pages-artifact@v5
         with:

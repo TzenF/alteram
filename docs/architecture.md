@@ -123,8 +123,11 @@ with the second one (GDELT).
 - **Mixed feeds blur categories**: a France 24 "eco-tech" feed is economy *or* tech, never both. A plain union
   of feed categories tagged an ECB appointment as tech; hence the weighted vote (17/12/2026). Front-page feeds do
   not vote, so a story seen mostly on front pages is categorised by few feeds.
-- **224 feeds fetched at once**: a few feeds sometimes fail with an empty `ConnectError` that does not recur on
-  the next round (17/12/2026). If it becomes frequent, cap the concurrent fetches.
+- **Feeds that do not answer: mostly the host waking up** (23/12/2026). Over 238 rounds of 20 feeds or more in a week, 15.5 % of the
+  feeds did not answer in the first round after a gap of 25 minutes or more, 2.5 % in the others, with as many connections open.
+  So the number of connections is not capped: it would not help, and a round without network would last minutes. The feeds
+  that did not answer are asked **once more after 30 seconds** (`pipeline.py`); a refusal (403, 429) is an answer and is
+  not. The worker logs "second try: n of m feeds answered": read it after a few days to know what this brings.
 - **Feeds contain malformed entries** (`https://[site_url]/a`, date `0000-00-00`, NUL character): a bad link skips its entry,
   a bad date is dropped, and a feed that still fails is recorded as failed and asked again 15 minutes later. One such
   entry would have stopped the whole round, asked again every minute (found in a review, 22/12/2026).
@@ -171,6 +174,9 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
 - **Publication**: `.github/workflows/pages.yml`, on every push to `main`. GitHub Pages has no router: each page has
   its own copy of `index.html`; a direct link to an event goes through `404.html` (right page, status 404).
 - `make build-demo` builds it locally in `web/dist/demo/browser`, to be served under `/alteram/`.
+- **Two checks**: `make check-demo` looks for the files and events that the built pages lead to (in every CI run), and
+  `make check-demo-data` compares `web/demo` with the format of the API (before publishing only: between two exports, the
+  committed copy is allowed to be older than the API, and the pages are then broken).
 - **Addresses** (23/12/2026): GitHub Pages has no router, so `web/tools/demo-pages.mjs` writes one file per page and per event.
   Those of the events carry their headline as title and link preview, since what draws a preview does not run the application.
   The description and the image (`web/public/preview.jpg`, cut from the README's screenshot) are the same everywhere.
@@ -196,8 +202,11 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
   its true coverage is `shared/coverage-tile` (large) or `shared/coverage-story` (small). Test data builders: `src/app/testing.ts`.
 - **Tests run on a separate database** (`alteram_test`), created and migrated by `tests/conftest.py`, emptied
   before each test. The dev database is never touched by tests.
-- Migrations run only on an empty volume. A new migration is idempotent and applied by hand:
-  `docker compose exec -T db psql -U alteram -d alteram -f /docker-entrypoint-initdb.d/00X_….sql`.
+- Migrations run by themselves only on an empty volume. A new migration is idempotent; `make migrate` applies them all in one
+  transaction (`make migrate DB=…` for a copy). Tried on a copy of the real database on 23/12/2026: applying the twelve again
+  changes no row, function or view, and an error undoes everything.
+- **Python versions are pinned** in `backend/constraints.txt` (`pyproject.toml` only names what we use). They grow old: run
+  `make upgrade` about once a month, then the tests. The front has `package-lock.json`.
 - Outlets and feeds live in `db/seeds/feeds.csv`, one row per feed (`outlet,feed_url,country,language,
   media_type,categories`, categories separated by `;`). `make sources` upserts outlets by name and feeds by URL and
   replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it on

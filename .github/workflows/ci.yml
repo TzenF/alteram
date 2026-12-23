@@ -36,6 +36,9 @@ jobs:
       - name: Measures (tests and style)
         run: make measure-test
 
+      - name: Front style (Prettier)
+        run: make lint-front
+
       - name: Front tests
         run: make test-front
 
@@ -43,7 +46,7 @@ jobs:
         run: make build-front
 
       - name: Online demo build
-        run: make build-demo
+        run: make build-demo check-demo
 
       - name: Logs on failure
         if: failure()
