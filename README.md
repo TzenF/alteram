@@ -13,26 +13,36 @@ who doesn't**. It also looks at the reader: how diverse your own reading is, and
 It is a personal project: I made it to read the news beyond my usual sources, and I am its first user. I direct it, and
 an AI assistant writes the code: see [How it was built](#how-it-was-built).
 
+## Three decisions worth discussing
+
+**1. When are two articles the same story?** Each article becomes a vector, computed on the spot by a multilingual model, so a
+French and an English article can meet. One similarity threshold was not enough: it made a "story" of 34 articles about AI. An article
+must now be close to the event's centre *and* to its articles on average. Measured on two sets of 20 articles drawn at
+random: 86 % and 95 % (B-cubed F1), but 72 % and 90 % on the big events of the front page.
+[How it was measured, and why these figures are only a first idea](spikes/grouping/README.md)
+
+**2. When does a reader neglect a topic?** Comparing shares ("2 % of your readings, 11 % of the news") looks obvious and is
+wrong: a simulated reader who picks at random has a gap of 5 points somewhere in 98 % of cases after 20 readings. Alteram
+speaks only when chance would have given at least 5 articles and the reader opened less than a third of that. The same random reader is
+then wrongly told so in 3 to 4 % of cases with 30 to 100 readings, 9 % with 200. `make random-reader` replays it.
+[The rule and its price](docs/specification.md#recommendations-v3)
+
+**3. How to publish a demo of a private tool?** The demo is a copy of the real database, which knows what its owner reads.
+During the export, empty temporary tables hide the reader's own, then the transaction becomes read-only: PostgreSQL itself
+refuses a mistake, and tests check it. The headlines of 17 outlets that keep their feeds for private use are left out too, but
+these outlets still count. [The export](docs/architecture.md#demo-github-pages), [the terms of each feed](docs/feed-terms.md)
+
 ## What it does today
 
-- Follows 138 outlets through 223 RSS feeds (front pages and sections, French and English, 31 countries), fetched
-  every 15 minutes, politely.
-- Sorts feeds into 16 categories, from world news and politics to tech, science, music, film & TV, books, video
-  games and sport, so the list can be read by topic.
-- Embeds every article with a local multilingual model and groups articles about the same story into one event,
-  even across languages (a French and an English article on the same strike end up together).
-- Shows the events of the last 48 hours, most covered first, each as a **block cut at its true coverage**: solid
-  for the outlets that ran it, pale for those that follow this kind of story and had nothing. A music magazine is
-  not expected to cover a summit.
-- Event page: the outlets that covered it, in order, with their delay after the first one, the followed
-  outlets with no article in their feed, and those that ran a close story instead.
-- My bubble: which outlets you open, what you read against what is published, and the big stories you missed.
-- Ways out of the bubble: the stories you read as told by outlets you never open, and the topics or countries you hardly
-  read, judged only once there are enough readings for a gap not to be chance.
-- Read later: keep a story or an article from any page; opening a saved article counts as a reading.
-- Accounts: each reader has their own readings, saved items and bubble. Visitors get a page that explains Alteram with
-  the most covered story of the moment.
-- Source page: which feeds answer, which fail, and how much each one brings in.
+- **Follows** 138 outlets through 223 RSS feeds, in French and English, from 31 countries, every 15 minutes, sorted into 16
+  categories.
+- **Events**: the stories of the last 48 hours, each drawn as a block cut at its true coverage: solid for the outlets that ran
+  it, pale for those that follow this kind of story and had nothing. A music magazine is not expected to cover a summit.
+- **One event**: who ran it, in which order and with which headline, who had nothing in their feed, and who ran a close story
+  instead.
+- **My bubble**: what you read against what is published, the big stories you missed, and ways out: the stories you read as told
+  by outlets you never open, and the topics you hardly read.
+- **Read later, accounts, and a page on the health of the feeds.**
 
 ## How it works
 
@@ -55,7 +65,7 @@ flowchart LR
 ## Limits, on purpose and not
 
 - Only legitimate sources (RSS, open APIs): no scraping. Three outlets were removed because they refuse automated
-  readers.
+  readers, and the [terms of the feeds](docs/feed-terms.md) decide what the demo shows.
 - No full article text is stored: titles, links and short excerpts only.
 - "Who doesn't" is only as good as the feeds: a front-page feed does not list everything an outlet publishes, so
   absence is a hint, not proof. The interface says so.
@@ -76,10 +86,8 @@ most of the documentation. The commits are co-signed accordingly.
     a story are now left out of the lists; a real story that swallowed others still is not caught.
   - *One broken link could stop everything.* A review found that a single malformed feed entry would block the whole
     ingestion. It was reproduced in a test, then fixed, before it happened for real.
-- **A known weakness**: on two sets of 20 articles drawn at random, the grouping scores 86 % and 95 % (B-cubed F1), but
-  72 % and 90 % on the big events of the front page. And the judge was the assistant itself, checked by the author on 2
-  cards: a first idea, not a proof
-  ([method, intervals and limits](spikes/grouping/README.md)).
+- **A known weakness**: the judge of the grouping's quality was the assistant itself, checked by the author on 2 cards. The
+  figures above are a first idea, not a proof.
 
 ## Run it
 
@@ -114,13 +122,15 @@ Vitest; CI on GitHub Actions.
 - [Specification](docs/specification.md): goals, requirements, indicators, diagrams, roadmap.
 - [Architecture and decisions](docs/architecture.md): components, data model, choices and what was rejected.
 - [Visual charter](docs/design.md): the visual style and its rules.
+- [Terms of the feeds](docs/feed-terms.md): what each outlet allows, and what the demo leaves out.
 - [Spikes](spikes/README.md): the clustering test that chose the model and the threshold.
 
 ## Status
 
-V1, V2 and V3 are done. Next: living with it, and correcting what daily use shows.
+The three planned versions are built. Next: living with it, and correcting what daily use shows. It is made to run on
+one's own computer: [what is missing before it could be hosted](docs/specification.md#2-users).
 
 ## Licence
 
 The code is under the [MIT licence](LICENSE). It does not cover the headlines in the demo's data (`web/demo`), which
-belong to the outlets that published them, nor the Schibsted Grotesk font, under the SIL Open Font License.
+belong to the outlets that published them ([terms](docs/feed-terms.md)), nor the Schibsted Grotesk font, under the SIL Open Font License.

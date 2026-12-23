@@ -4,16 +4,22 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { EventDetail } from '../../core/api/models';
+import { DEMO } from '../../core/demo';
 import { CATEGORIES, closeOutlet, eventDetail } from '../../testing';
 import { EventPage } from './event.page';
 
 describe('EventPage', () => {
   let http: HttpTestingController;
 
-  function render(id = 'e1') {
+  function render(id = 'e1', demo = false) {
     TestBed.configureTestingModule({
       imports: [EventPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: DEMO, useValue: demo ? { takenAt: new Date() } : null },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(EventPage);
@@ -23,8 +29,8 @@ describe('EventPage', () => {
     return fixture;
   }
 
-  const open = (changes: Partial<EventDetail> = {}) => {
-    const fixture = render();
+  const open = (changes: Partial<EventDetail> = {}, demo = false) => {
+    const fixture = render('e1', demo);
     http.expectOne('/api/events/e1').flush(eventDetail(changes));
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -34,6 +40,12 @@ describe('EventPage', () => {
     Array.from(page.querySelectorAll(`[data-testid="${testid}"]`)).map((el) =>
       el.textContent?.replace(/\s+/g, ' ').trim(),
     );
+
+  it('says why headlines are left out, in the demo only', () => {
+    expect(texts(open({ headlines: ['a1'] }), 'demo-note')).toEqual([]);
+    TestBed.resetTestingModule();
+    expect(texts(open({ headlines: ['a1'] }, true), 'demo-note')).toHaveLength(1);
+  });
 
   it('names the tab after the headline, and says the language of each title', () => {
     const page = open({ title: 'Deux casques bleus tués', title_language: 'fr' });

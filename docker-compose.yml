@@ -1,5 +1,5 @@
 # Alteram development environment: `make up`. Everything runs in Docker; ports bind to 127.0.0.1 only.
-# Host ports differ from Mixin's (5432, 8000, 4200) so both projects can run at the same time.
+# Host ports are not the usual ones (5432, 8000, 4200), so that another project can run at the same time.
 name: alteram
 
 services:

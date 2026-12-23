@@ -1,24 +1,8 @@
 # Architecture and decisions
 
 > Read before touching the schema, the pipeline or the layers, and before proposing a technology.
-> Status: **draft (16/12/2026)**, clustering spike done (`spikes/README.md`). Steps 1–3 (ingestion, embeddings,
-> events, read API, Angular front) are implemented. What the product must do: `specification.md`.
-
-## V1 scope
-
-**In:**
-- A hand-picked list of 30–50 RSS/Atom feeds, French and English, each with metadata (country, language,
-  media type, optional leaning).
-- Polling every 15 minutes, politely (conditional GET with `ETag` / `Last-Modified`).
-- Deduplication: same canonical URL (wire copies of one agency story are not merged: F5 dropped).
-- Grouping articles into **events** with multilingual embeddings.
-- One page: events with their sources, countries, first publisher and source count.
-- A log of what the author opens (`reading`), so the history exists before the bubble indicators do.
-
-**Later, one at a time:** GDELT, Bluesky (Jetstream), Hacker News, summaries, tone, bubble indicators,
-propagation visualisation.
-
-**Out:** X/Twitter (paid API), Reddit (gated, unstable), full article text.
+> Status: up to date on 23/12/2026; everything described here is implemented. What the product must do:
+> `specification.md`. How the grouping rule was chosen and measured: `spikes/README.md`.
 
 ## Components
 
@@ -92,10 +76,12 @@ nobody is signed in; extends the session), and `GET /api/welcome` for visitors.
 - Front: `core/session.ts` knows the reader before the first page shows; signing in or out reloads the whole page, so
   nothing of a reader stays in memory. `/` is the welcome page or the events.
 
-Layers: `api → services → domain ← adapters`. No generic "source" interface while RSS is the only source: it comes
+Layers: the domain holds the rules, as pure functions, and imports nothing from the others. A route reads and writes through
+an adapter and applies a rule of the domain; `services` holds what takes several steps (a round of the worker, accounts), and
+a route that has no such steps calls the adapter directly. An adapter never imports a route or a service. No generic "source" interface while RSS is the only source: it comes
 with the second one (GDELT).
 
-## Data model (draft)
+## Data model
 
 - `source`: an **outlet** (Le Monde): name, country, main language, media type, leaning (nullable), active.
 - `feed`: an outlet's feed (front page or a section): URL, language, active, fetch state (last fetch, last error,
@@ -155,13 +141,14 @@ with the second one (GDELT).
 
 ## Demo (GitHub Pages)
 
-Like Mixin: a frozen copy of the data, committed, read by the front built in demo mode. No API, no database and no
+A frozen copy of the data, committed, read by the front built in demo mode. No API, no database and no
 Ollama online. Address: https://tzenf.github.io/alteram/.
 
 - **Data**: `make export-demo` (`app/commands/export_demo.py`) calls the API's own route functions and writes their
   answers to `web/demo/` (about 280 files, 3.3 MB on 23/12/2026): the event list, completed with the top 15 stories of each category,
   every event's detail, the sources, the bubble, the recommendations, the saved items and the welcome page. Titles and links only, no
-  excerpt. Each refresh adds about 0.4 MB to the repository: refresh it now and then, not every day.
+  excerpt. The headlines of 17 outlets are left out, since they keep their feeds for private use: `commands/withheld.py`
+  replaces them once the files are built, and the outlets still count (`feed-terms.md`, 23/12/2026). Each refresh adds about 0.4 MB to the repository: refresh it now and then, not every day.
 - **The author's readings never leave**: the reader is made up (`SAMPLE_READINGS`, and no sport). `adapters/sample_reader.py` hides
   `reading`, `saved_item` and `declined_category` behind temporary tables of the same name, then makes the transaction read-only, so
   PostgreSQL itself refuses any write to the real tables.
@@ -196,7 +183,7 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
 
 ## Development
 
-- Host ports differ from Mixin's so both can run: front `4201`, database `5433`, API `8001`, Ollama `11434`.
+- Host ports are not the usual ones, so that another project can run at the same time: front `4201`, database `5433`, API `8001`, Ollama `11434`.
 - Front: `web/src/app/core/api/alteram-api.ts` is the only HTTP client; `core/loaded.ts` turns a request into
   loading / error / ready; one folder per page in `features/`, lazy-loaded in `app.routes.ts`; a story drawn at
   its true coverage is `shared/coverage-tile` (large) or `shared/coverage-story` (small). Test data builders: `src/app/testing.ts`.
@@ -212,6 +199,24 @@ Ollama online. Address: https://tzenf.github.io/alteram/.
   replaces each feed's categories. A feed or outlet removed from the CSV stays in the database: deactivate it on
   the Sources page. **After a change made on the Sources page, run `make export-sources` before `make sources`**:
   otherwise the older CSV puts the previous categories back (a feed deactivated in the interface stays inactive:
-  `make sources` does not touch `active`). Removed: Le Point (403), Les Echos (503) and Reporterre (403 since 22/12/2026, removed on the 23rd), which refuse automated readers; checked and left out on
-  17/12/2026: dead feeds (Inrocks, Première, ActuaLitté, Public Sénat, heise, Korii, RMC Sport, NYT Sports) and
+  `make sources` does not touch `active`). Removed: Le Point (403), Les Echos (503) and Reporterre (403 since 22/12/2026,
+  removed on the 23rd), which refuse automated readers; checked and left out on 17/12/2026: dead feeds (Inrocks, Première, ActuaLitté, Public Sénat, heise, Korii, NYT Sports; RMC Sport too, since followed through another feed) and
   deal-heavy ones (Les Numériques, Frandroid, Engadget, Journal du Geek). The Independent answers 429 to bursts.
+
+## History: the first scope
+
+What was decided on 16/12/2026, before the first version. What exists today is in `specification.md`.
+
+**In:**
+- A hand-picked list of 30–50 RSS/Atom feeds, French and English, each with metadata (country, language,
+  media type, optional leaning).
+- Polling every 15 minutes, politely (conditional GET with `ETag` / `Last-Modified`).
+- Deduplication: same canonical URL (wire copies of one agency story are not merged: F5 dropped).
+- Grouping articles into **events** with multilingual embeddings.
+- One page: events with their sources, countries, first publisher and source count.
+- A log of what the author opens (`reading`), so the history exists before the bubble indicators do.
+
+**Later, one at a time:** GDELT, Bluesky (Jetstream), Hacker News, summaries, tone, bubble indicators,
+propagation visualisation.
+
+**Out:** X/Twitter (paid API), Reddit (gated, unstable), full article text.

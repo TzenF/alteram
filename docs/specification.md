@@ -1,20 +1,19 @@
 # Alteram: specification
 
-> Status: **draft, 16/12/2026**, written after step 1 (ingestion pipeline) and before any interface. Unlike Mixin's,
-> this specification comes *before* most of the work: it is the reference for what V1 must do, and changes go
-> through it. Technical details live in `architecture.md`; spike results in `spikes/README.md`. Diagrams are Mermaid
+> Status: V1, V2 and V3 are built (23/12/2026); the online demo is to be published. First written on 16/12/2026, before
+> any interface: it is the reference for what Alteram must do, and changes go through it. Technical details live in `architecture.md`; spike results in `spikes/README.md`. Diagrams are Mermaid
 > (GitHub draws them).
 
 ## 1. Goal
 
 Show, for each news story, **who covers it and who doesn't**, across countries, languages and outlets; and show
-the author **how she reads the news**, so that she goes beyond her usual sources and topics.
+the reader **how they read the news**, so that they go beyond their usual sources and topics.
 
 The name comes from *audi alteram partem*, "hear the other side".
 
 **Success criteria**
 
-- the author opens Alteram to follow the news **at least four days a week for a month**, instead of her usual apps;
+- the author opens Alteram to follow the news **at least four days a week for a month**, instead of their usual apps;
 - on a spot check of the 20 events with the most sources, **at least 18 group the right articles** (one story, no
   intruders);
 - a new article appears in its event **less than 20 minutes** after its feed publishes it (host awake);
@@ -24,14 +23,15 @@ The name comes from *audi alteram partem*, "hear the other side".
 
 | Profile | Need | Access |
 |---|---|---|
-| Reader (the author, first user) | follow the news across many outlets, see blind spots, see her own bubble | full local version |
+| Reader (the author, first user) | follow the news across many outlets, see blind spots, see their own bubble | full local version |
 | Other reader | the same, with their own readings and bubble; the list of sources is the owner's | an account on the owner's local version |
 | Portfolio visitor | understand the idea and browse real events | online demo, frozen copy, no account |
 
 Single user until V3; accounts since (F24). Not planned: e-mails, sign-in through another site, a profile page, changing
 a password or deleting an account in the interface, a list of sources per reader. Before the full application is ever put
-online, it would need at least HTTPS, the deletion of an account, a limit on sign-ups, and `POST /api/feeds/check` closed
-(it fetches any address).
+online, it would need at least HTTPS, production images instead of the development ones, the deletion of an account, a limit on
+sign-ups, and `POST /api/feeds/check` closed or restricted: it fetches any address, which on a server opens the way to
+its internal network ([OWASP, SSRF](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)).
 
 ## 3. Use cases
 
@@ -203,7 +203,8 @@ bars: they repeat the country, or rest on labels that are still rough.
 ## 7. Constraints
 
 - **Copyright:** never store or republish full article text; titles, links, short excerpts and derived data only.
-  The demo snapshot follows the same rule.
+  The demo snapshot follows the same rule, and leaves out the headlines of the outlets that keep their feeds for private
+  use (`feed-terms.md`).
 - **Legitimate sources only:** RSS/Atom and open APIs; no scraping behind logins or anti-bot protections (Le Point,
   Les Echos and Reporterre removed for this reason).
 - **Host awake:** ingestion only runs while the Mac is on; a feed only keeps its latest items, so a long sleep can

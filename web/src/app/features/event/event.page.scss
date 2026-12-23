@@ -101,6 +101,11 @@
   text-wrap: balance;
 }
 
+.demo-note {
+  max-width: t.$text-max-width;
+  margin-bottom: t.$space-8;
+}
+
 .others {
   @include m.plain-list;
   column-gap: t.$space-10;

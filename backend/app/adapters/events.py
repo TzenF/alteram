@@ -72,6 +72,24 @@ def event_summary(conn: psycopg.Connection, event_id: UUID) -> dict | None:
     ).fetchone()
 
 
+def titles_without(conn: psycopg.Connection, outlets: list[str]) -> dict[UUID, dict]:
+    """Give each event its title without these outlets; an event that only they ran is left out."""
+    # Same choice as event_summary: the article closest to the event's centroid.
+    rows = conn.execute(
+        """
+        SELECT DISTINCT ON (a.event_id) a.event_id, a.title, a.language
+          FROM article a
+          JOIN event e ON e.id = a.event_id
+          JOIN article_embedding ae ON ae.article_id = a.id AND ae.model = e.model
+          JOIN source s ON s.id = a.source_id
+         WHERE s.name <> ALL(%(outlets)s::text[])
+         ORDER BY a.event_id, ae.embedding <=> e.centroid, a.id
+        """,
+        {"outlets": outlets},
+    ).fetchall()
+    return {row["event_id"]: {"title": row["title"], "language": row["language"]} for row in rows}
+
+
 def event_articles(conn: psycopg.Connection, event_id: UUID) -> list[dict]:
     """Return an event's articles with their source, earliest first."""
     return conn.execute(

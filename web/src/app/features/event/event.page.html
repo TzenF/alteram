@@ -121,6 +121,12 @@
                 : 'The other ' + others().length + ' headlines'
             }}
           </h2>
+          @if (demo) {
+            <p class="demo-note" data-testid="demo-note">
+              Some outlets keep their feed for private use. The demo counts them and leaves their
+              headlines out.
+            </p>
+          }
           <ol class="others">
             @for (source of others(); track source.source_id) {
               <li data-testid="other-headline">

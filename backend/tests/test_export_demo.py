@@ -7,6 +7,7 @@ import pytest
 from app.commands import export_demo
 from app.commands.check_demo import problems
 from app.commands.export_demo import build, write
+from app.commands.withheld import NOTICE, WITHHELD
 
 
 @pytest.fixture
@@ -47,16 +48,35 @@ def test_the_real_reader_is_neither_exported_nor_changed(client, world, sample):
     tables = [f"SELECT * FROM public.{name}" for name in ("reading", "saved_item", "declined_category")]
     before = [world.execute(query).fetchall() for query in tables]
     files = build(world)
-    assert files["bubble-7.json"].opened == ["rfi"]
-    assert files["bubble-7.json"].reading_count == 2
+    assert files["bubble-7.json"]["opened"] == ["rfi"]
+    assert files["bubble-7.json"]["reading_count"] == 2
     recommended = files["recommendations.json"]
-    assert (recommended.reading_count, recommended.declined) == (2, [])
-    assert recommended.other_sides[0].read.source_name == "rfi"
-    assert f"events/{recommended.other_sides[0].event_id}.json" in files
+    assert (recommended["reading_count"], recommended["declined"]) == (2, [])
+    assert recommended["other_sides"][0]["read"]["source_name"] == "rfi"
+    assert f"events/{recommended['other_sides'][0]['event_id']}.json" in files
     saved = files["saved.json"]["items"]
-    assert [e.read_at is None for e in saved.events] == [True, False]
-    assert real not in [a.id for a in saved.articles]
+    assert [e["read_at"] is None for e in saved["events"]] == [True, False]
+    assert str(real) not in [a["id"] for a in saved["articles"]]
     assert [world.execute(query).fetchall() for query in tables] == before
+
+
+def test_withheld_headlines_are_nowhere_but_the_outlet_still_counts(client, world, sample, monkeypatch):
+    syria = client.get("/api/events").json()[0]
+    ours = world.execute(
+        "SELECT a.title, a.url FROM article a JOIN source s ON s.id = a.source_id WHERE s.name = 'bbc'"
+    ).fetchall()
+    monkeypatch.setitem(WITHHELD, "bbc", "https://bbc.example/")
+    files = build(world)
+    text = json.dumps(files, ensure_ascii=False)
+    assert not [a for a in ours if a["title"] in text or a["url"] in text]
+    event = files[f"events/{syria['id']}.json"]
+    assert (event["source_count"], len(event["sources"])) == (3, 3)
+    bbc = next(s for s in event["sources"] if s["name"] == "bbc")
+    assert [(a["title"], a["url"]) for a in bbc["articles"]] == [(NOTICE, "https://bbc.example/")]
+    assert {a["id"] for a in bbc["articles"]}.isdisjoint(event["headlines"])
+    # "PSG win the cup" was told by this outlet alone: nothing is left to show.
+    assert len(files["events.json"]) == 2
+    assert files["welcome.json"]["story"]["title"] == files["events.json"][0]["title"] != NOTICE
 
 
 def test_the_database_refuses_any_other_write_during_the_export(world, sample, monkeypatch):

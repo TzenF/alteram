@@ -8,6 +8,7 @@ import { EventDetail, SourceCoverage } from '../../core/api/models';
 import { Categories } from '../../core/categories';
 import { countryCoverage } from '../../core/country-coverage';
 import { absences, absentName, coverage, whoWasFirst } from '../../core/coverage';
+import { DEMO } from '../../core/demo';
 import { HeadlinePipe } from '../../core/headline.pipe';
 import { LOADING, Loaded, loaded } from '../../core/loaded';
 import { SaveButton } from '../../shared/save-button/save-button';
@@ -26,6 +27,7 @@ export class EventPage {
   private readonly api = inject(AlteramApi);
   private readonly tab = inject(Title);
   protected readonly categories = inject(Categories);
+  protected readonly demo = inject(DEMO);
 
   /** The event id, from the route. */
   readonly id = input.required<string>();

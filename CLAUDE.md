@@ -25,6 +25,7 @@ in French.)
 |---|---|
 | proposing, planning or starting a feature; defining an indicator | `docs/specification.md` |
 | touching a page, a component or a style | `docs/design.md` |
+| exporting the demo, adding an outlet | `docs/feed-terms.md` |
 | touching the schema, the pipeline, the layers, or proposing a technology | `docs/architecture.md` |
 | talking about clustering results or embedding models | `spikes/README.md` |
 
@@ -54,8 +55,8 @@ make logs | make down | make psql
 ## Code conventions
 
 - **Docstrings**: every function, method and class has one, a single plain sentence saying *what it does*.
-- **Python**: type hints everywhere, Pydantic models for API input/output. Dependencies
-  `api → services → domain ← adapters`: the domain never imports an adapter.
+- **Python**: type hints everywhere, Pydantic models for API input/output. Rules live in
+  `app/domain/` as pure functions: the domain imports nothing from the other layers (`docs/architecture.md`).
 - **SQL only in `app/adapters/`**, named parameters (`%(x)s`).
 - **Angular**: standalone components, `signal` / `computed`, `inject()`, `@if` / `@for`, no `any`. HTTP only
   through `core/api/alteram-api.ts`, always to `/api/…`. Tested elements carry a `data-testid`; every component
